@@ -1,0 +1,48 @@
+{
+  "common": {
+    "continue": "Continue",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "skip": "Skip",
+    "loading": "Loading…",
+    "back": "Back"
+  },
+  "onboarding": {
+    "scanTitle": "Scan affected leaves",
+    "scanBody": "Point your camera at a sick leaf to begin.",
+    "diagnoseTitle": "Get a diagnosis in seconds",
+    "diagnoseBody": "Crop Care identifies the disease right on your phone — even offline.",
+    "careTitle": "Follow a care plan",
+    "careBody": "Get practical treatment advice tailored to your crop and weather.",
+    "monitorTitle": "Monitor recovery",
+    "monitorBody": "Keep a history of your scans and watch your plants recover.",
+    "continueWithoutAccount": "Continue without an account",
+    "createAccount": "Create an account"
+  },
+  "scan": {
+    "instruction": "Fill the frame with one leaf",
+    "capture": "Capture",
+    "qualityBlur": "Too blurry — hold steady",
+    "qualityFar": "Move closer to the leaf",
+    "qualityDark": "Too dark — find better light",
+    "analyzing": "Analyzing…"
+  },
+  "diagnosis": {
+    "ok": "Diagnosis",
+    "uncertain": "Not sure about this one",
+    "rejected": "This doesn’t look like a supported crop",
+    "error": "Something went wrong",
+    "confidence": "Confidence",
+    "viewTreatment": "View treatment",
+    "wasThisCorrect": "Was this correct?",
+    "correct": "Yes",
+    "incorrect": "No",
+    "unsure": "Not sure"
+  },
+  "consent": {
+    "title": "Help improve Crop Care",
+    "body": "May we use your scan photo and feedback to improve the model? You can change this anytime in Settings.",
+    "allow": "Allow",
+    "deny": "Not now"
+  }
+}

@@ -1,56 +1,68 @@
-# Welcome to your Expo app 👋
+# Crop Care (mobile app)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline-first crop-disease diagnosis for smallholder farmers in Ghana. Scan a
+leaf, get an on-device diagnosis, and receive context-aware treatment advice.
+The trained model (an 8-model EfficientNetB0 cascade, every crop ≥90% on test)
+is the brain; this app is the product around it.
 
-## Get started
+> **Read `docs/` first.** `MODEL_CONTRACT.md`, `PRODUCT_CONTEXT.md`, and
+> `ARCHITECTURE.md` capture the model contract, product vision, and the locked
+> architecture decisions. They are the source of truth for how this app is built.
 
-1. Install dependencies
+## Architecture in one line
 
-   ```bash
-   npm install
-   ```
+**Ports & adapters.** Every external capability (inference, auth, sync,
+solutions, weather, translation, payments…) sits behind a TypeScript interface in
+`src/services`, wired through `src/services/registry.ts`. Features import the
+registry, never a provider SDK. This keeps systems independent, removable, and
+the backend swappable — the same modularity discipline that built the model.
 
-2. Start the app
+## Stack
 
-   ```bash
-   npx expo start
-   ```
+- Expo (React Native) + TypeScript (strict), expo-router. iOS + Android.
+- On-device inference via TFLite (offline core); Supabase (abstracted) for
+  accounts/sync/premium; local-first SQLite as the source of truth.
+- State: TanStack Query + Zustand. i18n: i18next (Ghanaian languages).
 
-In the output, you'll find options to open the app in a
+## Project layout
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+docs/         Context + contracts (read these)
+src/core/     types, config, i18n, design system
+src/lib/      secure storage, local SQLite db, (api client)
+src/services/ port interfaces + adapters (the only place providers are touched)
+src/features/ onboarding, scan, diagnosis, history, care, enrichment, auth, account, premium
+app/          expo-router routes (thin; compose features)
+supabase/     migrations + edge functions (added in Phase 2/3)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Run it
 
-### Other setup steps
+```bash
+npm install
+npx expo start        # JS-only screens work in Expo Go
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+On-device TFLite needs a **development build** (not Expo Go):
 
-## Learn more
+```bash
+npx expo run:android      # or: eas build --profile development
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Build status
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- **Phase 0 (scaffold & ops):** done — repo, docs, shared types, all service
+  ports + registry, config, i18n, secure storage, local SQLite store, and the
+  **pure cascade orchestration** (`src/features/scan/cascade/runCascade.ts`,
+  ported from the model's `cascade.py`, fully testable with a fake runner).
+- **Phase 1 (next):** camera capture → image-quality guard → `OnDeviceTFLiteAdapter`
+  (implements `ModelRunner` over `react-native-fast-tflite`, feeds `runCascade`)
+  → result screen → opt-in feedback. Needs: add `react-native-fast-tflite`, an
+  image→tensor preprocessing step, the model bundle under `assets/models/`, and
+  an EAS dev build to run on a phone.
+- Phases 2–4: accounts & sync, enrichment & KB-grounded solutions, hardening &
+  premium seams. See the approved plan.
 
-## Join the community
+## Plan
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Full phased plan: `C:\Users\asaah\.claude\plans\act-as-a-lead-temporal-cloud.md`.
