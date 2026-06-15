@@ -1,98 +1,89 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { useTheme } from '@/core/theme/useTheme';
+import { Button } from '@/core/ui/Button';
+import { Screen } from '@/core/ui/Screen';
+import { Text } from '@/core/ui/Text';
+import type { DiagnosisResult } from '@/core/types';
+import { DiagnosisCard } from '@/features/diagnosis/DiagnosisCard';
+import { getServices } from '@/services/registry';
 
 export default function HomeScreen() {
+  const t = useTheme();
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<DiagnosisResult | null>(null);
+
+  async function onScan() {
+    setLoading(true);
+    setResult(null);
+    try {
+      setResult(await getServices().diagnosis.diagnose({ uri: 'demo' }));
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <Screen scroll>
+      <View style={{ alignItems: 'center', gap: t.spacing.md, marginTop: t.spacing.md }}>
+        {/* Mascot placeholder — swap for the Flora asset */}
+        <View
+          style={{
+            width: 104,
+            height: 104,
+            borderRadius: 52,
+            backgroundColor: t.colors.surfaceAlt,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 2,
+            borderColor: t.colors.primary,
+          }}
+        >
+          <Text style={{ fontSize: 52 }}>🌿</Text>
+        </View>
+        <Text variant="display" center>
+          Crop Care
+        </Text>
+        <Text variant="body" muted center>
+          Spot crop disease in seconds — even offline.
+        </Text>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <Button title={loading ? 'Analyzing…' : 'Scan a leaf'} onPress={onScan} loading={loading} fullWidth />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      {result && <DiagnosisCard result={result} />}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {!result && !loading && (
+        <View style={{ gap: t.spacing.md, marginTop: t.spacing.xs }}>
+          <Step n={1} title="Point your camera at a sick leaf" />
+          <Step n={2} title="Get an instant diagnosis" />
+          <Step n={3} title="Follow a simple care plan" />
+        </View>
+      )}
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
+function Step({ n, title }: { n: number; title: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
+      <View
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 15,
+          backgroundColor: t.colors.surfaceAlt,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text variant="label" color={t.colors.primary}>
+          {n}
+        </Text>
+      </View>
+      <Text variant="body">{title}</Text>
+    </View>
+  );
+}
