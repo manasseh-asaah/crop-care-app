@@ -30,12 +30,12 @@ export const radius = {
 } as const;
 
 export const typography = {
-  display: { fontSize: 34, fontWeight: '800', lineHeight: 40, letterSpacing: -0.5 },
-  title: { fontSize: 26, fontWeight: '700', lineHeight: 32, letterSpacing: -0.3 },
-  heading: { fontSize: 19, fontWeight: '700', lineHeight: 26 },
-  body: { fontSize: 16, fontWeight: '400', lineHeight: 24 },
-  label: { fontSize: 15, fontWeight: '600', lineHeight: 20 },
-  caption: { fontSize: 13, fontWeight: '500', lineHeight: 18 },
+  display: { fontFamily: 'Inter_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 26, lineHeight: 32, letterSpacing: -0.3 },
+  heading: { fontFamily: 'Inter_600SemiBold', fontSize: 19, lineHeight: 26 },
+  body: { fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 },
+  label: { fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 20 },
+  caption: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 18 },
 } satisfies Record<string, TextStyle>;
 
 export interface ThemeColors {

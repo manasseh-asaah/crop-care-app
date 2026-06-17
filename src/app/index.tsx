@@ -1,89 +1,153 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { useTheme } from '@/core/theme/useTheme';
-import { Button } from '@/core/ui/Button';
-import { Screen } from '@/core/ui/Screen';
-import { Text } from '@/core/ui/Text';
-import type { DiagnosisResult } from '@/core/types';
-import { DiagnosisCard } from '@/features/diagnosis/DiagnosisCard';
-import { getServices } from '@/services/registry';
+import { useAppStore } from '@/core/store/appStore';
+import { FloraMascot } from '@/core/ui/FloraMascot';
 
-export default function HomeScreen() {
-  const t = useTheme();
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<DiagnosisResult | null>(null);
+const LEAVES = [0.1, 0.22, 0.38, 0.5, 0.64, 0.78, 0.9];
 
-  async function onScan() {
-    setLoading(true);
-    setResult(null);
-    try {
-      setResult(await getServices().diagnosis.diagnose({ uri: 'demo' }));
-    } finally {
-      setLoading(false);
-    }
-  }
+function FloatingLeaf({ x, delay, duration, screenH }: { x: number; delay: number; duration: number; screenH: number }) {
+  const p = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(p, { toValue: 1, duration, delay, easing: Easing.linear, useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [delay, duration, p]);
+
+  const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [screenH * 0.92, -48] });
+  const rotate = p.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '280deg'] });
+  const opacity = p.interpolate({ inputRange: [0, 0.12, 0.88, 1], outputRange: [0, 0.8, 0.8, 0] });
 
   return (
-    <Screen scroll>
-      <View style={{ alignItems: 'center', gap: t.spacing.md, marginTop: t.spacing.md }}>
-        {/* Mascot placeholder — swap for the Flora asset */}
-        <View
-          style={{
-            width: 104,
-            height: 104,
-            borderRadius: 52,
-            backgroundColor: t.colors.surfaceAlt,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 2,
-            borderColor: t.colors.primary,
-          }}
-        >
-          <Text style={{ fontSize: 52 }}>🌿</Text>
-        </View>
-        <Text variant="display" center>
-          Crop Care
-        </Text>
-        <Text variant="body" muted center>
-          Spot crop disease in seconds — even offline.
-        </Text>
-      </View>
-
-      <Button title={loading ? 'Analyzing…' : 'Scan a leaf'} onPress={onScan} loading={loading} fullWidth />
-
-      {result && <DiagnosisCard result={result} />}
-
-      {!result && !loading && (
-        <View style={{ gap: t.spacing.md, marginTop: t.spacing.xs }}>
-          <Step n={1} title="Point your camera at a sick leaf" />
-          <Step n={2} title="Get an instant diagnosis" />
-          <Step n={3} title="Follow a simple care plan" />
-        </View>
-      )}
-    </Screen>
+    <Animated.Text style={{ position: 'absolute', left: `${x * 100}%`, fontSize: 22, transform: [{ translateY }, { rotate }], opacity }}>
+      🍃
+    </Animated.Text>
   );
 }
 
-function Step({ n, title }: { n: number; title: string }) {
-  const t = useTheme();
+function Ring({ size, v }: { size: number; v: Animated.Value }) {
+  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.6] });
+  const opacity = v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
-      <View
+    <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]} pointerEvents="none">
+      <Animated.View
         style={{
-          width: 30,
-          height: 30,
-          borderRadius: 15,
-          backgroundColor: t.colors.surfaceAlt,
-          alignItems: 'center',
-          justifyContent: 'center',
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: 2,
+          borderColor: 'rgba(255,255,255,0.4)',
+          transform: [{ scale }],
+          opacity,
         }}
-      >
-        <Text variant="label" color={t.colors.primary}>
-          {n}
-        </Text>
-      </View>
-      <Text variant="body">{title}</Text>
+      />
     </View>
   );
 }
+
+export default function Startup() {
+  const router = useRouter();
+  const { height } = useWindowDimensions();
+  const onboardingComplete = useAppStore((s) => s.onboardingComplete);
+  const navigated = useRef(false);
+
+  const mascotScale = useRef(new Animated.Value(0)).current;
+  const mascotOpacity = useRef(new Animated.Value(0)).current;
+  const titleY = useRef(new Animated.Value(40)).current;
+  const titleOpacity = useRef(new Animated.Value(0)).current;
+  const subOpacity = useRef(new Animated.Value(0)).current;
+  const badgeOpacity = useRef(new Animated.Value(0)).current;
+  const ring1 = useRef(new Animated.Value(0)).current;
+  const ring2 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(mascotScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
+      Animated.timing(mascotOpacity, { toValue: 1, duration: 350, useNativeDriver: true }),
+    ]).start();
+
+    Animated.sequence([
+      Animated.delay(300),
+      Animated.parallel([
+        Animated.timing(titleY, { toValue: 0, duration: 520, easing: Easing.out(Easing.back(1.5)), useNativeDriver: true }),
+        Animated.timing(titleOpacity, { toValue: 1, duration: 520, useNativeDriver: true }),
+      ]),
+      Animated.timing(subOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.timing(badgeOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
+    ]).start();
+
+    const ringLoop = (v: Animated.Value, delay: number) =>
+      Animated.loop(Animated.timing(v, { toValue: 1, duration: 2200, delay, easing: Easing.out(Easing.ease), useNativeDriver: true }));
+    const l1 = ringLoop(ring1, 0);
+    const l2 = ringLoop(ring2, 750);
+    l1.start();
+    l2.start();
+
+    const t = setTimeout(() => {
+      if (navigated.current) return;
+      navigated.current = true;
+      router.replace(onboardingComplete ? '/home' : '/onboarding');
+    }, 2900);
+
+    return () => {
+      l1.stop();
+      l2.stop();
+      clearTimeout(t);
+    };
+  }, [badgeOpacity, mascotOpacity, mascotScale, onboardingComplete, ring1, ring2, router, subOpacity, titleOpacity, titleY]);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <LinearGradient
+        colors={['#052E16', '#14532D', '#166534', '#16A34A']}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {LEAVES.map((x, i) => (
+        <FloatingLeaf key={i} x={x} delay={i * 500} duration={3600 + i * 130} screenH={height} />
+      ))}
+
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 30 }}>
+        <View style={{ width: 210, height: 210, alignItems: 'center', justifyContent: 'center' }}>
+          <Ring size={200} v={ring2} />
+          <Ring size={160} v={ring1} />
+          <Animated.View style={{ opacity: mascotOpacity, transform: [{ scale: mascotScale }] }}>
+            <FloraMascot size={130} expression="excited" />
+          </Animated.View>
+        </View>
+
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Animated.Text style={[styles.title, { opacity: titleOpacity, transform: [{ translateY: titleY }] }]}>
+            Crop Care
+          </Animated.Text>
+          <Animated.Text style={[styles.sub, { opacity: subOpacity }]}>Your smart farming companion</Animated.Text>
+        </View>
+
+        <Animated.View style={[styles.badge, { opacity: badgeOpacity }]}>
+          <Text style={styles.badgeText}>🌾 Powered by Advanced AI Models</Text>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 40, letterSpacing: -0.5 },
+  sub: { color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_500Medium', fontSize: 16 },
+  badge: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  badgeText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+});
