@@ -42,7 +42,7 @@ export default function Scan() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setScanning(true);
     try {
-      await cameraRef.current?.takePictureAsync({ quality: 0.7 });
+      await cameraRef.current?.takePictureAsync({ quality: 0.7, shutterSound: false });
     } catch {
       // ignore capture errors in the demo flow
     }

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { Animated, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 interface Props {
   children: ReactNode;
   onPress?: () => void;
@@ -20,7 +22,7 @@ export function PressableScale({ children, onPress, style, scaleTo = 0.97, hapti
     Animated.spring(scale, { toValue: v, useNativeDriver: true, friction: 7, tension: 140 }).start();
 
   return (
-    <Pressable
+    <AnimatedPressable
       disabled={disabled}
       hitSlop={hitSlop}
       onPressIn={() => to(scaleTo)}
@@ -33,8 +35,9 @@ export function PressableScale({ children, onPress, style, scaleTo = 0.97, hapti
         }
         onPress?.();
       }}
+      style={[style, { transform: [{ scale }] }]}
     >
-      <Animated.View style={[{ transform: [{ scale }] }, style]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
