@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { useTheme } from '../theme/useTheme';
+import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -18,15 +19,16 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   const t = useTheme();
   const bg =
     variant === 'primary' ? t.colors.primary : variant === 'secondary' ? t.colors.surfaceAlt : 'transparent';
-  const fg = variant === 'primary' ? t.colors.primaryText : t.colors.text;
+  const fg = variant === 'primary' ? t.colors.onPrimary : t.colors.text;
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => ({
+      haptic={variant === 'primary' ? 'medium' : 'light'}
+      style={{
         backgroundColor: bg,
-        opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
+        opacity: disabled ? 0.5 : 1,
         paddingVertical: 16,
         paddingHorizontal: 24,
         borderRadius: t.radius.lg,
@@ -37,9 +39,17 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
         alignSelf: fullWidth ? 'stretch' : 'flex-start',
         borderWidth: variant === 'ghost' ? 1.5 : 0,
         borderColor: t.colors.border,
-      })}
+      }}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text variant="label" color={fg}>{title}</Text>}
-    </Pressable>
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+          <Text variant="label" color={fg}>
+            {title}
+          </Text>
+        </View>
+      )}
+    </PressableScale>
   );
 }

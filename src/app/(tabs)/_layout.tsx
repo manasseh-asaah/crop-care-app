@@ -1,29 +1,52 @@
 import { Tabs } from 'expo-router';
-import { BarChart3, Clock, House, ScanLine, Settings } from 'lucide-react-native';
+import { BarChart3, Clock, House, type LucideIcon, ScanLine, Settings } from 'lucide-react-native';
+import { useEffect, useRef } from 'react';
+import { Animated } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTheme } from '@/core/theme/useTheme';
+
+function TabIcon({ Icon, color, focused }: { Icon: LucideIcon; color: string; focused: boolean }) {
+  const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(v, { toValue: focused ? 1 : 0, useNativeDriver: true, friction: 6, tension: 150 }).start();
+  }, [focused, v]);
+  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] });
+  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, -2] });
+  return (
+    <Animated.View style={{ transform: [{ scale }, { translateY }] }}>
+      <Icon color={color} size={24} />
+    </Animated.View>
+  );
+}
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const t = useTheme();
+  const c = t.colors;
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#6B7280',
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.textFaint,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5E7EB',
+          backgroundColor: c.surface,
+          borderTopColor: c.border,
           borderTopWidth: 1,
-          height: 62,
-          paddingTop: 6,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 6,
         },
         tabBarLabelStyle: { fontSize: 11, fontFamily: 'Inter_500Medium' },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }} />
-      <Tabs.Screen name="scan" options={{ title: 'Scan', tabBarIcon: ({ color, size }) => <ScanLine color={color} size={size} /> }} />
-      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: ({ color, size }) => <BarChart3 color={color} size={size} /> }} />
-      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: ({ color, size }) => <Clock color={color} size={size} /> }} />
-      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }} />
+      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color, focused }) => <TabIcon Icon={House} color={color} focused={focused} /> }} />
+      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: ({ color, focused }) => <TabIcon Icon={BarChart3} color={color} focused={focused} /> }} />
+      <Tabs.Screen name="scan" options={{ title: 'Scan', tabBarStyle: { display: 'none' }, tabBarIcon: ({ color, focused }) => <TabIcon Icon={ScanLine} color={color} focused={focused} /> }} />
+      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: ({ color, focused }) => <TabIcon Icon={Clock} color={color} focused={focused} /> }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color, focused }) => <TabIcon Icon={Settings} color={color} focused={focused} /> }} />
     </Tabs>
   );
 }

@@ -3,99 +3,121 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { severityColors, type Severity } from '@/core/theme/tokens';
+import { useTheme } from '@/core/theme/useTheme';
+
 const PERIODS = ['7 Days', '30 Days', '3 Months'];
 
 const TRENDS = [
-  { disease: 'Cassava mosaic', cases: 18, delta: '+4', up: true, severity: 'High' },
-  { disease: 'Maize leaf spot', cases: 11, delta: '-2', up: false, severity: 'Moderate' },
-  { disease: 'Tomato late blight', cases: 7, delta: '+1', up: true, severity: 'Moderate' },
+  { disease: 'Cassava mosaic', cases: 18, delta: '+4', up: true, sev: 'high' as Severity, label: 'High' },
+  { disease: 'Maize leaf spot', cases: 11, delta: '-2', up: false, sev: 'moderate' as Severity, label: 'Moderate' },
+  { disease: 'Tomato late blight', cases: 7, delta: '+1', up: true, sev: 'moderate' as Severity, label: 'Moderate' },
 ];
 
 const ACTIONS = [
-  { title: 'Inspect cocoa pods', body: 'Humidity is high — check for early anthracnose.', priority: 'High' },
-  { title: 'Scout maize block B', body: 'Leaf spot trending up this week.', priority: 'Medium' },
+  { title: 'Inspect cocoa pods', body: 'Humidity is high — check for early anthracnose.', sev: 'high' as Severity, label: 'High' },
+  { title: 'Scout maize block B', body: 'Leaf spot trending up this week.', sev: 'moderate' as Severity, label: 'Medium' },
 ];
-
-const SEV: Record<string, { bg: string; fg: string }> = {
-  High: { bg: '#FEE2E2', fg: '#DC2626' },
-  Moderate: { bg: '#FEF3C7', fg: '#D97706' },
-  Medium: { bg: '#FEF3C7', fg: '#D97706' },
-};
 
 export default function Insights() {
   const insets = useSafeAreaInsets();
+  const t = useTheme();
+  const c = t.colors;
   const [period, setPeriod] = useState(0);
 
-  return (
-    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 18 }}>
-        <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 26 }}>Insights</Text>
+  const card = {
+    backgroundColor: c.surface,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: t.dark ? 1 : 0,
+    borderColor: c.border,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: t.dark ? 0 : 0.05,
+    shadowRadius: 8,
+    elevation: t.dark ? 0 : 2,
+  } as const;
 
-        <View style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 12, padding: 4, borderWidth: 1, borderColor: '#E5E7EB' }}>
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 18 }}>
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>Insights</Text>
+
+        <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: c.border }}>
           {PERIODS.map((p, i) => (
-            <Pressable key={p} onPress={() => setPeriod(i)} style={{ flex: 1, paddingVertical: 9, borderRadius: 9, backgroundColor: period === i ? '#16A34A' : 'transparent', alignItems: 'center' }}>
-              <Text style={{ color: period === i ? '#FFFFFF' : '#6B7280', fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{p}</Text>
+            <Pressable key={p} onPress={() => setPeriod(i)} style={{ flex: 1, paddingVertical: 9, borderRadius: 9, backgroundColor: period === i ? c.primary : 'transparent', alignItems: 'center' }}>
+              <Text style={{ color: period === i ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{p}</Text>
             </Pressable>
           ))}
         </View>
 
-        {/* health score */}
-        <View style={[card, { backgroundColor: '#F0FDF4', borderColor: '#DCFCE7', borderWidth: 1 }]}>
+        <View style={[card, { backgroundColor: c.successBg, borderWidth: 1, borderColor: c.successBg }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ color: '#15803D', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Farm health score</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
-              <TrendingUp size={13} color="#16A34A" />
-              <Text style={{ color: '#16A34A', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>+5%</Text>
+            <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Farm health score</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <TrendingUp size={13} color={c.success} />
+              <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>+5%</Text>
             </View>
           </View>
-          <Text style={{ color: '#14532D', fontFamily: 'Inter_700Bold', fontSize: 44, marginTop: 6 }}>87%</Text>
+          <Text style={{ color: c.success, fontFamily: 'Inter_700Bold', fontSize: 44, marginTop: 6 }}>87%</Text>
         </View>
 
-        {/* stats grid */}
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <MetricCard tint="#EFF6FF" value="142" label="Healthy crops" delta="+8" up color="#2563EB" />
-          <MetricCard tint="#FEF2F2" value="12" label="At risk" delta="-3" up={false} color="#DC2626" />
+          <View style={[card, { flex: 1, backgroundColor: c.infoBg }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <ArrowUpRight size={15} color={c.info} />
+              <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>+8</Text>
+            </View>
+            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 30, marginTop: 6 }}>142</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Healthy crops</Text>
+          </View>
+          <View style={[card, { flex: 1, backgroundColor: c.dangerBg }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <TrendingDown size={15} color={c.danger} />
+              <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>-3</Text>
+            </View>
+            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 30, marginTop: 6 }}>12</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>At risk</Text>
+          </View>
         </View>
 
-        {/* trends */}
         <View style={{ gap: 12 }}>
-          <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 17 }}>Disease trends</Text>
-          {TRENDS.map((t) => {
-            const sev = SEV[t.severity];
+          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Disease trends</Text>
+          {TRENDS.map((tr) => {
+            const sc = severityColors(tr.sev, c);
             return (
-              <View key={t.disease} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+              <View key={tr.disease} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#111827', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{t.disease}</Text>
-                  <Text style={{ color: '#6B7280', fontFamily: 'Inter_400Regular', fontSize: 13 }}>{t.cases} cases</Text>
+                  <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tr.disease}</Text>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tr.cases} cases</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  {t.up ? <TrendingUp size={15} color="#DC2626" /> : <TrendingDown size={15} color="#16A34A" />}
-                  <Text style={{ color: t.up ? '#DC2626' : '#16A34A', fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{t.delta}</Text>
+                  {tr.up ? <TrendingUp size={15} color={c.danger} /> : <TrendingDown size={15} color={c.success} />}
+                  <Text style={{ color: tr.up ? c.danger : c.success, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tr.delta}</Text>
                 </View>
-                <View style={{ backgroundColor: sev.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: sev.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{t.severity}</Text>
+                <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tr.label}</Text>
                 </View>
               </View>
             );
           })}
         </View>
 
-        {/* actions */}
         <View style={{ gap: 12 }}>
-          <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recommended actions</Text>
+          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recommended actions</Text>
           {ACTIONS.map((a) => {
-            const sev = SEV[a.priority];
+            const sc = severityColors(a.sev, c);
             return (
               <View key={a.title} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#FEF9C3', alignItems: 'center', justifyContent: 'center' }}>
-                  <AlertTriangle size={20} color="#A16207" />
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.warningBg, alignItems: 'center', justifyContent: 'center' }}>
+                  <AlertTriangle size={20} color={c.warning} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#111827', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{a.title}</Text>
-                  <Text style={{ color: '#6B7280', fontFamily: 'Inter_400Regular', fontSize: 13 }}>{a.body}</Text>
+                  <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{a.title}</Text>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{a.body}</Text>
                 </View>
-                <View style={{ backgroundColor: sev.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: sev.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{a.priority}</Text>
+                <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{a.label}</Text>
                 </View>
               </View>
             );
@@ -105,27 +127,3 @@ export default function Insights() {
     </View>
   );
 }
-
-function MetricCard({ tint, value, label, delta, up, color }: { tint: string; value: string; label: string; delta: string; up: boolean; color: string }) {
-  return (
-    <View style={[card, { flex: 1, backgroundColor: tint }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        {up ? <ArrowUpRight size={15} color={color} /> : <TrendingDown size={15} color={color} />}
-        <Text style={{ color, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>{delta}</Text>
-      </View>
-      <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 30, marginTop: 6 }}>{value}</Text>
-      <Text style={{ color: '#6B7280', fontFamily: 'Inter_400Regular', fontSize: 13 }}>{label}</Text>
-    </View>
-  );
-}
-
-const card = {
-  backgroundColor: '#FFFFFF',
-  borderRadius: 18,
-  padding: 16,
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.05,
-  shadowRadius: 8,
-  elevation: 2,
-} as const;

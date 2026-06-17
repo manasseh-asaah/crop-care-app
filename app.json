@@ -38,7 +38,15 @@
       "expo-sqlite",
       "expo-secure-store",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        { "cameraPermission": "Crop Care uses your camera to scan leaves and diagnose disease." }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Crop Care accesses your photos so you can scan a saved leaf image." }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

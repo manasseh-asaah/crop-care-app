@@ -5,7 +5,10 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { gradients, severityColors, type Severity } from '@/core/theme/tokens';
+import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
+import { PressableScale } from '@/core/ui/PressableScale';
 
 const TIPS = [
   'Scan leaves in morning light for the clearest photos.',
@@ -15,18 +18,12 @@ const TIPS = [
 ];
 
 const RECENT = [
-  { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '2h ago', severity: 'High' },
-  { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '5h ago', severity: 'Moderate' },
-  { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: 'Yesterday', severity: 'Good' },
+  { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '2h ago', sev: 'high' as Severity },
+  { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '5h ago', sev: 'moderate' as Severity },
+  { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: 'Yesterday', sev: 'good' as Severity },
 ];
 
 const CROPS = ['All', 'Cashew', 'Cassava', 'Maize', 'Tomato', 'Cocoa'];
-
-const SEVERITY: Record<string, { bg: string; fg: string }> = {
-  High: { bg: '#FEE2E2', fg: '#DC2626' },
-  Moderate: { bg: '#FEF3C7', fg: '#D97706' },
-  Good: { bg: '#DCFCE7', fg: '#16A34A' },
-};
 
 function greeting() {
   const h = new Date().getHours();
@@ -53,6 +50,8 @@ function StaggerCard({ delay, children }: { delay: number; children: ReactNode }
 export default function Home() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const t = useTheme();
+  const c = t.colors;
   const [crop, setCrop] = useState('All');
   const [tip, setTip] = useState(0);
   const tipOpacity = useRef(new Animated.Value(1)).current;
@@ -67,19 +66,31 @@ export default function Home() {
     return () => clearInterval(id);
   }, [tipOpacity]);
 
+  const card = {
+    backgroundColor: c.surface,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: t.dark ? 1 : 0,
+    borderColor: c.border,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: t.dark ? 0 : 0.05,
+    shadowRadius: 8,
+    elevation: t.dark ? 0 : 2,
+  } as const;
+
   return (
-    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
-        {/* header */}
-        <LinearGradient colors={['#052E16', '#166534']} style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
+        <LinearGradient colors={gradients.header} style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
               <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{greeting()}</Text>
               <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }}>Your farm</Text>
             </View>
-            <Pressable style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+            <PressableScale style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
               <Bell size={20} color="#FFFFFF" />
-            </Pressable>
+            </PressableScale>
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, marginTop: 18, padding: 14 }}>
@@ -92,14 +103,13 @@ export default function Home() {
         </LinearGradient>
 
         <View style={{ padding: 20, gap: 18 }}>
-          {/* Flora tip */}
           <StaggerCard delay={100}>
-            <View style={cardStyle}>
+            <View style={card}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <FloraMascot size={60} expression="happy" />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#16A34A', fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>FLORA’S TIP</Text>
-                  <Animated.Text style={{ color: '#374151', fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, opacity: tipOpacity }}>
+                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>FLORA’S TIP</Text>
+                  <Animated.Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, opacity: tipOpacity }}>
                     {TIPS[tip]}
                   </Animated.Text>
                 </View>
@@ -107,11 +117,10 @@ export default function Home() {
             </View>
           </StaggerCard>
 
-          {/* Quick actions */}
           <StaggerCard delay={200}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Pressable onPress={() => router.push('/scan')} style={{ flex: 1 }}>
-                <LinearGradient colors={['#16A34A', '#15803D']} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
+              <PressableScale onPress={() => router.push('/scan')} haptic="medium" style={{ flex: 1 }}>
+                <LinearGradient colors={[c.primary, t.dark ? c.primaryDark : '#15803D']} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
                   <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
                     <ScanLine size={24} color="#FFFFFF" />
                   </View>
@@ -120,7 +129,7 @@ export default function Home() {
                     <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>Diagnose in seconds</Text>
                   </View>
                 </LinearGradient>
-              </Pressable>
+              </PressableScale>
               <View style={{ flex: 1, gap: 12 }}>
                 <MiniAction title="History" onPress={() => router.push('/history')} />
                 <MiniAction title="Insights" onPress={() => router.push('/insights')} />
@@ -128,67 +137,64 @@ export default function Home() {
             </View>
           </StaggerCard>
 
-          {/* Weather */}
           <StaggerCard delay={300}>
-            <View style={cardStyle}>
+            <View style={card}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Cloud size={26} color="#2563EB" />
+                  <Cloud size={26} color={c.info} />
                   <View>
-                    <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 22 }}>28°C</Text>
-                    <Text style={{ color: '#6B7280', fontFamily: 'Inter_400Regular', fontSize: 13 }}>Partly cloudy · feels 30°</Text>
+                    <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>28°C</Text>
+                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Partly cloudy · feels 30°</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 16 }}>
-                  <WeatherStat icon={<Droplets size={16} color="#2563EB" />} value="78%" />
-                  <WeatherStat icon={<Wind size={16} color="#2563EB" />} value="12km/h" />
+                  <WeatherStat icon={<Droplets size={16} color={c.info} />} value="78%" />
+                  <WeatherStat icon={<Wind size={16} color={c.info} />} value="12km/h" />
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FEF9C3', borderColor: '#FDE047', borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
-                <AlertTriangle size={16} color="#A16207" />
-                <Text style={{ flex: 1, color: '#854D0E', fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
+                <AlertTriangle size={16} color={c.warning} />
+                <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
                   High humidity — blight risk is elevated. Inspect tomato and cocoa.
                 </Text>
               </View>
             </View>
           </StaggerCard>
 
-          {/* Recent detections */}
           <StaggerCard delay={400}>
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color: '#111827', fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recent detections</Text>
+                <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recent detections</Text>
                 <Pressable onPress={() => router.push('/history')}>
-                  <Text style={{ color: '#2563EB', fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>See all</Text>
+                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>See all</Text>
                 </Pressable>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
-                {CROPS.map((c) => (
-                  <Pressable key={c} onPress={() => setCrop(c)}>
-                    <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: crop === c ? '#16A34A' : '#FFFFFF', borderWidth: 1, borderColor: crop === c ? '#16A34A' : '#E5E7EB' }}>
-                      <Text style={{ color: crop === c ? '#FFFFFF' : '#374151', fontFamily: 'Inter_500Medium', fontSize: 13 }}>{c}</Text>
+                {CROPS.map((cr) => (
+                  <Pressable key={cr} onPress={() => setCrop(cr)}>
+                    <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
+                      <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{cr}</Text>
                     </View>
                   </Pressable>
                 ))}
               </ScrollView>
               {RECENT.map((r) => {
-                const sev = SEVERITY[r.severity];
+                const sc = severityColors(r.sev, c);
+                const label = r.sev === 'high' ? 'High' : r.sev === 'moderate' ? 'Moderate' : 'Good';
                 return (
-                  <Pressable key={r.id} onPress={() => router.push(`/disease/${r.id}`)}>
-                    <View style={[cardStyle, { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }]}>
-                      <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ color: '#111827', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{r.disease}</Text>
-                        <Text style={{ color: '#6B7280', fontFamily: 'Inter_400Regular', fontSize: 13 }}>{r.crop} · {r.time}</Text>
-                      </View>
-                      <View style={{ backgroundColor: sev.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                        <Text style={{ color: sev.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{r.severity}</Text>
-                      </View>
-                      <ChevronRight size={18} color="#9CA3AF" />
+                  <PressableScale key={r.id} onPress={() => router.push(`/disease/${r.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+                    <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
                     </View>
-                  </Pressable>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{r.disease}</Text>
+                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{r.crop} · {r.time}</Text>
+                    </View>
+                    <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                      <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{label}</Text>
+                    </View>
+                    <ChevronRight size={18} color={c.textFaint} />
+                  </PressableScale>
                 );
               })}
             </View>
@@ -197,47 +203,34 @@ export default function Home() {
       </ScrollView>
     </View>
   );
-}
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20 }}>{value}</Text>
-      <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{label}</Text>
-    </View>
-  );
-}
-
-function Divider() {
-  return <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.18)' }} />;
-}
-
-function WeatherStat({ icon, value }: { icon: ReactNode; value: string }) {
-  return (
-    <View style={{ alignItems: 'center', gap: 3 }}>
-      {icon}
-      <Text style={{ color: '#374151', fontFamily: 'Inter_500Medium', fontSize: 12 }}>{value}</Text>
-    </View>
-  );
-}
-
-function MiniAction({ title, onPress }: { title: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={{ flex: 1 }}>
-      <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: '#111827', fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+  function Stat({ label, value }: { label: string; value: string }) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20 }}>{value}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{label}</Text>
       </View>
-    </Pressable>
-  );
-}
+    );
+  }
 
-const cardStyle = {
-  backgroundColor: '#FFFFFF',
-  borderRadius: 18,
-  padding: 16,
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.05,
-  shadowRadius: 8,
-  elevation: 2,
-} as const;
+  function Divider() {
+    return <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.18)' }} />;
+  }
+
+  function WeatherStat({ icon, value }: { icon: ReactNode; value: string }) {
+    return (
+      <View style={{ alignItems: 'center', gap: 3 }}>
+        {icon}
+        <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>{value}</Text>
+      </View>
+    );
+  }
+
+  function MiniAction({ title, onPress }: { title: string; onPress: () => void }) {
+    return (
+      <PressableScale onPress={onPress} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', minHeight: 70 }}>
+        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+      </PressableScale>
+    );
+  }
+}
