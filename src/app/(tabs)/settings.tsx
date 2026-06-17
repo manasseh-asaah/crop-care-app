@@ -2,7 +2,7 @@ import { Bell, ChevronRight, Globe, HelpCircle, LogOut, Shield } from 'lucide-re
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppStore } from '@/core/store/appStore';
+import { useAppStore, type ThemeMode } from '@/core/store/appStore';
 import { useTheme } from '@/core/theme/useTheme';
 import { PressableScale } from '@/core/ui/PressableScale';
 
@@ -27,6 +27,13 @@ export default function Settings() {
   const c = t.colors;
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const themeMode = useAppStore((s) => s.themeMode);
+  const setThemeMode = useAppStore((s) => s.setThemeMode);
+  const MODES: { key: ThemeMode; label: string }[] = [
+    { key: 'system', label: 'System' },
+    { key: 'light', label: 'Light' },
+    { key: 'dark', label: 'Dark' },
+  ];
 
   const card = {
     backgroundColor: c.surface,
@@ -49,6 +56,25 @@ export default function Settings() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 20 }}>
         <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>Settings</Text>
+
+        <View style={{ gap: 10 }}>
+          <Text style={sectionLabel}>Appearance</Text>
+          <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: c.border }}>
+            {MODES.map((m) => {
+              const active = themeMode === m.key;
+              return (
+                <PressableScale
+                  key={m.key}
+                  onPress={() => setThemeMode(m.key)}
+                  scaleTo={0.97}
+                  style={{ flex: 1, paddingVertical: 10, borderRadius: 9, backgroundColor: active ? c.primary : 'transparent', alignItems: 'center' }}
+                >
+                  <Text style={{ color: active ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{m.label}</Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </View>
 
         <View style={{ gap: 10 }}>
           <Text style={sectionLabel}>Language</Text>
