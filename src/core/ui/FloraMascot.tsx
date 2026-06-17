@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
+import { useReducedMotion } from '../hooks/useReducedMotion';
+
 type Expression = 'happy' | 'excited' | 'thinking' | 'sleepy';
 
 interface Props {
@@ -22,9 +24,10 @@ export function FloraMascot({ size = 80, expression = 'happy', animate = true }:
   const leaf = useRef(new Animated.Value(0)).current;
   const blink = useRef(new Animated.Value(1)).current;
   const bounce = useRef(new Animated.Value(1)).current;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!animate) return;
+    if (!animate || reduced) return;
     const sin = Easing.inOut(Easing.sin);
     const floatLoop = Animated.loop(
       Animated.sequence([
@@ -68,7 +71,7 @@ export function FloraMascot({ size = 80, expression = 'happy', animate = true }:
       bounceLoop?.stop();
       clearTimeout(timer);
     };
-  }, [animate, expression, blink, bounce, float, leaf]);
+  }, [animate, expression, blink, bounce, float, leaf, reduced]);
 
   const translateY = float.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
   const shadowScale = float.interpolate({ inputRange: [0, 1], outputRange: [1, 0.78] });

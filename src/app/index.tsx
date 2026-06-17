@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useAppStore } from '@/core/store/appStore';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 
@@ -53,6 +54,7 @@ export default function Startup() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const onboardingComplete = useAppStore((s) => s.onboardingComplete);
+  const reduced = useReducedMotion();
   const navigated = useRef(false);
 
   const mascotScale = useRef(new Animated.Value(0)).current;
@@ -84,8 +86,10 @@ export default function Startup() {
       Animated.loop(Animated.timing(v, { toValue: 1, duration: 2200, delay, easing: Easing.out(Easing.ease), useNativeDriver: true }));
     const l1 = ringLoop(ring1, 0);
     const l2 = ringLoop(ring2, 750);
-    l1.start();
-    l2.start();
+    if (!reduced) {
+      l1.start();
+      l2.start();
+    }
 
     const t = setTimeout(() => {
       if (navigated.current) return;
@@ -98,7 +102,7 @@ export default function Startup() {
       l2.stop();
       clearTimeout(t);
     };
-  }, [badgeOpacity, mascotOpacity, mascotScale, onboardingComplete, ring1, ring2, router, subOpacity, titleOpacity, titleY]);
+  }, [badgeOpacity, mascotOpacity, mascotScale, onboardingComplete, reduced, ring1, ring2, router, subOpacity, titleOpacity, titleY]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -109,7 +113,7 @@ export default function Startup() {
         style={StyleSheet.absoluteFill}
       />
 
-      {LEAVES.map((x, i) => (
+      {!reduced && LEAVES.map((x, i) => (
         <FloatingLeaf key={i} x={x} delay={i * 500} duration={3600 + i * 130} screenH={height} />
       ))}
 
