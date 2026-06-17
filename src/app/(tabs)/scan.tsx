@@ -4,16 +4,17 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Camera, ImageIcon, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
 
-const FRAME = 280;
 const ACCENT = '#22C55E';
+const SCRIM = 'rgba(0,0,0,0.5)';
 
 export default function Scan() {
   const insets = useSafeAreaInsets();
+  const { width: W, height: H } = useWindowDimensions();
   const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
@@ -56,12 +57,10 @@ export default function Scan() {
     }
   }
 
-  // Permission still loading.
   if (!permission) {
     return <View style={{ flex: 1, backgroundColor: '#000000' }} />;
   }
 
-  // Permission not granted yet — clean prompt.
   if (!permission.granted) {
     return (
       <View style={{ flex: 1, backgroundColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
@@ -75,44 +74,53 @@ export default function Scan() {
         <Text style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, maxWidth: 300 }}>
           Crop Care needs your camera to scan leaves and diagnose disease.
         </Text>
-        <Pressable
-          onPress={requestPermission}
-          style={{ marginTop: 28, backgroundColor: '#16A34A', paddingVertical: 15, paddingHorizontal: 40, borderRadius: 16 }}
-        >
+        <Pressable onPress={requestPermission} style={{ marginTop: 28, backgroundColor: '#16A34A', paddingVertical: 15, paddingHorizontal: 40, borderRadius: 16 }}>
           <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>Allow camera</Text>
         </Pressable>
       </View>
     );
   }
 
-  const translateY = line.interpolate({ inputRange: [0, 1], outputRange: [0, FRAME] });
-  const coach = steady ? 'Fill the frame with one leaf' : 'Hold steady';
+  // Large framing rectangle, sized to the screen.
+  const frameLeft = 18;
+  const frameW = W - frameLeft * 2;
+  const frameTop = insets.top + 72;
+  const frameH = Math.max(260, H - frameTop - (insets.bottom + 184));
+  const frameBottom = frameTop + frameH;
+
+  const translateY = line.interpolate({ inputRange: [0, 1], outputRange: [0, frameH] });
+  const coach = steady ? 'Get close — fill the frame with one leaf' : 'Hold steady';
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
       <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
 
-      {/* framing + coaching */}
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: FRAME, height: FRAME, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
-          <Corner pos={{ top: -1, left: -1 }} borders={{ borderTopWidth: 4, borderLeftWidth: 4 }} radius={{ borderTopLeftRadius: 24 }} />
-          <Corner pos={{ top: -1, right: -1 }} borders={{ borderTopWidth: 4, borderRightWidth: 4 }} radius={{ borderTopRightRadius: 24 }} />
-          <Corner pos={{ bottom: -1, left: -1 }} borders={{ borderBottomWidth: 4, borderLeftWidth: 4 }} radius={{ borderBottomLeftRadius: 24 }} />
-          <Corner pos={{ bottom: -1, right: -1 }} borders={{ borderBottomWidth: 4, borderRightWidth: 4 }} radius={{ borderBottomRightRadius: 24 }} />
-          {scanning && (
-            <Animated.View style={{ position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: ACCENT, shadowColor: ACCENT, shadowOpacity: 0.9, shadowRadius: 8, transform: [{ translateY }] }} />
-          )}
-        </View>
+      {/* dim surround (spotlight the frame) */}
+      <View style={{ position: 'absolute', left: 0, top: 0, width: W, height: frameTop, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: 0, top: frameBottom, width: W, height: H - frameBottom, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: 0, top: frameTop, width: frameLeft, height: frameH, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: frameLeft + frameW, top: frameTop, width: W - frameLeft - frameW, height: frameH, backgroundColor: SCRIM }} />
 
-        {!scanning && (
-          <View style={{ marginTop: 22, alignItems: 'center', gap: 6 }}>
-            <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.45)' : 'rgba(217,119,6,0.9)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 }}>
-              <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
-            </View>
-            <Text style={{ color: 'rgba(255,255,255,0.6)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>Good light · clean lens</Text>
-          </View>
+      {/* frame */}
+      <View style={{ position: 'absolute', left: frameLeft, top: frameTop, width: frameW, height: frameH, borderRadius: 28, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' }}>
+        <Corner pos={{ top: -2, left: -2 }} borders={{ borderTopWidth: 5, borderLeftWidth: 5 }} radius={{ borderTopLeftRadius: 28 }} />
+        <Corner pos={{ top: -2, right: -2 }} borders={{ borderTopWidth: 5, borderRightWidth: 5 }} radius={{ borderTopRightRadius: 28 }} />
+        <Corner pos={{ bottom: -2, left: -2 }} borders={{ borderBottomWidth: 5, borderLeftWidth: 5 }} radius={{ borderBottomLeftRadius: 28 }} />
+        <Corner pos={{ bottom: -2, right: -2 }} borders={{ borderBottomWidth: 5, borderRightWidth: 5 }} radius={{ borderBottomRightRadius: 28 }} />
+        {scanning && (
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: ACCENT, shadowColor: ACCENT, shadowOpacity: 0.9, shadowRadius: 8, transform: [{ translateY }] }} />
         )}
       </View>
+
+      {/* coaching */}
+      {!scanning && (
+        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
+          <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
+            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
+          </View>
+          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>Good light · clean lens</Text>
+        </View>
+      )}
 
       {/* analyzing banner */}
       {scanning && (
@@ -128,7 +136,7 @@ export default function Scan() {
       </Pressable>
 
       {/* controls — gallery + shutter, lower */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
         <Pressable onPress={pickImage} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />
         </Pressable>
@@ -144,7 +152,7 @@ export default function Scan() {
 }
 
 function Corner({ pos, borders, radius }: { pos: object; borders: object; radius: object }) {
-  return <View style={[{ position: 'absolute', width: 32, height: 32, borderColor: ACCENT }, pos, borders, radius]} />;
+  return <View style={[{ position: 'absolute', width: 40, height: 40, borderColor: ACCENT }, pos, borders, radius]} />;
 }
 
 const styles = StyleSheet.create({
