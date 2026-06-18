@@ -2,59 +2,32 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, CheckCircle2, Share2 } from 'lucide-react-native';
+import { ArrowLeft, Check, CheckCircle2, HelpCircle, Share2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useTheme } from '@/core/theme/useTheme';
+import type { Scan, ScanFeedback } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
-
-interface DiseaseInfo {
-  crop: string;
-  emoji: string;
-  name: string;
-  scientific: string;
-  severity: 'High' | 'Moderate' | 'Good';
-  confidence: number;
-  description: string;
-  symptoms: string[];
-  recommendations: string[];
-}
-
-const DATA: Record<string, DiseaseInfo> = {
-  'cassava-mosaic': {
-    crop: 'Cassava', emoji: '🌿', name: 'Cassava Mosaic Disease', scientific: 'Begomovirus spp.', severity: 'High', confidence: 93,
-    description: 'A viral disease spread by whiteflies that mottles and distorts leaves, cutting into tuber yield if left unchecked.',
-    symptoms: ['Yellow-green mosaic patterns on leaves', 'Leaf distortion and curling', 'Stunted growth', 'Reduced root size'],
-    recommendations: ['Remove and destroy infected plants', 'Plant resistant or certified clean cuttings', 'Control whiteflies', 'Never replant from infected stems'],
-  },
-  'maize-leaf-spot': {
-    crop: 'Maize', emoji: '🌽', name: 'Maize Leaf Spot', scientific: 'Cercospora zeae-maydis', severity: 'Moderate', confidence: 90,
-    description: 'A fungal disease causing long grey-brown lesions that reduce the leaf area available for photosynthesis.',
-    symptoms: ['Long rectangular grey lesions', 'Lesions run parallel to veins', 'Premature drying of leaves'],
-    recommendations: ['Apply a suitable fungicide if severe', 'Rotate with non-host crops', 'Improve spacing for airflow', 'Clear crop residue after harvest'],
-  },
-  'tomato-healthy': {
-    crop: 'Tomato', emoji: '🍅', name: 'Healthy', scientific: '—', severity: 'Good', confidence: 97,
-    description: 'No disease detected — this tomato leaf looks healthy. Keep up the good practices.',
-    symptoms: ['Even green colour', 'No spots or lesions', 'Firm, intact leaf'],
-    recommendations: ['Keep monitoring weekly', 'Maintain consistent watering', 'Watch for early blight in humid spells'],
-  },
-};
-
-const FALLBACK: DiseaseInfo = {
-  crop: 'Crop', emoji: '🌱', name: 'Diagnosis', scientific: '—', severity: 'Moderate', confidence: 0,
-  description: 'Details for this diagnosis are not available offline.', symptoms: [], recommendations: [],
-};
+import { PressableScale } from '@/core/ui/PressableScale';
+import { contentFor, FALLBACK } from '@/features/diagnosis/content';
+import { getScanById } from '@/lib/db';
+import { getServices } from '@/services/registry';
 
 const HERO: Record<string, [string, string]> = {
   High: ['#7F1D1D', '#DC2626'],
   Moderate: ['#78350F', '#D97706'],
   Good: ['#052E16', '#16A34A'],
 };
+
+const FEEDBACK_OPTIONS: { value: ScanFeedback; Icon: typeof Check }[] = [
+  { value: 'correct', Icon: Check },
+  { value: 'incorrect', Icon: X },
+  { value: 'unsure', Icon: HelpCircle },
+];
 
 export default function DiseaseDetail() {
   const insets = useSafeAreaInsets();
@@ -64,7 +37,17 @@ export default function DiseaseDetail() {
   const { t: tx } = useTranslation();
   const reduced = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const info = (id && DATA[id]) || FALLBACK;
+
+  const [scan, setScan] = useState<Scan | null | undefined>(undefined);
+  const [feedback, setFeedback] = useState<ScanFeedback | undefined>(undefined);
+
+  const detection = scan?.result.detections[0];
+  const crop = detection?.crop ?? 'Crop';
+  const content = detection ? contentFor(detection.crop, detection.disease) : FALLBACK;
+  const info = {
+    ...content,
+    confidence: Math.round((detection?.confidence ?? 0) * 100),
+  };
   const heroGradient = HERO[info.severity];
   const healthy = info.severity === 'Good';
 
@@ -74,6 +57,24 @@ export default function DiseaseDetail() {
   const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
+    let active = true;
+    if (!id) {
+      setScan(null);
+      return;
+    }
+    getScanById(id).then((s) => {
+      if (!active) return;
+      setScan(s);
+      setFeedback(s?.feedback);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (scan === undefined) return; // still loading
+
     Haptics.notificationAsync(healthy ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
 
     if (reduced) {
@@ -96,9 +97,29 @@ export default function DiseaseDetail() {
     ]).start();
 
     return () => clearTimeout(tm);
-  }, [conf, healthy, info.confidence, pulse, uiOpacity, reduced]);
+  }, [scan, conf, healthy, info.confidence, pulse, uiOpacity, reduced]);
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
+
+  async function onFeedback(value: ScanFeedback) {
+    if (!scan) return;
+    setFeedback(value);
+    Haptics.selectionAsync();
+    try {
+      await getServices().feedback.submit({ scanId: scan.id, result: scan.result, feedback: value });
+    } catch {
+      // keep the local selection; persistence retries on the next tap
+    }
+  }
+
+  if (scan === undefined) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+        <StatusBar style={t.dark ? 'light' : 'dark'} />
+        <ActivityIndicator color={c.primary} />
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
@@ -124,7 +145,7 @@ export default function DiseaseDetail() {
 
       <ScrollView style={{ flex: 1, marginTop: -24 }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
         <View style={{ backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 22, paddingHorizontal: 20 }}>
-          <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 14 }}>{info.crop}</Text>
+          <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 14 }}>{crop}</Text>
           <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26, marginTop: 2 }}>{info.name}</Text>
           {info.scientific !== '—' && (
             <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 14, fontStyle: 'italic', marginTop: 2 }}>{info.scientific}</Text>
@@ -149,7 +170,7 @@ export default function DiseaseDetail() {
               <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{tx('disease.status')}</Text>
             </Animated.View>
             <View style={{ width: 1, backgroundColor: c.border }} />
-            <StatCol label={tx('disease.crop')} value={info.crop} c={c} />
+            <StatCol label={tx('disease.crop')} value={crop} c={c} />
           </View>
 
           <Section title={tx('disease.overview')} c={c}>
@@ -183,6 +204,31 @@ export default function DiseaseDetail() {
                   </View>
                 ))}
               </View>
+            </Section>
+          )}
+
+          {scan && (
+            <Section title={tx('feedback.question')} c={c}>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {FEEDBACK_OPTIONS.map(({ value, Icon }) => {
+                  const active = feedback === value;
+                  return (
+                    <PressableScale
+                      key={value}
+                      onPress={() => onFeedback(value)}
+                      scaleTo={0.97}
+                      accessibilityLabel={tx(`feedback.${value}`)}
+                      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: active ? c.primary : c.border, backgroundColor: active ? c.primary : c.surface }}
+                    >
+                      <Icon size={16} color={active ? c.onPrimary : c.textMuted} />
+                      <Text style={{ color: active ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`feedback.${value}`)}</Text>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+              {feedback && (
+                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 10 }}>{tx('feedback.thanks')}</Text>
+              )}
             </Section>
           )}
         </View>

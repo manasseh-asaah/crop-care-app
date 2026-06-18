@@ -10,6 +10,9 @@ import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
+import type { Scan as ScanRecord } from '@/core/types';
+import { insertScan, newId } from '@/lib/db';
+import { getServices } from '@/services/registry';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
 
 const ACCENT = '#22C55E';
@@ -24,6 +27,7 @@ export default function Scan() {
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
   const [scanning, setScanning] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const steady = useSteadiness();
   const line = useRef(new Animated.Value(0)).current;
 
@@ -36,31 +40,48 @@ export default function Scan() {
     return () => loop.stop();
   }, [line, reduced]);
 
-  function finishScan() {
-    setTimeout(() => {
+  async function runDiagnosis(uri: string) {
+    setErrorMsg(null);
+    setScanning(true);
+    try {
+      const result = await getServices().diagnosis.diagnose({ uri });
+      if (result.status === 'error') {
+        setScanning(false);
+        setErrorMsg(tx('scan.failed'));
+        return;
+      }
+      const scan: ScanRecord = { id: newId(), createdAt: new Date().toISOString(), imageUri: uri, result, synced: false };
+      await insertScan(scan);
       setScanning(false);
-      router.push('/disease/cassava-mosaic');
-    }, 1400);
+      router.push(`/disease/${scan.id}`);
+    } catch {
+      setScanning(false);
+      setErrorMsg(tx('scan.failed'));
+    }
   }
 
   async function capture() {
     if (scanning) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setScanning(true);
+    let uri: string | undefined;
     try {
-      await cameraRef.current?.takePictureAsync({ quality: 0.7, shutterSound: false });
+      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.7, shutterSound: false });
+      uri = photo?.uri;
     } catch {
-      // ignore capture errors in the demo flow
+      // fall through to the error message below
     }
-    finishScan();
+    if (!uri) {
+      setErrorMsg(tx('scan.failed'));
+      return;
+    }
+    await runDiagnosis(uri);
   }
 
   async function pickImage() {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (!res.canceled) {
-      setScanning(true);
-      finishScan();
-    }
+    if (res.canceled) return;
+    const uri = res.assets[0]?.uri;
+    if (uri) await runDiagnosis(uri);
   }
 
   if (!permission) {
@@ -121,12 +142,21 @@ export default function Scan() {
       </View>
 
       {/* coaching */}
-      {!scanning && (
+      {!scanning && !errorMsg && (
         <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
           </View>
           <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('scan.lightLens')}</Text>
+        </View>
+      )}
+
+      {/* error */}
+      {!scanning && errorMsg && (
+        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center' }}>
+          <View style={{ backgroundColor: 'rgba(220,38,38,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
+            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{errorMsg}</Text>
+          </View>
         </View>
       )}
 

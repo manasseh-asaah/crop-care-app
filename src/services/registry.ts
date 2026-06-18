@@ -3,10 +3,13 @@
 
 import type { DiagnosisService } from './diagnosis/DiagnosisService';
 import { StubDiagnosisService } from './diagnosis/adapters/StubDiagnosisService';
+import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
+import type { FeedbackService } from './feedback/FeedbackService';
 
 export interface Services {
   diagnosis: DiagnosisService;
-  // auth, sync, solution, weather, translation, market, feedback, analytics,
+  feedback: FeedbackService;
+  // auth, sync, solution, weather, translation, market, analytics,
   // entitlement — wired in across later phases.
 }
 
@@ -15,6 +18,7 @@ let services: Services | null = null;
 export function initServices(overrides?: Partial<Services>): Services {
   services = {
     diagnosis: overrides?.diagnosis ?? new StubDiagnosisService(),
+    feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
   };
   return services;
 }

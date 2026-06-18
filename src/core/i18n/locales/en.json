@@ -71,7 +71,8 @@
     "insights": "Insights",
     "weatherCondition": "Partly cloudy · feels 30°",
     "weatherRisk": "High humidity — blight risk is elevated. Inspect tomato and cocoa.",
-    "recentDetections": "Recent detections"
+    "recentDetections": "Recent detections",
+    "recentEmpty": "No scans yet — scan a leaf to begin."
   },
   "crops": {
     "all": "All",
@@ -88,7 +89,8 @@
     "coachGetClose": "Get close — fill the frame with one leaf",
     "holdSteady": "Hold steady",
     "lightLens": "Good light · clean lens",
-    "analyzing": "Analyzing leaf…"
+    "analyzing": "Analyzing leaf…",
+    "failed": "Couldn’t analyze that image. Try again."
   },
   "insights": {
     "title": "Insights",
@@ -104,7 +106,9 @@
     "title": "History",
     "searchPlaceholder": "Search scans",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "empty": "No scans yet — scan a leaf to get started."
   },
   "disease": {
     "confidence": "Confidence",
@@ -156,5 +160,12 @@
     "goBack": "Go back",
     "shareDiagnosis": "Share diagnosis",
     "filterScans": "Filter scans"
+  },
+  "feedback": {
+    "question": "Was this correct?",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "unsure": "Not sure",
+    "thanks": "Thanks — your feedback helps improve Crop Care."
   }
 }

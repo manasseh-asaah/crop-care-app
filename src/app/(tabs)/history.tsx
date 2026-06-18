@@ -1,30 +1,32 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Calendar, Filter, Search } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { severityColors, type Severity } from '@/core/theme/tokens';
+import { severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
+import type { Scan } from '@/core/types';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { summarize } from '@/features/diagnosis/content';
+import { listScans } from '@/lib/db';
 
-const GROUPS = [
-  {
-    titleKey: 'today',
-    items: [
-      { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '08:14', sev: 'high' as Severity },
-      { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '07:02', sev: 'moderate' as Severity },
-    ],
-  },
-  {
-    titleKey: 'yesterday',
-    items: [
-      { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: '17:40', sev: 'good' as Severity },
-      { id: 'cassava-mosaic', emoji: '🥜', crop: 'Cashew', disease: 'Anthracnose', time: '11:23', sev: 'moderate' as Severity },
-    ],
-  },
-];
+type Bucket = 'today' | 'yesterday' | 'earlier';
+
+function bucketFor(iso: string): Bucket {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const ms = new Date(iso).getTime();
+  if (ms >= startOfToday.getTime()) return 'today';
+  if (ms >= startOfToday.getTime() - 86400000) return 'yesterday';
+  return 'earlier';
+}
+
+function timeLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
 export default function History() {
   const insets = useSafeAreaInsets();
@@ -32,6 +34,19 @@ export default function History() {
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
+  const [scans, setScans] = useState<Scan[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      listScans().then((s) => {
+        if (active) setScans(s);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const card = {
     backgroundColor: c.surface,
@@ -45,6 +60,11 @@ export default function History() {
     shadowRadius: 8,
     elevation: t.dark ? 0 : 2,
   } as const;
+
+  const order: Bucket[] = ['today', 'yesterday', 'earlier'];
+  const groups = order
+    .map((bucket) => ({ bucket, items: scans.filter((s) => bucketFor(s.createdAt) === bucket) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -62,31 +82,39 @@ export default function History() {
           </View>
         </View>
 
-        {GROUPS.map((group) => (
-          <View key={group.titleKey} style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Calendar size={14} color={c.textMuted} />
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`history.${group.titleKey}`)}</Text>
-            </View>
-            {group.items.map((it, idx) => {
-              const sc = severityColors(it.sev, c);
-              return (
-                <PressableScale key={`${it.id}-${idx}`} onPress={() => router.push(`/disease/${it.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 26 }}>{it.emoji}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{it.disease}</Text>
-                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{it.crop} · {it.time}</Text>
-                  </View>
-                  <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                    <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${it.sev}`)}</Text>
-                  </View>
-                </PressableScale>
-              );
-            })}
+        {scans.length === 0 ? (
+          <View style={{ alignItems: 'center', paddingTop: 80, gap: 12 }}>
+            <Text style={{ fontSize: 48 }}>🌱</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, textAlign: 'center', maxWidth: 260 }}>{tx('history.empty')}</Text>
           </View>
-        ))}
+        ) : (
+          groups.map((group) => (
+            <View key={group.bucket} style={{ gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Calendar size={14} color={c.textMuted} />
+                <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`history.${group.bucket}`)}</Text>
+              </View>
+              {group.items.map((scan) => {
+                const it = summarize(scan);
+                const sc = severityColors(it.severity, c);
+                return (
+                  <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ fontSize: 26 }}>{it.emoji}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{it.name}</Text>
+                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{it.crop} · {timeLabel(scan.createdAt)}</Text>
+                    </View>
+                    <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                      <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${it.severity}`)}</Text>
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </View>
+          ))
+        )}
       </ScrollView>
     </View>
   );

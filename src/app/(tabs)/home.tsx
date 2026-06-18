@@ -1,26 +1,27 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, Wind } from 'lucide-react-native';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
-import { gradients, severityColors, type Severity } from '@/core/theme/tokens';
+import { gradients, severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
+import type { Scan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
-
-const RECENT = [
-  { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '2h ago', sev: 'high' as Severity },
-  { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '5h ago', sev: 'moderate' as Severity },
-  { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: 'Yesterday', sev: 'good' as Severity },
-];
+import { recentScans } from '@/lib/db';
 
 const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
+
+function timeLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
 function greetingKey() {
   const h = new Date().getHours();
@@ -60,7 +61,20 @@ export default function Home() {
   const tips = tx('home.tips', { returnObjects: true }) as string[];
   const [crop, setCrop] = useState('all');
   const [tip, setTip] = useState(0);
+  const [recent, setRecent] = useState<Scan[]>([]);
   const tipOpacity = useRef(new Animated.Value(1)).current;
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      recentScans(3).then((s) => {
+        if (active) setRecent(s);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -188,25 +202,31 @@ export default function Home() {
                   </Pressable>
                 ))}
               </ScrollView>
-              {RECENT.map((r) => {
-                const sc = severityColors(r.sev, c);
-                const label = tx(`severity.${r.sev}`);
-                return (
-                  <PressableScale key={r.id} onPress={() => router.push(`/disease/${r.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
-                    <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{r.disease}</Text>
-                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{r.crop} · {r.time}</Text>
-                    </View>
-                    <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                      <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{label}</Text>
-                    </View>
-                    <ChevronRight size={18} color={c.textFaint} />
-                  </PressableScale>
-                );
-              })}
+              {recent.length === 0 ? (
+                <View style={{ ...card, alignItems: 'center', paddingVertical: 22 }}>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center' }}>{tx('home.recentEmpty')}</Text>
+                </View>
+              ) : (
+                recent.map((scan) => {
+                  const it = summarize(scan);
+                  const sc = severityColors(it.severity, c);
+                  return (
+                    <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+                      <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 24 }}>{it.emoji}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{it.name}</Text>
+                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{it.crop} · {timeLabel(scan.createdAt)}</Text>
+                      </View>
+                      <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                        <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${it.severity}`)}</Text>
+                      </View>
+                      <ChevronRight size={18} color={c.textFaint} />
+                    </PressableScale>
+                  );
+                })
+              )}
             </View>
           </StaggerCard>
         </View>

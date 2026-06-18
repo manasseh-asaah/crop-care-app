@@ -68,6 +68,18 @@ export async function listScans(): Promise<Scan[]> {
   return rows.map(rowToScan);
 }
 
+export async function recentScans(limit: number): Promise<Scan[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans ORDER BY created_at DESC LIMIT ?`, limit);
+  return rows.map(rowToScan);
+}
+
+export async function getScanById(id: string): Promise<Scan | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<ScanRow>(`SELECT * FROM scans WHERE id = ?`, id);
+  return row ? rowToScan(row) : null;
+}
+
 export async function setScanFeedback(id: string, feedback: ScanFeedback): Promise<void> {
   const db = await getDb();
   await db.runAsync(`UPDATE scans SET feedback = ? WHERE id = ?`, feedback, id);
@@ -77,4 +89,9 @@ export async function unsyncedScans(): Promise<Scan[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE synced = 0`);
   return rows.map(rowToScan);
+}
+
+// Local id for a scan — timestamp-based so ids sort by creation, plus a random tail.
+export function newId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
