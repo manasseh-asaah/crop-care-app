@@ -5,15 +5,21 @@ import { useTranslation } from 'react-i18next';
 import { Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useTheme } from '@/core/theme/useTheme';
 import { DrawerProvider } from '@/features/drawer/DrawerContext';
 import { FoldDrawer } from '@/features/drawer/FoldDrawer';
 
 function TabIcon({ Icon, color, focused }: { Icon: LucideIcon; color: string; focused: boolean }) {
+  const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
   useEffect(() => {
+    if (reduced) {
+      v.setValue(focused ? 1 : 0);
+      return;
+    }
     Animated.spring(v, { toValue: focused ? 1 : 0, useNativeDriver: true, friction: 6, tension: 150 }).start();
-  }, [focused, v]);
+  }, [focused, v, reduced]);
   const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] });
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, -2] });
   return (

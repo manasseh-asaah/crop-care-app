@@ -2,12 +2,14 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Camera, ImageIcon, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
 
 const ACCENT = '#22C55E';
@@ -18,6 +20,7 @@ export default function Scan() {
   const { width: W, height: H } = useWindowDimensions();
   const router = useRouter();
   const { t: tx } = useTranslation();
+  const reduced = useReducedMotion();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
   const [scanning, setScanning] = useState(false);
@@ -25,12 +28,13 @@ export default function Scan() {
   const line = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (reduced) return;
     const loop = Animated.loop(
       Animated.timing(line, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: true }),
     );
     loop.start();
     return () => loop.stop();
-  }, [line]);
+  }, [line, reduced]);
 
   function finishScan() {
     setTimeout(() => {
@@ -66,7 +70,8 @@ export default function Scan() {
   if (!permission.granted) {
     return (
       <View style={{ flex: 1, backgroundColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-        <Pressable onPress={() => router.navigate('/home')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
+        <StatusBar style="light" />
+        <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
           <X size={22} color="#FFFFFF" />
         </Pressable>
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(34,197,94,0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(34,197,94,0.4)' }}>
@@ -95,6 +100,7 @@ export default function Scan() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
+      <StatusBar style="light" />
       <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
 
       {/* dim surround (spotlight the frame) */}
@@ -133,16 +139,16 @@ export default function Scan() {
       )}
 
       {/* close */}
-      <Pressable onPress={() => router.navigate('/home')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
+      <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
         <X size={22} color="#FFFFFF" />
       </Pressable>
 
       {/* controls — gallery + shutter, lower */}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
-        <Pressable onPress={pickImage} style={styles.iconBtn}>
+        <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={capture} disabled={scanning}>
+        <Pressable onPress={capture} disabled={scanning} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
           <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: scanning ? ACCENT : '#FFFFFF' }} />
           </View>

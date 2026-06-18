@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { ArrowRight, Check } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,7 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: VISUALS[0].gradient[0] }}>
+      <StatusBar style="light" />
       <Animated.ScrollView
         ref={scrollRef}
         horizontal

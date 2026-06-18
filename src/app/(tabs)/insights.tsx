@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, ArrowUpRight, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,6 +42,7 @@ export default function Insights() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={t.dark ? 'light' : 'dark'} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 18 }}>
         <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>{tx('insights.title')}</Text>
 

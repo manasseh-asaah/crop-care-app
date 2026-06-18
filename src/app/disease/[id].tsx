@@ -1,12 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { ArrowLeft, CheckCircle2, Share2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 
@@ -60,6 +62,7 @@ export default function DiseaseDetail() {
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
+  const reduced = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
   const info = (id && DATA[id]) || FALLBACK;
   const heroGradient = HERO[info.severity];
@@ -72,6 +75,13 @@ export default function DiseaseDetail() {
 
   useEffect(() => {
     Haptics.notificationAsync(healthy ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+
+    if (reduced) {
+      setShowUI(true);
+      uiOpacity.setValue(1);
+      conf.setValue(info.confidence);
+      return;
+    }
 
     const tm = setTimeout(() => {
       setShowUI(true);
@@ -86,12 +96,13 @@ export default function DiseaseDetail() {
     ]).start();
 
     return () => clearTimeout(tm);
-  }, [conf, healthy, info.confidence, pulse, uiOpacity]);
+  }, [conf, healthy, info.confidence, pulse, uiOpacity, reduced]);
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
+      <StatusBar style="light" />
       <LinearGradient colors={heroGradient} style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: 104 }}>{info.emoji}</Text>
         {/* Flora reacting, overlapping the sheet edge */}
@@ -102,10 +113,10 @@ export default function DiseaseDetail() {
 
       {showUI && (
         <Animated.View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', opacity: uiOpacity }}>
-          <Pressable onPress={() => router.back()} style={iconBtn}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tx('a11y.goBack')} style={iconBtn}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
-          <Pressable style={iconBtn}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tx('a11y.shareDiagnosis')} style={iconBtn}>
             <Share2 size={20} color="#FFFFFF" />
           </Pressable>
         </Animated.View>

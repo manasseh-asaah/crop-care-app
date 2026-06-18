@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -108,6 +109,7 @@ export default function Startup() {
 
   return (
     <View style={{ flex: 1 }}>
+      <StatusBar style="light" />
       <LinearGradient
         colors={['#052E16', '#14532D', '#166534', '#16A34A']}
         start={{ x: 0.1, y: 0 }}

@@ -146,5 +146,15 @@
     "title": "Something went wrong",
     "body": "An unexpected error occurred. Please try again.",
     "retry": "Try again"
+  },
+  "a11y": {
+    "openMenu": "Open menu",
+    "notifications": "Notifications",
+    "closeCamera": "Close camera",
+    "chooseFromGallery": "Choose from gallery",
+    "scanLeaf": "Scan leaf",
+    "goBack": "Go back",
+    "shareDiagnosis": "Share diagnosis",
+    "filterScans": "Filter scans"
   }
 }
