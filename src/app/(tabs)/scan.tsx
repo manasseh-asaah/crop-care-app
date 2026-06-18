@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { Camera, ImageIcon, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +17,7 @@ export default function Scan() {
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const router = useRouter();
+  const { t: tx } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
   const [scanning, setScanning] = useState(false);
@@ -70,12 +72,12 @@ export default function Scan() {
         <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(34,197,94,0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(34,197,94,0.4)' }}>
           <Camera size={42} color={ACCENT} />
         </View>
-        <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22, marginTop: 24, textAlign: 'center' }}>Camera access</Text>
+        <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22, marginTop: 24, textAlign: 'center' }}>{tx('scan.permissionTitle')}</Text>
         <Text style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, maxWidth: 300 }}>
-          Crop Care needs your camera to scan leaves and diagnose disease.
+          {tx('scan.permissionBody')}
         </Text>
         <Pressable onPress={requestPermission} style={{ marginTop: 28, backgroundColor: '#16A34A', paddingVertical: 15, paddingHorizontal: 40, borderRadius: 16 }}>
-          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>Allow camera</Text>
+          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{tx('scan.allowCamera')}</Text>
         </Pressable>
       </View>
     );
@@ -89,7 +91,7 @@ export default function Scan() {
   const frameBottom = frameTop + frameH;
 
   const translateY = line.interpolate({ inputRange: [0, 1], outputRange: [0, frameH] });
-  const coach = steady ? 'Get close — fill the frame with one leaf' : 'Hold steady';
+  const coach = steady ? tx('scan.coachGetClose') : tx('scan.holdSteady');
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
@@ -118,7 +120,7 @@ export default function Scan() {
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
           </View>
-          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>Good light · clean lens</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('scan.lightLens')}</Text>
         </View>
       )}
 
@@ -126,7 +128,7 @@ export default function Scan() {
       {scanning && (
         <View style={{ position: 'absolute', top: insets.top + 20, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(22,163,74,0.95)', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999 }}>
           <ActivityIndicator color="#FFFFFF" />
-          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>Analyzing leaf…</Text>
+          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('scan.analyzing')}</Text>
         </View>
       )}
 

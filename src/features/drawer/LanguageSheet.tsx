@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,6 +24,7 @@ export function LanguageSheet({ visible, languages, current, onSelect, onClose }
   const insets = useSafeAreaInsets();
   const t = useTheme();
   const c = t.colors;
+  const { t: tx } = useTranslation();
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
@@ -37,7 +39,7 @@ export function LanguageSheet({ visible, languages, current, onSelect, onClose }
         }}
       >
         <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.border, marginTop: 10, marginBottom: 8 }} />
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18, paddingHorizontal: 20, paddingBottom: 6 }}>Language</Text>
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18, paddingHorizontal: 20, paddingBottom: 6 }}>{tx('drawer.language')}</Text>
         <ScrollView showsVerticalScrollIndicator={false}>
           {languages.map((l) => {
             const active = l.code === current;

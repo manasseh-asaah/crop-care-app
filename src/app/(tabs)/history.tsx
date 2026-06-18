@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Calendar, Filter, Search } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,17 +10,17 @@ import { PressableScale } from '@/core/ui/PressableScale';
 
 const GROUPS = [
   {
-    label: 'Today',
+    titleKey: 'today',
     items: [
-      { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '08:14', sev: 'high' as Severity, label: 'High' },
-      { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '07:02', sev: 'moderate' as Severity, label: 'Moderate' },
+      { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '08:14', sev: 'high' as Severity },
+      { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '07:02', sev: 'moderate' as Severity },
     ],
   },
   {
-    label: 'Yesterday',
+    titleKey: 'yesterday',
     items: [
-      { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: '17:40', sev: 'good' as Severity, label: 'Good' },
-      { id: 'cassava-mosaic', emoji: '🥜', crop: 'Cashew', disease: 'Anthracnose', time: '11:23', sev: 'moderate' as Severity, label: 'Moderate' },
+      { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: '17:40', sev: 'good' as Severity },
+      { id: 'cassava-mosaic', emoji: '🥜', crop: 'Cashew', disease: 'Anthracnose', time: '11:23', sev: 'moderate' as Severity },
     ],
   },
 ];
@@ -29,6 +30,7 @@ export default function History() {
   const router = useRouter();
   const t = useTheme();
   const c = t.colors;
+  const { t: tx } = useTranslation();
 
   const card = {
     backgroundColor: c.surface,
@@ -46,12 +48,12 @@ export default function History() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 16 }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>History</Text>
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>{tx('history.title')}</Text>
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.border, paddingHorizontal: 12, height: 46 }}>
             <Search size={18} color={c.textFaint} />
-            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 14 }}>Search scans</Text>
+            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{tx('history.searchPlaceholder')}</Text>
           </View>
           <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
             <Filter size={18} color={c.textMuted} />
@@ -59,10 +61,10 @@ export default function History() {
         </View>
 
         {GROUPS.map((group) => (
-          <View key={group.label} style={{ gap: 10 }}>
+          <View key={group.titleKey} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Calendar size={14} color={c.textMuted} />
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{group.label}</Text>
+              <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`history.${group.titleKey}`)}</Text>
             </View>
             {group.items.map((it, idx) => {
               const sc = severityColors(it.sev, c);
@@ -76,7 +78,7 @@ export default function History() {
                     <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{it.crop} · {it.time}</Text>
                   </View>
                   <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                    <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{it.label}</Text>
+                    <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${it.sev}`)}</Text>
                   </View>
                 </PressableScale>
               );

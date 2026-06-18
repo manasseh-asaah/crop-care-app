@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, Wind } from 'lucide-react-native';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,26 +12,19 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { useDrawer } from '@/features/drawer/DrawerContext';
 
-const TIPS = [
-  'Scan leaves in morning light for the clearest photos.',
-  'Remove infected leaves early to slow disease spread.',
-  'Rotate crops each season to keep soil healthy.',
-  'High humidity raises blight risk — check the weather card.',
-];
-
 const RECENT = [
   { id: 'cassava-mosaic', emoji: '🌿', crop: 'Cassava', disease: 'Mosaic disease', time: '2h ago', sev: 'high' as Severity },
   { id: 'maize-leaf-spot', emoji: '🌽', crop: 'Maize', disease: 'Leaf spot', time: '5h ago', sev: 'moderate' as Severity },
   { id: 'tomato-healthy', emoji: '🍅', crop: 'Tomato', disease: 'Healthy', time: 'Yesterday', sev: 'good' as Severity },
 ];
 
-const CROPS = ['All', 'Cashew', 'Cassava', 'Maize', 'Tomato', 'Cocoa'];
+const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
 
-function greeting() {
+function greetingKey() {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return 'morning';
+  if (h < 17) return 'afternoon';
+  return 'evening';
 }
 
 function StaggerCard({ delay, children }: { delay: number; children: ReactNode }) {
@@ -54,19 +48,21 @@ export default function Home() {
   const t = useTheme();
   const c = t.colors;
   const drawer = useDrawer();
-  const [crop, setCrop] = useState('All');
+  const { t: tx } = useTranslation();
+  const tips = tx('home.tips', { returnObjects: true }) as string[];
+  const [crop, setCrop] = useState('all');
   const [tip, setTip] = useState(0);
   const tipOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const id = setInterval(() => {
       Animated.timing(tipOpacity, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
-        setTip((p) => (p + 1) % TIPS.length);
+        setTip((p) => (p + 1) % tips.length);
         Animated.timing(tipOpacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
       });
     }, 5000);
     return () => clearInterval(id);
-  }, [tipOpacity]);
+  }, [tipOpacity, tips.length]);
 
   const card = {
     backgroundColor: c.surface,
@@ -90,8 +86,8 @@ export default function Home() {
               <Menu size={22} color="#FFFFFF" />
             </PressableScale>
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{greeting()}</Text>
-              <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }}>Your farm</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{tx(`home.greeting.${greetingKey()}`)}</Text>
+              <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }}>{tx('home.yourFarm')}</Text>
             </View>
             <PressableScale style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
               <Bell size={20} color="#FFFFFF" />
@@ -99,11 +95,11 @@ export default function Home() {
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, marginTop: 18, padding: 14 }}>
-            <Stat label="Health" value="87%" />
+            <Stat label={tx('home.stats.health')} value="87%" />
             <Divider />
-            <Stat label="Scans today" value="12" />
+            <Stat label={tx('home.stats.scansToday')} value="12" />
             <Divider />
-            <Stat label="Alerts" value="2" />
+            <Stat label={tx('home.stats.alerts')} value="2" />
           </View>
         </LinearGradient>
 
@@ -113,9 +109,9 @@ export default function Home() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <FloraMascot size={60} expression="happy" />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>FLORA’S TIP</Text>
+                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>{tx('home.floraTip')}</Text>
                   <Animated.Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, opacity: tipOpacity }}>
-                    {TIPS[tip]}
+                    {tips[tip]}
                   </Animated.Text>
                 </View>
               </View>
@@ -130,14 +126,14 @@ export default function Home() {
                     <ScanLine size={24} color="#FFFFFF" />
                   </View>
                   <View>
-                    <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 18 }}>Scan a leaf</Text>
-                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>Diagnose in seconds</Text>
+                    <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 18 }}>{tx('home.scanLeaf')}</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>{tx('home.diagnoseSeconds')}</Text>
                   </View>
                 </LinearGradient>
               </PressableScale>
               <View style={{ flex: 1, gap: 12 }}>
-                <MiniAction title="History" onPress={() => router.push('/history')} />
-                <MiniAction title="Insights" onPress={() => router.push('/insights')} />
+                <MiniAction title={tx('home.history')} onPress={() => router.push('/history')} />
+                <MiniAction title={tx('home.insights')} onPress={() => router.push('/insights')} />
               </View>
             </View>
           </StaggerCard>
@@ -149,7 +145,7 @@ export default function Home() {
                   <Cloud size={26} color={c.info} />
                   <View>
                     <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>28°C</Text>
-                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Partly cloudy · feels 30°</Text>
+                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('home.weatherCondition')}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 16 }}>
@@ -160,7 +156,7 @@ export default function Home() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
                 <AlertTriangle size={16} color={c.warning} />
                 <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
-                  High humidity — blight risk is elevated. Inspect tomato and cocoa.
+                  {tx('home.weatherRisk')}
                 </Text>
               </View>
             </View>
@@ -169,23 +165,23 @@ export default function Home() {
           <StaggerCard delay={400}>
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recent detections</Text>
+                <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('home.recentDetections')}</Text>
                 <Pressable onPress={() => router.push('/history')}>
-                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>See all</Text>
+                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('common.seeAll')}</Text>
                 </Pressable>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
                 {CROPS.map((cr) => (
                   <Pressable key={cr} onPress={() => setCrop(cr)}>
                     <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
-                      <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{cr}</Text>
+                      <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx(`crops.${cr}`)}</Text>
                     </View>
                   </Pressable>
                 ))}
               </ScrollView>
               {RECENT.map((r) => {
                 const sc = severityColors(r.sev, c);
-                const label = r.sev === 'high' ? 'High' : r.sev === 'moderate' ? 'Moderate' : 'Good';
+                const label = tx(`severity.${r.sev}`);
                 return (
                   <PressableScale key={r.id} onPress={() => router.push(`/disease/${r.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
                     <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>

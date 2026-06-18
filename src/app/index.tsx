@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
@@ -53,6 +54,7 @@ function Ring({ size, v }: { size: number; v: Animated.Value }) {
 export default function Startup() {
   const router = useRouter();
   const { height } = useWindowDimensions();
+  const { t: tx } = useTranslation();
   const onboardingComplete = useAppStore((s) => s.onboardingComplete);
   const reduced = useReducedMotion();
   const navigated = useRef(false);
@@ -130,11 +132,11 @@ export default function Startup() {
           <Animated.Text style={[styles.title, { opacity: titleOpacity, transform: [{ translateY: titleY }] }]}>
             Crop Care
           </Animated.Text>
-          <Animated.Text style={[styles.sub, { opacity: subOpacity }]}>Your smart farming companion</Animated.Text>
+          <Animated.Text style={[styles.sub, { opacity: subOpacity }]}>{tx('startup.tagline')}</Animated.Text>
         </View>
 
         <Animated.View style={[styles.badge, { opacity: badgeOpacity }]}>
-          <Text style={styles.badgeText}>🌾 Powered by Advanced AI Models</Text>
+          <Text style={styles.badgeText}>{tx('startup.badge')}</Text>
         </Animated.View>
       </View>
     </View>

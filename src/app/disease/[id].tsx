@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, CheckCircle2, Share2 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -58,6 +59,7 @@ export default function DiseaseDetail() {
   const router = useRouter();
   const t = useTheme();
   const c = t.colors;
+  const { t: tx } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const info = (id && DATA[id]) || FALLBACK;
   const heroGradient = HERO[info.severity];
@@ -120,7 +122,7 @@ export default function DiseaseDetail() {
           {/* animated confidence */}
           <View style={{ marginTop: 18 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>Confidence</Text>
+              <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx('disease.confidence')}</Text>
               <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{info.confidence}%</Text>
             </View>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
@@ -129,22 +131,22 @@ export default function DiseaseDetail() {
           </View>
 
           <View style={{ flexDirection: 'row', marginTop: 18, backgroundColor: c.surfaceAlt, borderRadius: 16, paddingVertical: 14 }}>
-            <StatCol label="Affected" value="Leaf" c={c} />
+            <StatCol label={tx('disease.affected')} value={tx('disease.leaf')} c={c} />
             <View style={{ width: 1, backgroundColor: c.border }} />
             <Animated.View style={{ flex: 1, alignItems: 'center', transform: [{ scale: pulse }] }}>
-              <Text style={{ color: heroGradient[1], fontFamily: 'Inter_700Bold', fontSize: 18 }}>{healthy ? 'Healthy' : 'Active'}</Text>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>Status</Text>
+              <Text style={{ color: heroGradient[1], fontFamily: 'Inter_700Bold', fontSize: 18 }}>{healthy ? tx('disease.healthy') : tx('disease.active')}</Text>
+              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{tx('disease.status')}</Text>
             </Animated.View>
             <View style={{ width: 1, backgroundColor: c.border }} />
-            <StatCol label="Crop" value={info.crop} c={c} />
+            <StatCol label={tx('disease.crop')} value={info.crop} c={c} />
           </View>
 
-          <Section title="Overview" c={c}>
+          <Section title={tx('disease.overview')} c={c}>
             <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23 }}>{info.description}</Text>
           </Section>
 
           {info.symptoms.length > 0 && (
-            <Section title="Symptoms" c={c}>
+            <Section title={tx('disease.symptoms')} c={c}>
               <View style={{ gap: 8 }}>
                 {info.symptoms.map((s) => (
                   <View key={s} style={{ flexDirection: 'row', gap: 10 }}>
@@ -157,11 +159,11 @@ export default function DiseaseDetail() {
           )}
 
           {info.recommendations.length > 0 && (
-            <Section title="Actions to take" c={c}>
+            <Section title={tx('disease.actionsToTake')} c={c}>
               <View style={{ backgroundColor: c.successBg, borderColor: c.successBg, borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckCircle2 size={20} color={c.success} />
-                  <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Recommended plan</Text>
+                  <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('disease.recommendedPlan')}</Text>
                 </View>
                 {info.recommendations.map((r, i) => (
                   <View key={r} style={{ flexDirection: 'row', gap: 10 }}>

@@ -1,28 +1,29 @@
 import { AlertTriangle, ArrowUpRight, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { severityColors, type Severity } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 
-const PERIODS = ['7 Days', '30 Days', '3 Months'];
-
 const TRENDS = [
-  { disease: 'Cassava mosaic', cases: 18, delta: '+4', up: true, sev: 'high' as Severity, label: 'High' },
-  { disease: 'Maize leaf spot', cases: 11, delta: '-2', up: false, sev: 'moderate' as Severity, label: 'Moderate' },
-  { disease: 'Tomato late blight', cases: 7, delta: '+1', up: true, sev: 'moderate' as Severity, label: 'Moderate' },
+  { disease: 'Cassava mosaic', cases: 18, delta: '+4', up: true, sev: 'high' as Severity },
+  { disease: 'Maize leaf spot', cases: 11, delta: '-2', up: false, sev: 'moderate' as Severity },
+  { disease: 'Tomato late blight', cases: 7, delta: '+1', up: true, sev: 'moderate' as Severity },
 ];
 
 const ACTIONS = [
-  { title: 'Inspect cocoa pods', body: 'Humidity is high — check for early anthracnose.', sev: 'high' as Severity, label: 'High' },
-  { title: 'Scout maize block B', body: 'Leaf spot trending up this week.', sev: 'moderate' as Severity, label: 'Medium' },
+  { title: 'Inspect cocoa pods', body: 'Humidity is high — check for early anthracnose.', sev: 'high' as Severity },
+  { title: 'Scout maize block B', body: 'Leaf spot trending up this week.', sev: 'moderate' as Severity },
 ];
 
 export default function Insights() {
   const insets = useSafeAreaInsets();
   const t = useTheme();
   const c = t.colors;
+  const { t: tx } = useTranslation();
+  const periods = tx('insights.periods', { returnObjects: true }) as string[];
   const [period, setPeriod] = useState(0);
 
   const card = {
@@ -41,10 +42,10 @@ export default function Insights() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24, gap: 18 }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>Insights</Text>
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>{tx('insights.title')}</Text>
 
         <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: c.border }}>
-          {PERIODS.map((p, i) => (
+          {periods.map((p, i) => (
             <Pressable key={p} onPress={() => setPeriod(i)} style={{ flex: 1, paddingVertical: 9, borderRadius: 9, backgroundColor: period === i ? c.primary : 'transparent', alignItems: 'center' }}>
               <Text style={{ color: period === i ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{p}</Text>
             </Pressable>
@@ -53,7 +54,7 @@ export default function Insights() {
 
         <View style={[card, { backgroundColor: c.successBg, borderWidth: 1, borderColor: c.successBg }]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Farm health score</Text>
+            <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('insights.healthScore')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <TrendingUp size={13} color={c.success} />
               <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>+5%</Text>
@@ -69,7 +70,7 @@ export default function Insights() {
               <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>+8</Text>
             </View>
             <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 30, marginTop: 6 }}>142</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>Healthy crops</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.healthyCrops')}</Text>
           </View>
           <View style={[card, { flex: 1, backgroundColor: c.dangerBg }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -77,26 +78,26 @@ export default function Insights() {
               <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>-3</Text>
             </View>
             <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 30, marginTop: 6 }}>12</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>At risk</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.atRisk')}</Text>
           </View>
         </View>
 
         <View style={{ gap: 12 }}>
-          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Disease trends</Text>
-          {TRENDS.map((tr) => {
-            const sc = severityColors(tr.sev, c);
+          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('insights.diseaseTrends')}</Text>
+          {TRENDS.map((row) => {
+            const sc = severityColors(row.sev, c);
             return (
-              <View key={tr.disease} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+              <View key={row.disease} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tr.disease}</Text>
-                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tr.cases} cases</Text>
+                  <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{row.disease}</Text>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.cases', { count: row.cases })}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  {tr.up ? <TrendingUp size={15} color={c.danger} /> : <TrendingDown size={15} color={c.success} />}
-                  <Text style={{ color: tr.up ? c.danger : c.success, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tr.delta}</Text>
+                  {row.up ? <TrendingUp size={15} color={c.danger} /> : <TrendingDown size={15} color={c.success} />}
+                  <Text style={{ color: row.up ? c.danger : c.success, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{row.delta}</Text>
                 </View>
                 <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tr.label}</Text>
+                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${row.sev}`)}</Text>
                 </View>
               </View>
             );
@@ -104,7 +105,7 @@ export default function Insights() {
         </View>
 
         <View style={{ gap: 12 }}>
-          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>Recommended actions</Text>
+          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('insights.recommendedActions')}</Text>
           {ACTIONS.map((a) => {
             const sc = severityColors(a.sev, c);
             return (
@@ -117,7 +118,7 @@ export default function Insights() {
                   <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{a.body}</Text>
                 </View>
                 <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{a.label}</Text>
+                  <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${a.sev}`)}</Text>
                 </View>
               </View>
             );

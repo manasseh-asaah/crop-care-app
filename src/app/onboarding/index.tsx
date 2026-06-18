@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,34 +11,33 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 
 type Expr = 'happy' | 'excited' | 'thinking' | 'sleepy';
 
-interface Slide {
+interface SlideText {
   title: string;
   body: string;
-  gradient: [string, string];
-  accent: string;
-  expression: Expr;
   cta: string;
   pills: string[];
 }
 
-const SLIDES: Slide[] = [
-  { title: 'Meet Flora', body: 'Your smart farming companion — here to keep your crops healthy.', gradient: ['#052E16', '#166534'], accent: '#4ADE80', expression: 'excited', cta: 'Next', pills: ['AI-powered', 'Works offline', 'Free to use'] },
-  { title: 'Scan any leaf', body: 'Point your camera at an affected leaf and get a diagnosis in seconds.', gradient: ['#1E3A5F', '#2563EB'], accent: '#93C5FD', expression: 'thinking', cta: 'Next', pills: ['5 crops', '20+ diseases', 'On-device'] },
-  { title: 'Weather-smart advice', body: 'Treatment tuned to your local weather and the season you’re in.', gradient: ['#1C1917', '#78716C'], accent: '#FCD34D', expression: 'happy', cta: 'Next', pills: ['Local weather', 'Seasonal tips', 'Smart alerts'] },
-  { title: 'In your language', body: 'Use Crop Care in the language you speak best.', gradient: ['#2D1B69', '#6D28D9'], accent: '#C4B5FD', expression: 'happy', cta: 'Start growing 🌱', pills: ['English', 'Twi', 'Ewe · Ga · more'] },
+const VISUALS: { gradient: [string, string]; expression: Expr }[] = [
+  { gradient: ['#052E16', '#166534'], expression: 'excited' },
+  { gradient: ['#1E3A5F', '#2563EB'], expression: 'thinking' },
+  { gradient: ['#1C1917', '#78716C'], expression: 'happy' },
+  { gradient: ['#2D1B69', '#6D28D9'], expression: 'happy' },
 ];
 
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t: tx } = useTranslation();
   const setOnboardingComplete = useAppStore((s) => s.setOnboardingComplete);
   const { width } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
   const [index, setIndex] = useState(0);
 
-  const last = index === SLIDES.length - 1;
-  const current = SLIDES[index];
+  const slides = tx('onboarding.slides', { returnObjects: true }) as SlideText[];
+  const last = index === slides.length - 1;
+  const current = slides[index];
 
   function finish() {
     setOnboardingComplete(true);
@@ -53,7 +53,7 @@ export default function Onboarding() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: SLIDES[0].gradient[0] }}>
+    <View style={{ flex: 1, backgroundColor: VISUALS[0].gradient[0] }}>
       <Animated.ScrollView
         ref={scrollRef}
         horizontal
@@ -63,12 +63,12 @@ export default function Onboarding() {
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: false })}
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
       >
-        {SLIDES.map((slide) => (
-          <View key={slide.title} style={{ width }}>
-            <LinearGradient colors={slide.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        {slides.map((slide, i) => (
+          <View key={i} style={{ width }}>
+            <LinearGradient colors={VISUALS[i].gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 28, paddingTop: insets.top + 60, paddingBottom: 220 }}>
               <View style={styles.illust}>
-                <FloraMascot size={124} expression={slide.expression} />
+                <FloraMascot size={124} expression={VISUALS[i].expression} />
               </View>
               <View style={{ alignItems: 'center', gap: 12 }}>
                 <Text style={styles.title}>{slide.title}</Text>
@@ -87,12 +87,12 @@ export default function Onboarding() {
       </Animated.ScrollView>
 
       <Pressable onPress={finish} style={[styles.skip, { top: insets.top + 8 }]}>
-        <Text style={styles.skipText}>Skip</Text>
+        <Text style={styles.skipText}>{tx('onboarding.skip')}</Text>
       </Pressable>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: insets.bottom + 24, gap: 22 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-          {SLIDES.map((_, i) => {
+          {slides.map((_, i) => {
             const inputRange = [(i - 1) * width, i * width, (i + 1) * width];
             const dotW = scrollX.interpolate({ inputRange, outputRange: [8, 28, 8], extrapolate: 'clamp' });
             const dotO = scrollX.interpolate({ inputRange, outputRange: [0.4, 1, 0.4], extrapolate: 'clamp' });
@@ -101,8 +101,8 @@ export default function Onboarding() {
         </View>
 
         <Pressable onPress={next} style={styles.cta}>
-          <Text style={[styles.ctaText, { color: current.gradient[1] }]}>{current.cta}</Text>
-          {last ? <Check size={20} color={current.gradient[1]} /> : <ArrowRight size={20} color={current.gradient[1]} />}
+          <Text style={[styles.ctaText, { color: VISUALS[index].gradient[1] }]}>{current.cta}</Text>
+          {last ? <Check size={20} color={VISUALS[index].gradient[1]} /> : <ArrowRight size={20} color={VISUALS[index].gradient[1]} />}
         </Pressable>
       </View>
     </View>
