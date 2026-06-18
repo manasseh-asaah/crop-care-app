@@ -61,6 +61,7 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
   }, [isOpen, pathname, close, router]);
 
   const pan = Gesture.Pan()
+    .enabled(pathname !== '/scan') // don't fold the full-screen camera (its native preview goes black under a transform)
     .activeOffsetX([-12, 12])
     .failOffsetY([-16, 16])
     .hitSlop(isOpen ? { left: 0, right: 0 } : { right: -(width - EDGE) })
@@ -81,14 +82,20 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
       progress.value = withSpring(0, DRAWER_SPRING);
     });
 
-  const pageStyle = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 900 },
-      { translateX: interpolate(progress.value, [0, 1], [0, openX], Extrapolation.CLAMP) },
-      { scale: interpolate(progress.value, [0, 1], [1, 0.86], Extrapolation.CLAMP) },
-    ],
-    borderRadius: interpolate(progress.value, [0, 1], [0, 28], Extrapolation.CLAMP),
-  }));
+  const pageStyle = useAnimatedStyle(() => {
+    // Fully closed: no transform/clip, so a nested native camera surface renders.
+    if (progress.value === 0) {
+      return { transform: [], borderRadius: 0 };
+    }
+    return {
+      transform: [
+        { perspective: 900 },
+        { translateX: interpolate(progress.value, [0, 1], [0, openX], Extrapolation.CLAMP) },
+        { scale: interpolate(progress.value, [0, 1], [1, 0.86], Extrapolation.CLAMP) },
+      ],
+      borderRadius: interpolate(progress.value, [0, 1], [0, 28], Extrapolation.CLAMP),
+    };
+  });
 
   const dimStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 1], [0, 0.28], Extrapolation.CLAMP),
@@ -103,7 +110,7 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
 
       {/* main page that folds aside */}
       <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
-        <Animated.View style={[styles.page, { backgroundColor: t.colors.bg }, pageStyle]}>
+        <Animated.View style={[styles.page, { backgroundColor: t.colors.bg, overflow: isOpen ? 'hidden' : 'visible' }, pageStyle]}>
           {children}
           {/* catch-scrim: when open, intercepts taps/swipes to close (and blocks child cards) */}
           <Animated.View
@@ -117,5 +124,5 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  page: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  page: { ...StyleSheet.absoluteFillObject },
 });
