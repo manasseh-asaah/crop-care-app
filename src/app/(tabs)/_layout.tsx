@@ -47,8 +47,8 @@ export default function TabsLayout() {
           }}
         >
           <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: ({ color, focused }) => <TabIcon Icon={House} color={color} focused={focused} /> }} />
-          <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: ({ color, focused }) => <TabIcon Icon={BarChart3} color={color} focused={focused} /> }} />
           <Tabs.Screen name="scan" options={{ title: 'Scan', tabBarStyle: { display: 'none' }, tabBarIcon: ({ color, focused }) => <TabIcon Icon={ScanLine} color={color} focused={focused} /> }} />
+          <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: ({ color, focused }) => <TabIcon Icon={BarChart3} color={color} focused={focused} /> }} />
           <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: ({ color, focused }) => <TabIcon Icon={Clock} color={color} focused={focused} /> }} />
         </Tabs>
       </FoldDrawer>

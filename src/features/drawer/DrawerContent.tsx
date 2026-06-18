@@ -1,16 +1,19 @@
-import { ChevronRight, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ChevronRight, Globe, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
+import { useState } from 'react';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppStore, type ThemeMode } from '@/core/store/appStore';
 import { useTheme } from '@/core/theme/useTheme';
 import { PressableScale } from '@/core/ui/PressableScale';
 
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
+import { LanguageSheet, type LangOption } from './LanguageSheet';
+
+const LANGUAGES: LangOption[] = [
+  { code: 'en', label: 'English', native: 'English' },
   { code: 'tw', label: 'Twi' },
-  { code: 'ee', label: 'Ewe' },
-  { code: 'gaa', label: 'Ga' },
+  { code: 'ee', label: 'Ewe', native: 'Eʋegbe' },
+  { code: 'gaa', label: 'Ga', native: 'Gã' },
   { code: 'dag', label: 'Dagbani' },
   { code: 'ha', label: 'Hausa' },
 ];
@@ -30,18 +33,27 @@ export function DrawerContent() {
   const setLanguage = useAppStore((s) => s.setLanguage);
   const themeMode = useAppStore((s) => s.themeMode);
   const setThemeMode = useAppStore((s) => s.setThemeMode);
+  const [langOpen, setLangOpen] = useState(false);
 
   const panelW = width * 0.74;
-  const sectionLabel = { color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 10 } as const;
-  const card = { backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, overflow: 'hidden' as const };
+  const currentLang = LANGUAGES.find((l) => l.code === language)?.label ?? 'English';
+  const sectionLabel = { color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 8 } as const;
+  const card = { backgroundColor: c.surface, borderRadius: 14, borderWidth: 1, borderColor: c.border, overflow: 'hidden' as const };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView
-        style={{ width: panelW }}
-        contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24, paddingLeft: 20, paddingRight: 16, gap: 24 }}
-        showsVerticalScrollIndicator={false}
-      >
+    <View
+      style={{
+        flex: 1,
+        width: panelW,
+        backgroundColor: c.bg,
+        paddingTop: insets.top + 20,
+        paddingBottom: insets.bottom + 18,
+        paddingLeft: 20,
+        paddingRight: 16,
+      }}
+    >
+      {/* top group */}
+      <View style={{ gap: 18 }}>
         {/* profile / sign-in */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border }}>
@@ -76,22 +88,19 @@ export function DrawerContent() {
           </View>
         </View>
 
-        {/* language */}
+        {/* language (single row → sheet) */}
         <View>
           <Text style={sectionLabel}>Language</Text>
-          <View style={card}>
-            {LANGUAGES.map((l, i) => {
-              const active = language === l.code;
-              return (
-                <PressableScale key={l.code} onPress={() => setLanguage(l.code)} scaleTo={0.99}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: i < LANGUAGES.length - 1 ? 1 : 0, borderBottomColor: c.border }}>
-                    <Text style={{ flex: 1, color: c.text, fontFamily: active ? 'Inter_600SemiBold' : 'Inter_400Regular', fontSize: 15 }}>{l.label}</Text>
-                    {active && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary }} />}
-                  </View>
-                </PressableScale>
-              );
-            })}
-          </View>
+          <PressableScale
+            onPress={() => setLangOpen(true)}
+            scaleTo={0.99}
+            style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14 }}
+          >
+            <Globe size={20} color={c.textMuted} />
+            <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_500Medium', fontSize: 15 }}>Language</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{currentLang}</Text>
+            <ChevronRight size={18} color={c.textFaint} />
+          </PressableScale>
         </View>
 
         {/* more */}
@@ -114,14 +123,27 @@ export function DrawerContent() {
             </PressableScale>
           </View>
         </View>
+      </View>
 
+      {/* spacer pushes footer to the bottom */}
+      <View style={{ flex: 1 }} />
+
+      {/* footer */}
+      <View style={{ gap: 12 }}>
         <PressableScale style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.dangerBg, borderRadius: 14, paddingVertical: 14 }}>
           <LogOut size={18} color={c.danger} />
           <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>Sign out</Text>
         </PressableScale>
+        <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' }}>Crop Care v1.0.0</Text>
+      </View>
 
-        <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12 }}>Crop Care v1.0.0</Text>
-      </ScrollView>
+      <LanguageSheet
+        visible={langOpen}
+        languages={LANGUAGES}
+        current={language}
+        onSelect={setLanguage}
+        onClose={() => setLangOpen(false)}
+      />
     </View>
   );
 }

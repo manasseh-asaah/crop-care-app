@@ -16,7 +16,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import { DrawerContent } from './DrawerContent';
 import { DRAWER_SPRING, useDrawer } from './DrawerContext';
 
-const EDGE = 24;
+const EDGE = 28;
 
 export function FoldDrawer({ children }: { children: ReactNode }) {
   const { progress } = useDrawer();
@@ -26,8 +26,7 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
   const start = useSharedValue(0);
   const [isOpen, setIsOpen] = useState(false);
 
-  // isOpen = "not fully closed" — stays true through a whole close drag so the
-  // close gestures aren't cut off mid-swipe; flips false only once settled shut.
+  // "not fully closed" — used only to widen the gesture's catch area + enable tap.
   useAnimatedReaction(
     () => progress.value > 0.001,
     (cur, prev) => {
@@ -35,7 +34,14 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
     },
   );
 
-  const edgePan = Gesture.Pan()
+  // One continuous pan handles BOTH open and close, so a single uninterrupted
+  // drag can fold and unfold freely. hitSlop limits where a NEW drag may start
+  // (left edge when closed; anywhere when open) without ever disabling the
+  // in-flight gesture.
+  const pan = Gesture.Pan()
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-16, 16])
+    .hitSlop(isOpen ? { left: 0, right: 0 } : { right: -(width - EDGE) })
     .onBegin(() => {
       start.value = progress.value;
     })
@@ -43,24 +49,11 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
       progress.value = Math.min(1, Math.max(0, start.value + e.translationX / openX));
     })
     .onEnd((e) => {
-      const shouldOpen = e.velocityX > 400 ? true : e.velocityX < -400 ? false : progress.value > 0.5;
-      progress.value = withSpring(shouldOpen ? 1 : 0, DRAWER_SPRING);
+      const open = e.velocityX > 400 ? true : e.velocityX < -400 ? false : progress.value > 0.5;
+      progress.value = withSpring(open ? 1 : 0, DRAWER_SPRING);
     });
 
-  const closePan = Gesture.Pan()
-    .enabled(isOpen)
-    .onBegin(() => {
-      start.value = progress.value;
-    })
-    .onUpdate((e) => {
-      progress.value = Math.min(1, Math.max(0, start.value + e.translationX / openX));
-    })
-    .onEnd((e) => {
-      const shouldOpen = e.velocityX > 400 ? true : e.velocityX < -400 ? false : progress.value > 0.5;
-      progress.value = withSpring(shouldOpen ? 1 : 0, DRAWER_SPRING);
-    });
-
-  const tapClose = Gesture.Tap()
+  const tap = Gesture.Tap()
     .enabled(isOpen)
     .onEnd(() => {
       progress.value = withSpring(0, DRAWER_SPRING);
@@ -87,16 +80,11 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
       </View>
 
       {/* main page that folds aside */}
-      <GestureDetector gesture={Gesture.Exclusive(closePan, tapClose)}>
+      <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
         <Animated.View style={[styles.page, { backgroundColor: t.colors.bg }, pageStyle]}>
           {children}
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, dimStyle]} />
         </Animated.View>
-      </GestureDetector>
-
-      {/* left-edge strip to open via swipe */}
-      <GestureDetector gesture={edgePan}>
-        <View style={[styles.edge, { width: EDGE }]} />
       </GestureDetector>
     </View>
   );
@@ -104,5 +92,4 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   page: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
-  edge: { position: 'absolute', left: 0, top: 0, bottom: 0 },
 });
