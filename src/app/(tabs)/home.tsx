@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, ScanLine, Wind } from 'lucide-react-native';
+import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, Wind } from 'lucide-react-native';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { gradients, severityColors, type Severity } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { useDrawer } from '@/features/drawer/DrawerContext';
 
 const TIPS = [
   'Scan leaves in morning light for the clearest photos.',
@@ -52,6 +53,7 @@ export default function Home() {
   const router = useRouter();
   const t = useTheme();
   const c = t.colors;
+  const drawer = useDrawer();
   const [crop, setCrop] = useState('All');
   const [tip, setTip] = useState(0);
   const tipOpacity = useRef(new Animated.Value(1)).current;
@@ -84,7 +86,10 @@ export default function Home() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <LinearGradient colors={gradients.header} style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View>
+            <PressableScale onPress={drawer.toggle} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+              <Menu size={22} color="#FFFFFF" />
+            </PressableScale>
+            <View style={{ flex: 1, alignItems: 'center' }}>
               <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{greeting()}</Text>
               <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }}>Your farm</Text>
             </View>
