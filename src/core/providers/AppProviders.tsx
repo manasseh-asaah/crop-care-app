@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
+import { AuthProvider } from '../../features/auth/AuthProvider';
 import { getServices, initServices } from '../../services/registry';
 import i18n, { initI18n } from '../i18n';
 import { useAppStore } from '../store/appStore';
@@ -33,7 +34,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <ErrorBoundary>{children}</ErrorBoundary>
+        <ErrorBoundary>
+          <AuthProvider>{children}</AuthProvider>
+        </ErrorBoundary>
       </I18nextProvider>
     </QueryClientProvider>
   );

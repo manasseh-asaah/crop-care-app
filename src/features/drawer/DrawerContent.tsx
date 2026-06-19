@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { ChevronRight, Globe, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore, type ThemeMode } from '@/core/store/appStore';
 import { useTheme } from '@/core/theme/useTheme';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { useAuth } from '@/features/auth/AuthProvider';
 
+import { useDrawer } from './DrawerContext';
 import { LanguageSheet, type LangOption } from './LanguageSheet';
 
 // Endonyms (a language's own name) stay untranslated; display labels come from i18n.
@@ -22,11 +25,26 @@ export function DrawerContent() {
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
+  const router = useRouter();
+  const drawer = useDrawer();
+  const { session, signOut } = useAuth();
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
   const themeMode = useAppStore((s) => s.themeMode);
   const setThemeMode = useAppStore((s) => s.setThemeMode);
   const [langOpen, setLangOpen] = useState(false);
+
+  const authed = session.kind === 'authenticated';
+
+  function openSignIn() {
+    drawer.close();
+    router.push('/auth/sign-in');
+  }
+
+  function handleSignOut() {
+    drawer.close();
+    signOut();
+  }
 
   const languages: LangOption[] = LANG_CODES.map((code) => ({ code, label: tx(`languages.${code}`), native: NATIVE[code] }));
   const panelW = width * 0.74;
@@ -54,13 +72,15 @@ export function DrawerContent() {
             <User size={26} color={c.primary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{tx('drawer.guest')}</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('drawer.signInPrompt')}</Text>
+            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18 }} numberOfLines={1}>{authed ? (session.email ?? tx('drawer.synced')) : tx('drawer.guest')}</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{authed ? tx('drawer.synced') : tx('drawer.signInPrompt')}</Text>
           </View>
         </View>
-        <PressableScale style={{ backgroundColor: c.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} haptic="medium">
-          <Text style={{ color: c.onPrimary, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signIn')}</Text>
-        </PressableScale>
+        {!authed && (
+          <PressableScale onPress={openSignIn} accessibilityLabel={tx('drawer.signIn')} style={{ backgroundColor: c.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} haptic="medium">
+            <Text style={{ color: c.onPrimary, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signIn')}</Text>
+          </PressableScale>
+        )}
 
         {/* appearance */}
         <View>
@@ -124,10 +144,12 @@ export function DrawerContent() {
 
       {/* footer */}
       <View style={{ gap: 12 }}>
-        <PressableScale style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.dangerBg, borderRadius: 14, paddingVertical: 14 }}>
-          <LogOut size={18} color={c.danger} />
-          <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signOut')}</Text>
-        </PressableScale>
+        {authed && (
+          <PressableScale onPress={handleSignOut} accessibilityLabel={tx('drawer.signOut')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.dangerBg, borderRadius: 14, paddingVertical: 14 }}>
+            <LogOut size={18} color={c.danger} />
+            <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signOut')}</Text>
+          </PressableScale>
+        )}
         <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' }}>{tx('drawer.version')}</Text>
       </View>
 

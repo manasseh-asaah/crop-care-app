@@ -72,4 +72,5 @@ export interface TreatmentPlan {
 export interface Session {
   kind: 'guest' | 'authenticated';
   userId?: string;
+  email?: string;
 }

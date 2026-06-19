@@ -85,6 +85,13 @@ export async function setScanFeedback(id: string, feedback: ScanFeedback): Promi
   await db.runAsync(`UPDATE scans SET feedback = ? WHERE id = ?`, feedback, id);
 }
 
+export async function markScansSynced(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await getDb();
+  const placeholders = ids.map(() => '?').join(',');
+  await db.runAsync(`UPDATE scans SET synced = 1 WHERE id IN (${placeholders})`, ...ids);
+}
+
 export async function unsyncedScans(): Promise<Scan[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE synced = 0`);

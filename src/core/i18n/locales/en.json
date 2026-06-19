@@ -122,9 +122,24 @@
     "recommendedPlan": "Recommended plan",
     "prevention": "Prevention"
   },
+  "auth": {
+    "signInTitle": "Welcome back",
+    "signUpTitle": "Create your account",
+    "signInSubtitle": "Sign in to back up and sync your scans.",
+    "signUpSubtitle": "Sign up to back up and sync your scans across devices.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "toggleToSignUp": "New here? Create an account",
+    "toggleToSignIn": "Already have an account? Sign in",
+    "continueGuest": "Continue as guest",
+    "error": "Something went wrong. Check your details and try again."
+  },
   "drawer": {
     "guest": "Guest",
     "signInPrompt": "Sign in to sync your scans",
+    "synced": "Backed up & synced",
     "signIn": "Sign in",
     "appearance": "Appearance",
     "system": "System",

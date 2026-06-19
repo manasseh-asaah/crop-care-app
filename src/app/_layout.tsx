@@ -39,6 +39,10 @@ export default function RootLayout() {
             name="disease/[id]"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
+          <Stack.Screen
+            name="auth/sign-in"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
         </Stack>
       </AppProviders>
     </GestureHandlerRootView>

@@ -3,6 +3,8 @@
 
 import { LocalAnalyticsAdapter } from './analytics/adapters/LocalAnalyticsAdapter';
 import type { AnalyticsService } from './analytics/AnalyticsService';
+import { SupabaseAuthAdapter } from './auth/adapters/SupabaseAuthAdapter';
+import type { AuthService } from './auth/AuthService';
 import type { DiagnosisService } from './diagnosis/DiagnosisService';
 import { StubDiagnosisService } from './diagnosis/adapters/StubDiagnosisService';
 import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapter';
@@ -11,6 +13,8 @@ import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
 import type { FeedbackService } from './feedback/FeedbackService';
 import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
 import type { SolutionService } from './solution/SolutionService';
+import { SupabaseSyncAdapter } from './sync/adapters/SupabaseSyncAdapter';
+import type { SyncService } from './sync/SyncService';
 import { OpenMeteoAdapter } from './weather/adapters/OpenMeteoAdapter';
 import type { WeatherService } from './weather/WeatherService';
 
@@ -21,7 +25,9 @@ export interface Services {
   solution: SolutionService;
   analytics: AnalyticsService;
   entitlement: EntitlementService;
-  // auth, sync, translation, market — wired in across later phases.
+  auth: AuthService;
+  sync: SyncService;
+  // translation, market — wired in across later phases.
 }
 
 let services: Services | null = null;
@@ -34,6 +40,8 @@ export function initServices(overrides?: Partial<Services>): Services {
     solution: overrides?.solution ?? new OfflineKBAdapter(),
     analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),
     entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
+    auth: overrides?.auth ?? new SupabaseAuthAdapter(),
+    sync: overrides?.sync ?? new SupabaseSyncAdapter(),
   };
   return services;
 }
