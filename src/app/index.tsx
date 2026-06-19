@@ -8,6 +8,7 @@ import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useAppStore } from '@/core/store/appStore';
 import { FloraMascot } from '@/core/ui/FloraMascot';
+import { getServices } from '@/services/registry';
 
 const LEAVES = [0.1, 0.22, 0.38, 0.5, 0.64, 0.78, 0.9];
 
@@ -68,6 +69,10 @@ export default function Startup() {
   const badgeOpacity = useRef(new Animated.Value(0)).current;
   const ring1 = useRef(new Animated.Value(0)).current;
   const ring2 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    getServices().analytics.track('app_opened');
+  }, []);
 
   useEffect(() => {
     Animated.parallel([

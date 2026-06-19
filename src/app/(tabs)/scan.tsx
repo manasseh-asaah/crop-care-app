@@ -43,20 +43,25 @@ export default function Scan() {
   async function runDiagnosis(uri: string) {
     setErrorMsg(null);
     setScanning(true);
+    getServices().analytics.track('scan_started');
     try {
       const result = await getServices().diagnosis.diagnose({ uri });
       if (result.status === 'error') {
         setScanning(false);
         setErrorMsg(tx('scan.failed'));
+        getServices().analytics.track('scan_failed', { reason: 'result_error' });
         return;
       }
       const scan: ScanRecord = { id: newId(), createdAt: new Date().toISOString(), imageUri: uri, result, synced: false };
       await insertScan(scan);
+      const det = result.detections[0];
+      getServices().analytics.track('scan_succeeded', { crop: det?.crop ?? '', disease: det?.disease ?? '' });
       setScanning(false);
       router.push(`/disease/${scan.id}`);
     } catch {
       setScanning(false);
       setErrorMsg(tx('scan.failed'));
+      getServices().analytics.track('scan_failed', { reason: 'exception' });
     }
   }
 

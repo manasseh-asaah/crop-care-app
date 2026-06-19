@@ -1,8 +1,12 @@
 // The single place adapters are wired. Features import services from here, never
 // a provider SDK directly. Pass overrides in tests to inject fakes.
 
+import { LocalAnalyticsAdapter } from './analytics/adapters/LocalAnalyticsAdapter';
+import type { AnalyticsService } from './analytics/AnalyticsService';
 import type { DiagnosisService } from './diagnosis/DiagnosisService';
 import { StubDiagnosisService } from './diagnosis/adapters/StubDiagnosisService';
+import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapter';
+import type { EntitlementService } from './entitlement/EntitlementService';
 import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
 import type { FeedbackService } from './feedback/FeedbackService';
 import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
@@ -15,8 +19,9 @@ export interface Services {
   feedback: FeedbackService;
   weather: WeatherService;
   solution: SolutionService;
-  // auth, sync, translation, market, analytics, entitlement —
-  // wired in across later phases.
+  analytics: AnalyticsService;
+  entitlement: EntitlementService;
+  // auth, sync, translation, market — wired in across later phases.
 }
 
 let services: Services | null = null;
@@ -27,6 +32,8 @@ export function initServices(overrides?: Partial<Services>): Services {
     feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
     weather: overrides?.weather ?? new OpenMeteoAdapter(),
     solution: overrides?.solution ?? new OfflineKBAdapter(),
+    analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),
+    entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
   };
   return services;
 }

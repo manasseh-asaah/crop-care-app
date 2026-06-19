@@ -123,12 +123,18 @@ export default function DiseaseDetail() {
     };
   }, [crop, diseaseKey, confidenceRaw, weather.data, i18n.language]);
 
+  useEffect(() => {
+    if (!scan) return;
+    getServices().analytics.track('diagnosis_viewed', { crop, disease: diseaseKey ?? '', status: scan.result.status });
+  }, [scan, crop, diseaseKey]);
+
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
   async function onFeedback(value: ScanFeedback) {
     if (!scan) return;
     setFeedback(value);
     Haptics.selectionAsync();
+    getServices().analytics.track('feedback_submitted', { value });
     try {
       await getServices().feedback.submit({ scanId: scan.id, result: scan.result, feedback: value });
     } catch {

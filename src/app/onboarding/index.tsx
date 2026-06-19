@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppStore } from '@/core/store/appStore';
 import { FloraMascot } from '@/core/ui/FloraMascot';
+import { getServices } from '@/services/registry';
 
 type Expr = 'happy' | 'excited' | 'thinking' | 'sleepy';
 
@@ -41,6 +42,7 @@ export default function Onboarding() {
   const current = slides[index];
 
   function finish() {
+    getServices().analytics.track('onboarding_completed');
     setOnboardingComplete(true);
     router.replace('/home');
   }
