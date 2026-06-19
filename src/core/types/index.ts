@@ -36,11 +36,27 @@ export interface Scan {
 
 export type ScanFeedback = 'correct' | 'incorrect' | 'unsure';
 
+export type WeatherCondition =
+  | 'clear'
+  | 'partlyCloudy'
+  | 'cloudy'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'showers'
+  | 'thunderstorm'
+  | 'unknown';
+
 export interface EnvironmentContext {
   latitude?: number;
   longitude?: number;
   season?: 'dry' | 'rainy' | 'unknown';
   weatherSummary?: string;
+  temperatureC?: number;
+  feelsLikeC?: number;
+  humidity?: number;
+  windKph?: number;
+  conditionKey?: WeatherCondition;
 }
 
 export interface TreatmentPlan {

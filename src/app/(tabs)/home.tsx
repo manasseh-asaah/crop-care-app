@@ -15,6 +15,7 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
+import { useWeather } from '@/features/enrichment/useWeather';
 import { recentScans } from '@/lib/db';
 
 const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
@@ -62,6 +63,7 @@ export default function Home() {
   const [crop, setCrop] = useState('all');
   const [tip, setTip] = useState(0);
   const [recent, setRecent] = useState<Scan[]>([]);
+  const weather = useWeather();
   const tipOpacity = useRef(new Animated.Value(1)).current;
 
   useFocusEffect(
@@ -98,6 +100,15 @@ export default function Home() {
     shadowRadius: 8,
     elevation: t.dark ? 0 : 2,
   } as const;
+
+  const w = weather.data;
+  const temp = w?.temperatureC != null ? `${w.temperatureC}°C` : '—';
+  const conditionLine = w?.conditionKey
+    ? `${tx(`weather.conditions.${w.conditionKey}`)}${w.feelsLikeC != null ? ` · ${tx('weather.feelsLike', { temp: w.feelsLikeC })}` : ''}`
+    : tx('weather.conditions.unknown');
+  const humidityLabel = w?.humidity != null ? `${w.humidity}%` : '—';
+  const windLabel = w?.windKph != null ? `${w.windKph}km/h` : '—';
+  const highHumidity = (w?.humidity ?? 0) >= 80;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -167,21 +178,23 @@ export default function Home() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Cloud size={26} color={c.info} />
                   <View>
-                    <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>28°C</Text>
-                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('home.weatherCondition')}</Text>
+                    <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>{temp}</Text>
+                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{conditionLine}</Text>
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 16 }}>
-                  <WeatherStat icon={<Droplets size={16} color={c.info} />} value="78%" />
-                  <WeatherStat icon={<Wind size={16} color={c.info} />} value="12km/h" />
+                  <WeatherStat icon={<Droplets size={16} color={c.info} />} value={humidityLabel} />
+                  <WeatherStat icon={<Wind size={16} color={c.info} />} value={windLabel} />
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
-                <AlertTriangle size={16} color={c.warning} />
-                <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
-                  {tx('home.weatherRisk')}
-                </Text>
-              </View>
+              {highHumidity && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
+                  <AlertTriangle size={16} color={c.warning} />
+                  <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
+                    {tx('weather.risk')}
+                  </Text>
+                </View>
+              )}
             </View>
           </StaggerCard>
 

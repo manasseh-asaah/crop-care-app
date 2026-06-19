@@ -46,6 +46,10 @@
       [
         "expo-image-picker",
         { "photosPermission": "Crop Care accesses your photos so you can scan a saved leaf image." }
+      ],
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Crop Care uses your location to give weather-aware treatment advice." }
       ]
     ],
     "experiments": {

@@ -5,12 +5,18 @@ import type { DiagnosisService } from './diagnosis/DiagnosisService';
 import { StubDiagnosisService } from './diagnosis/adapters/StubDiagnosisService';
 import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
 import type { FeedbackService } from './feedback/FeedbackService';
+import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
+import type { SolutionService } from './solution/SolutionService';
+import { OpenMeteoAdapter } from './weather/adapters/OpenMeteoAdapter';
+import type { WeatherService } from './weather/WeatherService';
 
 export interface Services {
   diagnosis: DiagnosisService;
   feedback: FeedbackService;
-  // auth, sync, solution, weather, translation, market, analytics,
-  // entitlement — wired in across later phases.
+  weather: WeatherService;
+  solution: SolutionService;
+  // auth, sync, translation, market, analytics, entitlement —
+  // wired in across later phases.
 }
 
 let services: Services | null = null;
@@ -19,6 +25,8 @@ export function initServices(overrides?: Partial<Services>): Services {
   services = {
     diagnosis: overrides?.diagnosis ?? new StubDiagnosisService(),
     feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
+    weather: overrides?.weather ?? new OpenMeteoAdapter(),
+    solution: overrides?.solution ?? new OfflineKBAdapter(),
   };
   return services;
 }

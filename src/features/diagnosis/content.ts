@@ -12,7 +12,6 @@ export interface DiseaseContent {
   severity: 'High' | 'Moderate' | 'Good';
   description: string;
   symptoms: string[];
-  recommendations: string[];
 }
 
 export const CONTENT: Record<string, DiseaseContent> = {
@@ -20,25 +19,22 @@ export const CONTENT: Record<string, DiseaseContent> = {
     emoji: '🌿', name: 'Cassava Mosaic Disease', scientific: 'Begomovirus spp.', severity: 'High',
     description: 'A viral disease spread by whiteflies that mottles and distorts leaves, cutting into tuber yield if left unchecked.',
     symptoms: ['Yellow-green mosaic patterns on leaves', 'Leaf distortion and curling', 'Stunted growth', 'Reduced root size'],
-    recommendations: ['Remove and destroy infected plants', 'Plant resistant or certified clean cuttings', 'Control whiteflies', 'Never replant from infected stems'],
   },
   'maize-leaf-spot': {
     emoji: '🌽', name: 'Maize Leaf Spot', scientific: 'Cercospora zeae-maydis', severity: 'Moderate',
     description: 'A fungal disease causing long grey-brown lesions that reduce the leaf area available for photosynthesis.',
     symptoms: ['Long rectangular grey lesions', 'Lesions run parallel to veins', 'Premature drying of leaves'],
-    recommendations: ['Apply a suitable fungicide if severe', 'Rotate with non-host crops', 'Improve spacing for airflow', 'Clear crop residue after harvest'],
   },
   'tomato-healthy': {
     emoji: '🍅', name: 'Healthy', scientific: '—', severity: 'Good',
     description: 'No disease detected — this tomato leaf looks healthy. Keep up the good practices.',
     symptoms: ['Even green colour', 'No spots or lesions', 'Firm, intact leaf'],
-    recommendations: ['Keep monitoring weekly', 'Maintain consistent watering', 'Watch for early blight in humid spells'],
   },
 };
 
 export const FALLBACK: DiseaseContent = {
   emoji: '🌱', name: 'Diagnosis', scientific: '—', severity: 'Moderate',
-  description: 'Detailed guidance for this diagnosis is coming soon.', symptoms: [], recommendations: [],
+  description: 'Detailed guidance for this diagnosis is coming soon.', symptoms: [],
 };
 
 export function pretty(s: string): string {

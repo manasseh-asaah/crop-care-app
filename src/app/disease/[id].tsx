@@ -10,10 +10,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useTheme } from '@/core/theme/useTheme';
-import type { Scan, ScanFeedback } from '@/core/types';
+import type { Scan, ScanFeedback, TreatmentPlan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { contentFor, FALLBACK } from '@/features/diagnosis/content';
+import { useWeather } from '@/features/enrichment/useWeather';
 import { getScanById } from '@/lib/db';
 import { getServices } from '@/services/registry';
 
@@ -34,15 +35,19 @@ export default function DiseaseDetail() {
   const router = useRouter();
   const t = useTheme();
   const c = t.colors;
-  const { t: tx } = useTranslation();
+  const { t: tx, i18n } = useTranslation();
   const reduced = useReducedMotion();
+  const weather = useWeather();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [scan, setScan] = useState<Scan | null | undefined>(undefined);
   const [feedback, setFeedback] = useState<ScanFeedback | undefined>(undefined);
+  const [treatment, setTreatment] = useState<TreatmentPlan | null>(null);
 
   const detection = scan?.result.detections[0];
   const crop = detection?.crop ?? 'Crop';
+  const diseaseKey = detection?.disease;
+  const confidenceRaw = detection?.confidence;
   const content = detection ? contentFor(detection.crop, detection.disease) : FALLBACK;
   const info = {
     ...content,
@@ -98,6 +103,25 @@ export default function DiseaseDetail() {
 
     return () => clearTimeout(tm);
   }, [scan, conf, healthy, info.confidence, pulse, uiOpacity, reduced]);
+
+  useEffect(() => {
+    if (!diseaseKey || confidenceRaw == null) return;
+    let active = true;
+    getServices()
+      .solution.getTreatment({
+        crop,
+        disease: diseaseKey,
+        confidence: confidenceRaw,
+        locale: i18n.language,
+        context: weather.data,
+      })
+      .then((p) => {
+        if (active) setTreatment(p);
+      });
+    return () => {
+      active = false;
+    };
+  }, [crop, diseaseKey, confidenceRaw, weather.data, i18n.language]);
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
@@ -190,17 +214,31 @@ export default function DiseaseDetail() {
             </Section>
           )}
 
-          {info.recommendations.length > 0 && (
+          {treatment && (
             <Section title={tx('disease.actionsToTake')} c={c}>
+              <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23, marginBottom: 12 }}>{treatment.summary}</Text>
               <View style={{ backgroundColor: c.successBg, borderColor: c.successBg, borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckCircle2 size={20} color={c.success} />
                   <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('disease.recommendedPlan')}</Text>
                 </View>
-                {info.recommendations.map((r, i) => (
+                {treatment.steps.map((r, i) => (
                   <View key={r} style={{ flexDirection: 'row', gap: 10 }}>
                     <Text style={{ color: c.success, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{i + 1}.</Text>
                     <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{r}</Text>
+                  </View>
+                ))}
+              </View>
+            </Section>
+          )}
+
+          {treatment && treatment.prevention.length > 0 && (
+            <Section title={tx('disease.prevention')} c={c}>
+              <View style={{ gap: 8 }}>
+                {treatment.prevention.map((p) => (
+                  <View key={p} style={{ flexDirection: 'row', gap: 10 }}>
+                    <Text style={{ color: c.success, fontFamily: 'Inter_700Bold' }}>–</Text>
+                    <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{p}</Text>
                   </View>
                 ))}
               </View>
