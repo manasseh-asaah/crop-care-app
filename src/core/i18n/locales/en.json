@@ -47,7 +47,6 @@
     ]
   },
   "home": {
-    "yourFarm": "Your farm",
     "greeting": {
       "morning": "Good morning",
       "afternoon": "Good afternoon",
@@ -70,7 +69,8 @@
     "history": "History",
     "insights": "Insights",
     "recentDetections": "Recent detections",
-    "recentEmpty": "No scans yet — scan a leaf to begin."
+    "recentEmpty": "No scans yet — scan a leaf to begin.",
+    "recentEmptyCrop": "No scans for this crop yet."
   },
   "crops": {
     "all": "All",
@@ -88,6 +88,7 @@
     "holdSteady": "Hold steady",
     "lightLens": "Good light · clean lens",
     "analyzing": "Analyzing leaf…",
+    "starting": "Starting camera…",
     "failed": "Couldn’t analyze that image. Try again."
   },
   "insights": {
@@ -173,7 +174,8 @@
     "scanLeaf": "Scan leaf",
     "goBack": "Go back",
     "shareDiagnosis": "Share diagnosis",
-    "filterScans": "Filter scans"
+    "filterScans": "Filter scans",
+    "toggleTorch": "Toggle flashlight"
   },
   "feedback": {
     "question": "Was this correct?",

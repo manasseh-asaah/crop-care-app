@@ -17,7 +17,13 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
 import { useWeather } from '@/features/enrichment/useWeather';
-import { recentScans } from '@/lib/db';
+import { listScans } from '@/lib/db';
+
+function displayName(email: string | undefined): string | null {
+  if (!email) return null;
+  const handle = email.split('@')[0].split(/[._-]/)[0];
+  return handle ? handle.charAt(0).toUpperCase() + handle.slice(1) : null;
+}
 
 const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
 
@@ -63,7 +69,7 @@ export default function Home() {
   const tips = tx('home.tips', { returnObjects: true }) as string[];
   const [crop, setCrop] = useState('all');
   const [tip, setTip] = useState(0);
-  const [recent, setRecent] = useState<Scan[]>([]);
+  const [scans, setScans] = useState<Scan[]>([]);
   const weather = useWeather();
   const { session } = useAuth();
   const owner = session.userId ?? 'guest';
@@ -72,8 +78,8 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      recentScans(3, owner).then((s) => {
-        if (active) setRecent(s);
+      listScans(owner).then((s) => {
+        if (active) setScans(s);
       });
       return () => {
         active = false;
@@ -113,6 +119,19 @@ export default function Home() {
   const windLabel = w?.windKph != null ? `${w.windKph}km/h` : '—';
   const highHumidity = (w?.humidity ?? 0) >= 80;
 
+  // Real stats + crop-filtered recents from the account's scans.
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const items = scans.map((s) => ({ scan: s, sum: summarize(s) }));
+  const scansToday = items.filter((x) => new Date(x.scan.createdAt) >= startOfToday).length;
+  const alertCount = items.filter((x) => x.sum.severity === 'high').length;
+  const healthyCount = items.filter((x) => x.sum.severity === 'good').length;
+  const healthLabel = items.length === 0 ? '—' : `${Math.round((healthyCount / items.length) * 100)}%`;
+  const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
+
+  const greetingText = tx(`home.greeting.${greetingKey()}`);
+  const name = displayName(session.email);
+
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="light" />
@@ -123,8 +142,14 @@ export default function Home() {
               <Menu size={22} color="#FFFFFF" />
             </PressableScale>
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{tx(`home.greeting.${greetingKey()}`)}</Text>
-              <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }}>{tx('home.yourFarm')}</Text>
+              {name ? (
+                <>
+                  <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{greetingText}</Text>
+                  <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }} numberOfLines={1}>{name}</Text>
+                </>
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22 }}>{greetingText}</Text>
+              )}
             </View>
             <PressableScale accessibilityLabel={tx('a11y.notifications')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
               <Bell size={20} color="#FFFFFF" />
@@ -132,11 +157,11 @@ export default function Home() {
           </View>
 
           <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, marginTop: 18, padding: 14 }}>
-            <Stat label={tx('home.stats.health')} value="87%" />
+            <Stat label={tx('home.stats.health')} value={healthLabel} />
             <Divider />
-            <Stat label={tx('home.stats.scansToday')} value="12" />
+            <Stat label={tx('home.stats.scansToday')} value={String(scansToday)} />
             <Divider />
-            <Stat label={tx('home.stats.alerts')} value="2" />
+            <Stat label={tx('home.stats.alerts')} value={String(alertCount)} />
           </View>
         </LinearGradient>
 
@@ -220,23 +245,22 @@ export default function Home() {
               </ScrollView>
               {recent.length === 0 ? (
                 <View style={{ ...card, alignItems: 'center', paddingVertical: 22 }}>
-                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center' }}>{tx('home.recentEmpty')}</Text>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center' }}>{tx(crop === 'all' ? 'home.recentEmpty' : 'home.recentEmptyCrop')}</Text>
                 </View>
               ) : (
-                recent.map((scan) => {
-                  const it = summarize(scan);
-                  const sc = severityColors(it.severity, c);
+                recent.map(({ scan, sum }) => {
+                  const sc = severityColors(sum.severity, c);
                   return (
                     <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
                       <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 24 }}>{it.emoji}</Text>
+                        <Text style={{ fontSize: 24 }}>{sum.emoji}</Text>
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{it.name}</Text>
-                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{it.crop} · {timeLabel(scan.createdAt)}</Text>
+                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{sum.name}</Text>
+                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{sum.crop} · {timeLabel(scan.createdAt)}</Text>
                       </View>
                       <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                        <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${it.severity}`)}</Text>
+                        <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${sum.severity}`)}</Text>
                       </View>
                       <ChevronRight size={18} color={c.textFaint} />
                     </PressableScale>

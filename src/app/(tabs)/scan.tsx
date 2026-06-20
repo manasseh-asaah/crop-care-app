@@ -1,9 +1,11 @@
+import { useIsFocused } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Camera, ImageIcon, X } from 'lucide-react-native';
+import { Camera, Flashlight, FlashlightOff, ImageIcon, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -16,7 +18,7 @@ import { getServices } from '@/services/registry';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
 
 const ACCENT = '#22C55E';
-const SCRIM = 'rgba(0,0,0,0.5)';
+const SCRIM = 'rgba(0,0,0,0.45)';
 
 export default function Scan() {
   const insets = useSafeAreaInsets();
@@ -24,21 +26,33 @@ export default function Scan() {
   const router = useRouter();
   const { t: tx } = useTranslation();
   const reduced = useReducedMotion();
+  const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
+  const [ready, setReady] = useState(false);
+  const [torch, setTorch] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const steady = useSteadiness();
-  const line = useRef(new Animated.Value(0)).current;
+  const sweep = useRef(new Animated.Value(0)).current;
+
+  // The camera is released when the tab loses focus; show the loader again on return.
+  useEffect(() => {
+    if (!isFocused) {
+      setReady(false);
+      setTorch(false);
+    }
+  }, [isFocused]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !scanning) return;
     const loop = Animated.loop(
-      Animated.timing(line, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(sweep, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
     );
+    sweep.setValue(0);
     loop.start();
     return () => loop.stop();
-  }, [line, reduced]);
+  }, [sweep, reduced, scanning]);
 
   async function runDiagnosis(uri: string) {
     setErrorMsg(null);
@@ -67,7 +81,7 @@ export default function Scan() {
   }
 
   async function capture() {
-    if (scanning) return;
+    if (scanning || !ready) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     let uri: string | undefined;
     try {
@@ -115,20 +129,29 @@ export default function Scan() {
     );
   }
 
-  // Large framing rectangle, sized to the screen.
-  const frameLeft = 18;
+  // Framing window, sized to the screen with breathing room top and bottom.
+  const frameLeft = 22;
   const frameW = W - frameLeft * 2;
-  const frameTop = insets.top + 72;
-  const frameH = Math.max(260, H - frameTop - (insets.bottom + 184));
+  const frameTop = insets.top + 86;
+  const frameH = Math.max(280, H - frameTop - (insets.bottom + 196));
   const frameBottom = frameTop + frameH;
+  const RADIUS = 26;
 
-  const translateY = line.interpolate({ inputRange: [0, 1], outputRange: [0, frameH] });
+  const sweepY = sweep.interpolate({ inputRange: [0, 1], outputRange: [-90, frameH - 10] });
   const coach = steady ? tx('scan.coachGetClose') : tx('scan.holdSteady');
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
       <StatusBar style="light" />
-      <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
+      <CameraView
+        ref={cameraRef}
+        style={StyleSheet.absoluteFill}
+        facing="back"
+        active={isFocused}
+        enableTorch={torch}
+        animateShutter={false}
+        onCameraReady={() => setReady(true)}
+      />
 
       {/* dim surround (spotlight the frame) */}
       <View style={{ position: 'absolute', left: 0, top: 0, width: W, height: frameTop, backgroundColor: SCRIM }} />
@@ -137,18 +160,21 @@ export default function Scan() {
       <View style={{ position: 'absolute', left: frameLeft + frameW, top: frameTop, width: W - frameLeft - frameW, height: frameH, backgroundColor: SCRIM }} />
 
       {/* frame */}
-      <View style={{ position: 'absolute', left: frameLeft, top: frameTop, width: frameW, height: frameH, borderRadius: 28, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' }}>
-        <Corner pos={{ top: -2, left: -2 }} borders={{ borderTopWidth: 5, borderLeftWidth: 5 }} radius={{ borderTopLeftRadius: 28 }} />
-        <Corner pos={{ top: -2, right: -2 }} borders={{ borderTopWidth: 5, borderRightWidth: 5 }} radius={{ borderTopRightRadius: 28 }} />
-        <Corner pos={{ bottom: -2, left: -2 }} borders={{ borderBottomWidth: 5, borderLeftWidth: 5 }} radius={{ borderBottomLeftRadius: 28 }} />
-        <Corner pos={{ bottom: -2, right: -2 }} borders={{ borderBottomWidth: 5, borderRightWidth: 5 }} radius={{ borderBottomRightRadius: 28 }} />
-        {scanning && (
-          <Animated.View style={{ position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: ACCENT, shadowColor: ACCENT, shadowOpacity: 0.9, shadowRadius: 8, transform: [{ translateY }] }} />
+      <View style={{ position: 'absolute', left: frameLeft, top: frameTop, width: frameW, height: frameH, borderRadius: RADIUS, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
+        <Corner style={{ top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: RADIUS }} />
+        <Corner style={{ top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: RADIUS }} />
+        <Corner style={{ bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: RADIUS }} />
+        <Corner style={{ bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: RADIUS }} />
+        {scanning && !reduced && (
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, height: 90, transform: [{ translateY: sweepY }] }}>
+            <LinearGradient colors={['transparent', 'rgba(34,197,94,0.28)', 'transparent']} style={{ flex: 1 }} />
+          </Animated.View>
         )}
+        {scanning && <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} />}
       </View>
 
       {/* coaching */}
-      {!scanning && !errorMsg && (
+      {ready && !scanning && !errorMsg && (
         <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
@@ -174,29 +200,43 @@ export default function Scan() {
         </View>
       )}
 
-      {/* close */}
+      {/* top controls — close (left) + torch (right) */}
       <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
         <X size={22} color="#FFFFFF" />
       </Pressable>
+      <Pressable onPress={() => setTorch((v) => !v)} accessibilityRole="button" accessibilityLabel={tx('a11y.toggleTorch')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, right: 16, backgroundColor: torch ? ACCENT : 'rgba(255,255,255,0.15)' }]}>
+        {torch ? <Flashlight size={22} color="#06210F" /> : <FlashlightOff size={22} color="#FFFFFF" />}
+      </Pressable>
 
-      {/* controls — gallery + shutter, lower */}
+      {/* bottom controls — gallery + shutter */}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
         <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={capture} disabled={scanning} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
-          <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={capture} disabled={scanning || !ready} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
+          <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: ready ? 1 : 0.5 }}>
             <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: scanning ? ACCENT : '#FFFFFF' }} />
           </View>
         </Pressable>
         <View style={{ width: 52 }} />
       </View>
+
+      {/* camera warming up — graceful loader instead of a black screen */}
+      {!ready && (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center', gap: 14 }]}>
+          <ActivityIndicator color={ACCENT} size="large" />
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{tx('scan.starting')}</Text>
+          <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
+            <X size={22} color="#FFFFFF" />
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
-function Corner({ pos, borders, radius }: { pos: object; borders: object; radius: object }) {
-  return <View style={[{ position: 'absolute', width: 40, height: 40, borderColor: ACCENT }, pos, borders, radius]} />;
+function Corner({ style }: { style: object }) {
+  return <View style={[{ position: 'absolute', width: 30, height: 30, borderColor: ACCENT }, style]} />;
 }
 
 const styles = StyleSheet.create({
