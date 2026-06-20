@@ -29,19 +29,15 @@ export default function Scan() {
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
-  const [ready, setReady] = useState(false);
   const [torch, setTorch] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const steady = useSteadiness();
   const sweep = useRef(new Animated.Value(0)).current;
 
-  // The camera is released when the tab loses focus; show the loader again on return.
+  // Turn the torch off when leaving the tab (the camera is released on blur too).
   useEffect(() => {
-    if (!isFocused) {
-      setReady(false);
-      setTorch(false);
-    }
+    if (!isFocused) setTorch(false);
   }, [isFocused]);
 
   useEffect(() => {
@@ -81,7 +77,7 @@ export default function Scan() {
   }
 
   async function capture() {
-    if (scanning || !ready) return;
+    if (scanning) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     let uri: string | undefined;
     try {
@@ -150,7 +146,6 @@ export default function Scan() {
         active={isFocused}
         enableTorch={torch}
         animateShutter={false}
-        onCameraReady={() => setReady(true)}
       />
 
       {/* dim surround (spotlight the frame) */}
@@ -174,7 +169,7 @@ export default function Scan() {
       </View>
 
       {/* coaching */}
-      {ready && !scanning && !errorMsg && (
+      {!scanning && !errorMsg && (
         <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
@@ -213,24 +208,13 @@ export default function Scan() {
         <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={capture} disabled={scanning || !ready} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
-          <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: ready ? 1 : 0.5 }}>
+        <Pressable onPress={capture} disabled={scanning} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
+          <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: scanning ? ACCENT : '#FFFFFF' }} />
           </View>
         </Pressable>
         <View style={{ width: 52 }} />
       </View>
-
-      {/* camera warming up — graceful loader instead of a black screen */}
-      {!ready && (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center', gap: 14 }]}>
-          <ActivityIndicator color={ACCENT} size="large" />
-          <Text style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{tx('scan.starting')}</Text>
-          <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
-            <X size={22} color="#FFFFFF" />
-          </Pressable>
-        </View>
-      )}
     </View>
   );
 }
