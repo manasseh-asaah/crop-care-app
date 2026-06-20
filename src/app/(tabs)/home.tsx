@@ -13,6 +13,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
 import { useWeather } from '@/features/enrichment/useWeather';
@@ -64,18 +65,20 @@ export default function Home() {
   const [tip, setTip] = useState(0);
   const [recent, setRecent] = useState<Scan[]>([]);
   const weather = useWeather();
+  const { session } = useAuth();
+  const owner = session.userId ?? 'guest';
   const tipOpacity = useRef(new Animated.Value(1)).current;
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      recentScans(3).then((s) => {
+      recentScans(3, owner).then((s) => {
         if (active) setRecent(s);
       });
       return () => {
         active = false;
       };
-    }, []),
+    }, [owner]),
   );
 
   useEffect(() => {

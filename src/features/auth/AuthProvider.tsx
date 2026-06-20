@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import type { Session } from '@/core/types';
+import { reassignGuestScans, setActiveOwner } from '@/lib/db';
 import { getServices } from '@/services/registry';
 
 interface AuthContextValue {
@@ -21,30 +22,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const auth = getServices().auth;
     let active = true;
+    function apply(s: Session) {
+      setSession(s);
+      setActiveOwner(s.userId ?? 'guest');
+    }
     auth.getSession().then((s) => {
-      if (active) setSession(s);
+      if (active) apply(s);
     });
-    const unsubscribe = auth.onChange((s) => setSession(s));
+    const unsubscribe = auth.onChange(apply);
     return () => {
       active = false;
       unsubscribe();
     };
   }, []);
 
+  async function afterSignIn(s: Session, event: string) {
+    if (s.userId) {
+      setActiveOwner(s.userId);
+      await reassignGuestScans(s.userId); // claim local guest scans for this account
+    }
+    getServices().analytics.track(event);
+    getServices().sync.migrateGuestData().catch(() => {});
+  }
+
   const value: AuthContextValue = {
     session,
     signIn: async (email, password) => {
-      await getServices().auth.signIn(email, password);
-      getServices().analytics.track('signed_in');
-      getServices().sync.migrateGuestData().catch(() => {});
+      const s = await getServices().auth.signIn(email, password);
+      await afterSignIn(s, 'signed_in');
     },
     signUp: async (email, password) => {
-      await getServices().auth.signUp(email, password);
-      getServices().analytics.track('signed_up');
-      getServices().sync.migrateGuestData().catch(() => {});
+      const s = await getServices().auth.signUp(email, password);
+      await afterSignIn(s, 'signed_up');
     },
     signOut: async () => {
       await getServices().auth.signOut();
+      setActiveOwner('guest');
       getServices().analytics.track('signed_out');
     },
   };

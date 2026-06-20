@@ -10,6 +10,7 @@ import { severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { listScans } from '@/lib/db';
 
@@ -34,18 +35,20 @@ export default function History() {
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
+  const { session } = useAuth();
+  const owner = session.userId ?? 'guest';
   const [scans, setScans] = useState<Scan[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      listScans().then((s) => {
+      listScans(owner).then((s) => {
         if (active) setScans(s);
       });
       return () => {
         active = false;
       };
-    }, []),
+    }, [owner]),
   );
 
   const card = {

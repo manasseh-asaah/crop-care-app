@@ -56,6 +56,7 @@ export default function Scan() {
       await insertScan(scan);
       const det = result.detections[0];
       getServices().analytics.track('scan_succeeded', { crop: det?.crop ?? '', disease: det?.disease ?? '' });
+      getServices().sync.syncNow().catch(() => {}); // backs up when signed in; no-op as guest
       setScanning(false);
       router.push(`/disease/${scan.id}`);
     } catch {

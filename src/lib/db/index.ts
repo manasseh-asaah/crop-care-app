@@ -6,6 +6,13 @@ import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback } from '..
 
 let _db: SQLite.SQLiteDatabase | null = null;
 
+// Whose scans the local queries read/write. 'guest' until a session is known.
+let activeOwner = 'guest';
+
+export function setActiveOwner(owner: string): void {
+  activeOwner = owner;
+}
+
 export async function getDb(): Promise<SQLite.SQLiteDatabase> {
   if (_db) return _db;
   _db = await SQLite.openDatabaseAsync('cropcare.db');
@@ -18,9 +25,16 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
       result_json  TEXT NOT NULL,
       feedback     TEXT,
       context_json TEXT,
-      synced       INTEGER NOT NULL DEFAULT 0
+      synced       INTEGER NOT NULL DEFAULT 0,
+      owner        TEXT NOT NULL DEFAULT 'guest'
     );
   `);
+  // Add owner to stores created before this column existed.
+  try {
+    await _db.execAsync(`ALTER TABLE scans ADD COLUMN owner TEXT NOT NULL DEFAULT 'guest'`);
+  } catch {
+    // column already exists
+  }
   return _db;
 }
 
@@ -32,6 +46,7 @@ interface ScanRow {
   feedback: string | null;
   context_json: string | null;
   synced: number;
+  owner: string;
 }
 
 function rowToScan(r: ScanRow): Scan {
@@ -50,8 +65,8 @@ export async function insertScan(scan: Scan): Promise<void> {
   const db = await getDb();
   await db.runAsync(
     `INSERT OR REPLACE INTO scans
-       (id, created_at, image_uri, result_json, feedback, context_json, synced)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (id, created_at, image_uri, result_json, feedback, context_json, synced, owner)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     scan.id,
     scan.createdAt,
     scan.imageUri,
@@ -59,18 +74,19 @@ export async function insertScan(scan: Scan): Promise<void> {
     scan.feedback ?? null,
     scan.context ? JSON.stringify(scan.context) : null,
     scan.synced ? 1 : 0,
+    activeOwner,
   );
 }
 
-export async function listScans(): Promise<Scan[]> {
+export async function listScans(owner = activeOwner): Promise<Scan[]> {
   const db = await getDb();
-  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans ORDER BY created_at DESC`);
+  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE owner = ? ORDER BY created_at DESC`, owner);
   return rows.map(rowToScan);
 }
 
-export async function recentScans(limit: number): Promise<Scan[]> {
+export async function recentScans(limit: number, owner = activeOwner): Promise<Scan[]> {
   const db = await getDb();
-  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans ORDER BY created_at DESC LIMIT ?`, limit);
+  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE owner = ? ORDER BY created_at DESC LIMIT ?`, owner, limit);
   return rows.map(rowToScan);
 }
 
@@ -94,8 +110,14 @@ export async function markScansSynced(ids: string[]): Promise<void> {
 
 export async function unsyncedScans(): Promise<Scan[]> {
   const db = await getDb();
-  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE synced = 0`);
+  const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE owner = ? AND synced = 0`, activeOwner);
   return rows.map(rowToScan);
+}
+
+// Claim local guest scans for a signed-in user (and queue them to upload).
+export async function reassignGuestScans(owner: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(`UPDATE scans SET owner = ?, synced = 0 WHERE owner = 'guest'`, owner);
 }
 
 // Local id for a scan — timestamp-based so ids sort by creation, plus a random tail.
