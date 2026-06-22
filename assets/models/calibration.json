@@ -1,0 +1,112 @@
+{
+  "input_range": "[0,1] float32, RGB, resized to that model's input_size",
+  "output": "RAW softmax probabilities. To get CALIBRATED confidence: divide the model's logits by its temperature then re-softmax. Equivalent shortcut on probabilities is not exact \u2014 prefer logit/T. Temperature never changes argmax (the predicted class), only the confidence value.",
+  "router_confidence_threshold": 0.7,
+  "specialist_confidence_threshold": 0.5,
+  "other_class_label": "Other",
+  "ensembles": {
+    "cocoa": [
+      "cocoa_seed1337",
+      "cocoa_seed42"
+    ],
+    "maize": [
+      "maize_seed1337",
+      "maize_seed42"
+    ]
+  },
+  "ensemble_note": "For each crop listed in 'ensembles', run ALL its member models, average their calibrated probabilities, then argmax. Members share class_names and input_size. Crops NOT listed are single models.",
+  "models": {
+    "cashew": {
+      "tflite_file": "cashew_float16.tflite",
+      "temperature": 0.6116229295730591,
+      "class_names": [
+        "anthracnose",
+        "gumosis",
+        "healthy",
+        "leaf_miner",
+        "red_rust"
+      ],
+      "input_size": 240
+    },
+    "cassava": {
+      "tflite_file": "cassava_float16.tflite",
+      "temperature": 0.8073906302452087,
+      "class_names": [
+        "bacterial_blight",
+        "brown_spot",
+        "green_mite",
+        "healthy",
+        "mosaic"
+      ],
+      "input_size": 240
+    },
+    "cocoa_seed1337": {
+      "tflite_file": "cocoa_seed1337_float16.tflite",
+      "temperature": 0.8128026723861694,
+      "class_names": [
+        "healthy",
+        "anthracnose",
+        "cssvd"
+      ],
+      "input_size": 300
+    },
+    "cocoa_seed42": {
+      "tflite_file": "cocoa_seed42_float16.tflite",
+      "temperature": 0.5275797843933105,
+      "class_names": [
+        "healthy",
+        "anthracnose",
+        "cssvd"
+      ],
+      "input_size": 300
+    },
+    "maize_seed1337": {
+      "tflite_file": "maize_seed1337_float16.tflite",
+      "temperature": 0.8239400386810303,
+      "class_names": [
+        "healthy",
+        "leaf_spot",
+        "northern_leaf_blight",
+        "streak_virus"
+      ],
+      "input_size": 240
+    },
+    "maize_seed42": {
+      "tflite_file": "maize_seed42_float16.tflite",
+      "temperature": 0.89089035987854,
+      "class_names": [
+        "healthy",
+        "leaf_spot",
+        "northern_leaf_blight",
+        "streak_virus"
+      ],
+      "input_size": 240
+    },
+    "router": {
+      "tflite_file": "router_float16.tflite",
+      "temperature": 0.5285221338272095,
+      "class_names": [
+        "Cashew",
+        "Cassava",
+        "Cocoa",
+        "Maize",
+        "Tomato",
+        "Other"
+      ],
+      "input_size": 240
+    },
+    "tomato": {
+      "tflite_file": "tomato_float16.tflite",
+      "temperature": 0.705382764339447,
+      "class_names": [
+        "early_blight",
+        "healthy",
+        "late_blight",
+        "leaf_mold",
+        "septoria_leaf_spot",
+        "yellow_leaf_curl"
+      ],
+      "input_size": 240
+    }
+  }
+}

@@ -50,7 +50,8 @@
       [
         "expo-location",
         { "locationWhenInUsePermission": "Crop Care uses your location to give weather-aware treatment advice." }
-      ]
+      ],
+      "react-native-fast-tflite"
     ],
     "experiments": {
       "typedRoutes": false,
