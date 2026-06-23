@@ -25,6 +25,25 @@ function averageProbs(all: Float32Array[]): Float32Array {
   return out;
 }
 
+// Calibrated confidence per calibration.json: softmax(logits / T). The model only
+// exposes softmax probs, but softmax(log(p) / T) === softmax(logits / T) (the
+// constant cancels), so we recover it from probabilities. T < 1 sharpens.
+function calibrate(probs: Float32Array, temperature: number): Float32Array {
+  const out = new Float32Array(probs.length);
+  let max = -Infinity;
+  for (let i = 0; i < probs.length; i++) {
+    out[i] = Math.log(Math.max(probs[i], 1e-9)) / temperature;
+    if (out[i] > max) max = out[i];
+  }
+  let sum = 0;
+  for (let i = 0; i < probs.length; i++) {
+    out[i] = Math.exp(out[i] - max);
+    sum += out[i];
+  }
+  for (let i = 0; i < probs.length; i++) out[i] /= sum;
+  return out;
+}
+
 export class OnDeviceTFLiteAdapter implements DiagnosisService {
   readonly capabilities: DiagnosisCapabilities = {
     offline: true,
@@ -53,7 +72,7 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
     try {
       // 1. Router — which crop (or "Other").
       const router = calibration.models.router;
-      const routerProbs = await this.run('router', await preprocess(uri, router.input_size));
+      const routerProbs = calibrate(await this.run('router', await preprocess(uri, router.input_size)), router.temperature);
       const r = argmax(routerProbs);
       const cropLabel = router.class_names[r.index];
 
@@ -74,11 +93,13 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
         const inputSize = calibration.models[ensemble[0]].input_size;
         classNames = calibration.models[ensemble[0]].class_names;
         const input = await preprocess(uri, inputSize);
-        probs = averageProbs(await Promise.all(ensemble.map((m) => this.run(m, input))));
+        probs = averageProbs(
+          await Promise.all(ensemble.map(async (m) => calibrate(await this.run(m, input), calibration.models[m].temperature))),
+        );
       } else {
         const spec = calibration.models[cropKey];
         classNames = spec.class_names;
-        probs = await this.run(cropKey, await preprocess(uri, spec.input_size));
+        probs = calibrate(await this.run(cropKey, await preprocess(uri, spec.input_size)), spec.temperature);
       }
 
       const s = argmax(probs);
