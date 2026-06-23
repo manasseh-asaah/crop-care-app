@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, Check, CheckCircle2, HelpCircle, Share2, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, HelpCircle, Share2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
@@ -151,6 +151,21 @@ export default function DiseaseDetail() {
     );
   }
 
+  // Not found, rejected ("Other"), or too-uncertain-to-name → no detection to show.
+  if (!scan || scan.result.detections.length === 0) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+        <StatusBar style={t.dark ? 'light' : 'dark'} />
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tx('a11y.goBack')} style={{ position: 'absolute', top: insets.top + 8, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+          <ArrowLeft size={22} color={c.text} />
+        </Pressable>
+        <FloraMascot size={110} expression="sleepy" />
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22, marginTop: 20, textAlign: 'center' }}>{tx('disease.rejectedTitle')}</Text>
+        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, maxWidth: 300 }}>{tx('disease.rejectedBody')}</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <StatusBar style="light" />
@@ -179,6 +194,13 @@ export default function DiseaseDetail() {
           <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26, marginTop: 2 }}>{info.name}</Text>
           {info.scientific !== '—' && (
             <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 14, fontStyle: 'italic', marginTop: 2 }}>{info.scientific}</Text>
+          )}
+
+          {scan.result.status === 'uncertain' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
+              <AlertTriangle size={16} color={c.warning} />
+              <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
+            </View>
           )}
 
           {/* animated confidence */}

@@ -120,7 +120,10 @@
     "symptoms": "Symptoms",
     "actionsToTake": "Actions to take",
     "recommendedPlan": "Recommended plan",
-    "prevention": "Prevention"
+    "prevention": "Prevention",
+    "rejectedTitle": "Not recognized",
+    "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
+    "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result."
   },
   "auth": {
     "signInTitle": "Welcome back",

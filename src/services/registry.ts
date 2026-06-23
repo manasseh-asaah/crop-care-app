@@ -6,7 +6,7 @@ import type { AnalyticsService } from './analytics/AnalyticsService';
 import { SupabaseAuthAdapter } from './auth/adapters/SupabaseAuthAdapter';
 import type { AuthService } from './auth/AuthService';
 import type { DiagnosisService } from './diagnosis/DiagnosisService';
-import { StubDiagnosisService } from './diagnosis/adapters/StubDiagnosisService';
+import { OnDeviceTFLiteAdapter } from './diagnosis/adapters/OnDeviceTFLiteAdapter';
 import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapter';
 import type { EntitlementService } from './entitlement/EntitlementService';
 import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
@@ -34,7 +34,7 @@ let services: Services | null = null;
 
 export function initServices(overrides?: Partial<Services>): Services {
   services = {
-    diagnosis: overrides?.diagnosis ?? new StubDiagnosisService(),
+    diagnosis: overrides?.diagnosis ?? new OnDeviceTFLiteAdapter(),
     feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
     weather: overrides?.weather ?? new OpenMeteoAdapter(),
     solution: overrides?.solution ?? new OfflineKBAdapter(),

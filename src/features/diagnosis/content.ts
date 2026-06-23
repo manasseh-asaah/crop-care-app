@@ -43,7 +43,9 @@ export function pretty(s: string): string {
 }
 
 export function contentFor(crop: string, disease: string): DiseaseContent {
-  return CONTENT[`${crop.toLowerCase()}-${disease}`] ?? { ...FALLBACK, name: pretty(disease) };
+  // Model labels use underscores (e.g. "leaf_spot"); KB keys use hyphens.
+  const key = `${crop.toLowerCase()}-${disease.replace(/_/g, '-')}`;
+  return CONTENT[key] ?? { ...FALLBACK, name: pretty(disease) };
 }
 
 const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
