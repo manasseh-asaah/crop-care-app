@@ -52,6 +52,20 @@ export const TREATMENT_KB: Record<string, TreatmentEntry> = {
   },
 };
 
+export const TREATMENT_HEALTHY: TreatmentEntry = {
+  summary: 'No disease detected — the leaf looks healthy. Keep monitoring and maintain good practices.',
+  steps: [
+    'Keep scouting weekly for early signs',
+    'Maintain consistent watering and nutrition',
+    'Keep the field clean and weed-free',
+  ],
+  prevention: [
+    'Rotate crops between seasons',
+    'Use certified, disease-free planting material',
+    'Keep good spacing for airflow',
+  ],
+};
+
 export const TREATMENT_FALLBACK: TreatmentEntry = {
   summary: 'Isolate affected plants and monitor closely while detailed advice is prepared.',
   steps: [

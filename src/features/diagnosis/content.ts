@@ -42,10 +42,24 @@ export function pretty(s: string): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
+// A leaf's own crop emoji, used for healthy results and unmapped diseases.
+const CROP_EMOJI: Record<string, string> = { cashew: '🥜', cassava: '🌿', cocoa: '🍫', maize: '🌽', tomato: '🍅' };
+
 export function contentFor(crop: string, disease: string): DiseaseContent {
   // Model labels use underscores (e.g. "leaf_spot"); KB keys use hyphens.
-  const key = `${crop.toLowerCase()}-${disease.replace(/_/g, '-')}`;
-  return CONTENT[key] ?? { ...FALLBACK, name: pretty(disease) };
+  const cropKey = crop.toLowerCase();
+  const diseaseKey = disease.replace(/_/g, '-').toLowerCase();
+  if (diseaseKey === 'healthy') {
+    return {
+      emoji: CROP_EMOJI[cropKey] ?? '🌱',
+      name: 'Healthy',
+      scientific: '—',
+      severity: 'Good',
+      description: 'No disease detected — this leaf looks healthy. Keep up the good practices.',
+      symptoms: [],
+    };
+  }
+  return CONTENT[`${cropKey}-${diseaseKey}`] ?? { ...FALLBACK, emoji: CROP_EMOJI[cropKey] ?? FALLBACK.emoji, name: pretty(disease) };
 }
 
 const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {

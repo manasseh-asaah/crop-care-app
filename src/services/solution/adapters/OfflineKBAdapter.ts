@@ -2,7 +2,7 @@
 // humidity) only adds emphasis — it never invents treatment.
 
 import type { EnvironmentContext, TreatmentPlan } from '../../../core/types';
-import { TREATMENT_FALLBACK, TREATMENT_KB } from '../kb';
+import { TREATMENT_FALLBACK, TREATMENT_HEALTHY, TREATMENT_KB } from '../kb';
 import type { SolutionRequest, SolutionService } from '../SolutionService';
 
 function seasonalNote(ctx?: EnvironmentContext): string | null {
@@ -21,8 +21,12 @@ export class OfflineKBAdapter implements SolutionService {
   readonly isOnline = false;
 
   async getTreatment(req: SolutionRequest): Promise<TreatmentPlan> {
-    const entry = TREATMENT_KB[`${req.crop.toLowerCase()}-${req.disease}`] ?? TREATMENT_FALLBACK;
-    const note = seasonalNote(req.context);
+    // Model labels use underscores (e.g. "leaf_spot"); KB keys use hyphens.
+    const diseaseKey = req.disease.replace(/_/g, '-').toLowerCase();
+    const healthy = diseaseKey === 'healthy';
+    const entry =
+      TREATMENT_KB[`${req.crop.toLowerCase()}-${diseaseKey}`] ?? (healthy ? TREATMENT_HEALTHY : TREATMENT_FALLBACK);
+    const note = healthy ? null : seasonalNote(req.context);
     return {
       crop: req.crop,
       disease: req.disease,
