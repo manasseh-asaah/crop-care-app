@@ -13,7 +13,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import type { Scan, ScanFeedback, TreatmentPlan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
-import { contentFor, FALLBACK } from '@/features/diagnosis/content';
+import { contentFor } from '@/features/diagnosis/content';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { getScanById } from '@/lib/db';
 import { getServices } from '@/services/registry';
@@ -48,7 +48,7 @@ export default function DiseaseDetail() {
   const crop = detection?.crop ?? 'Crop';
   const diseaseKey = detection?.disease;
   const confidenceRaw = detection?.confidence;
-  const content = detection ? contentFor(detection.crop, detection.disease) : FALLBACK;
+  const content = contentFor(crop, diseaseKey ?? '');
   const info = {
     ...content,
     confidence: Math.round((detection?.confidence ?? 0) * 100),
@@ -271,6 +271,10 @@ export default function DiseaseDetail() {
                 ))}
               </View>
             </Section>
+          )}
+
+          {treatment && (
+            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17, marginTop: 18 }}>{tx('disease.disclaimer')}</Text>
           )}
 
           {scan && (

@@ -1,9 +1,23 @@
-// Placeholder treatment prose + display mapping for a diagnosis, keyed by
-// `<crop>-<disease>`. The diagnosis itself is real (DiagnosisResult); real
-// weather-aware treatment arrives with SolutionService in Phase 3.
+// Disease display facts, derived from the agronomic knowledge base
+// (src/services/diagnosis/knowledge.json), keyed by `<crop>-<disease>` to match
+// the model's labels.
 
 import type { Severity } from '@/core/theme/tokens';
 import type { Scan } from '@/core/types';
+import knowledge from '@/services/diagnosis/knowledge.json';
+
+interface KbEntry {
+  name: string;
+  scientific: string;
+  severity: 'High' | 'Moderate';
+  description: string;
+  symptoms: string[];
+  summary: string;
+  steps: string[];
+  prevention: string[];
+}
+
+const KB = knowledge as unknown as Record<string, KbEntry>;
 
 export interface DiseaseContent {
   emoji: string;
@@ -14,44 +28,22 @@ export interface DiseaseContent {
   symptoms: string[];
 }
 
-export const CONTENT: Record<string, DiseaseContent> = {
-  'cassava-mosaic': {
-    emoji: '🌿', name: 'Cassava Mosaic Disease', scientific: 'Begomovirus spp.', severity: 'High',
-    description: 'A viral disease spread by whiteflies that mottles and distorts leaves, cutting into tuber yield if left unchecked.',
-    symptoms: ['Yellow-green mosaic patterns on leaves', 'Leaf distortion and curling', 'Stunted growth', 'Reduced root size'],
-  },
-  'maize-leaf-spot': {
-    emoji: '🌽', name: 'Maize Leaf Spot', scientific: 'Cercospora zeae-maydis', severity: 'Moderate',
-    description: 'A fungal disease causing long grey-brown lesions that reduce the leaf area available for photosynthesis.',
-    symptoms: ['Long rectangular grey lesions', 'Lesions run parallel to veins', 'Premature drying of leaves'],
-  },
-  'tomato-healthy': {
-    emoji: '🍅', name: 'Healthy', scientific: '—', severity: 'Good',
-    description: 'No disease detected — this tomato leaf looks healthy. Keep up the good practices.',
-    symptoms: ['Even green colour', 'No spots or lesions', 'Firm, intact leaf'],
-  },
-};
+// A leaf's own crop emoji, used for every result (healthy, mapped, or fallback).
+const CROP_EMOJI: Record<string, string> = { cashew: '🥜', cassava: '🌿', cocoa: '🍫', maize: '🌽', tomato: '🍅' };
 
-export const FALLBACK: DiseaseContent = {
-  emoji: '🌱', name: 'Diagnosis', scientific: '—', severity: 'Moderate',
-  description: 'Detailed guidance for this diagnosis is coming soon.', symptoms: [],
-};
-
-export function pretty(s: string): string {
+function pretty(s: string): string {
   const t = s.replace(/[-_]+/g, ' ').trim();
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
-
-// A leaf's own crop emoji, used for healthy results and unmapped diseases.
-const CROP_EMOJI: Record<string, string> = { cashew: '🥜', cassava: '🌿', cocoa: '🍫', maize: '🌽', tomato: '🍅' };
 
 export function contentFor(crop: string, disease: string): DiseaseContent {
   // Model labels use underscores (e.g. "leaf_spot"); KB keys use hyphens.
   const cropKey = crop.toLowerCase();
   const diseaseKey = disease.replace(/_/g, '-').toLowerCase();
+  const emoji = CROP_EMOJI[cropKey] ?? '🌱';
   if (diseaseKey === 'healthy') {
     return {
-      emoji: CROP_EMOJI[cropKey] ?? '🌱',
+      emoji,
       name: 'Healthy',
       scientific: '—',
       severity: 'Good',
@@ -59,7 +51,18 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
       symptoms: [],
     };
   }
-  return CONTENT[`${cropKey}-${diseaseKey}`] ?? { ...FALLBACK, emoji: CROP_EMOJI[cropKey] ?? FALLBACK.emoji, name: pretty(disease) };
+  const e = KB[`${cropKey}-${diseaseKey}`];
+  if (e) {
+    return { emoji, name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms };
+  }
+  return {
+    emoji,
+    name: pretty(disease),
+    scientific: '—',
+    severity: 'Moderate',
+    description: 'Detailed guidance for this diagnosis is coming soon.',
+    symptoms: [],
+  };
 }
 
 const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
@@ -81,7 +84,7 @@ export interface ScanSummary {
 // Compact display fields for a scan list row.
 export function summarize(scan: Scan): ScanSummary {
   const d = scan.result.detections[0];
-  const content = d ? contentFor(d.crop, d.disease) : FALLBACK;
+  const content = contentFor(d?.crop ?? 'Crop', d?.disease ?? '');
   return {
     id: scan.id,
     emoji: content.emoji,
