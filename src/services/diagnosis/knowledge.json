@@ -27,6 +27,7 @@
       "CABI Compendium, Colletotrichum gloeosporioides (anthracnose), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/25356",
       "CRIN, Annual Report: Major Diseases of Cashew and their Management, 2006, https://crin.gov.ng/wp-content/uploads/2021/10/ANNUAL-REPORT-2006.pdf"
     ],
+    "agronomy": "Cashew anthracnose is caused by the Colletotrichum gloeosporioides species complex, a highly variable group of hemibiotrophic fungi. In Ghana's warm, humid forest-savannah transition zones, this pathogen targets young, rapidly growing vegetative tissues, panicles, and developing nuts. Spore release and germination are highly dependent on free water on the plant surface. During periods of heavy dew or rainfall, conidia are dispersed via rain splash, causing extensive blight of flowers and young fruits (blossom blight). Severe epidemics can result in up to 100% loss of the current season's flowers and young nuts, directly impacting cashew nut quality and processing characteristics.",
     "confidence": "high — standard pathogen with widely validated extension guidelines in West Africa."
   },
   "cashew-gumosis": {
@@ -58,6 +59,7 @@
       "CABI Compendium, Lasiodiplodia theobromae (diplodia pod rot of cocoa), 2022, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/40844",
       "Monteiro, F. et al., First report of three Lasiodiplodia species causing cashew gummosis in Guinea-Bissau, 2020, https://doi.org/10.1094/PDIS-10-19-2169-PDN"
     ],
+    "agronomy": "Cashew gummosis is an exudative disease caused primarily by the soil-borne fungus Lasiodiplodia theobromae. In West Africa, including Ghana and Guinea-Bissau, other closely related species such as L. pseudotheobromae and L. caatinguensis are also associated with the gummosis disease complex. The pathogen is opportunistic, entering the host through physical wounds caused by weeding tools, improper pruning, or wood-boring insects. Once inside, it colonizes the vascular and sub-epidermal tissues, causing xylem clogging and tissue necrosis. This results in the characteristic oozing of sticky, amber-colored sap. Left unmanaged, gummosis leads to branch dieback, structural weakness, and eventual tree mortality, particularly in young or neglected plantations.",
     "confidence": "high — heavily documented across West Africa with reliable and practical smallholder treatment protocols."
   },
   "cashew-leaf-miner": {
@@ -88,6 +90,7 @@
       "CABI Compendium, Acrocercops syngramma (cashew leafminer), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/7029",
       "Okelana, F. A. and Anikwe, J. C., The Cashew Leaf Miner as an Emerging Major Pest in West Africa, 2006, https://crin.gov.ng/"
     ],
+    "agronomy": "The cashew leaf miner (Acrocercops syngramma) is a micro-lepidopteran pest belonging to the Gracillariidae family. It is widely distributed across West African cashew-producing regions. The female moth oviposits on tender, newly emerged leaves. Upon hatching, the larvae bore directly into the leaf tissue, feeding on the internal palisade and spongy parenchyma while leaving the upper and lower epidermal layers completely intact. This selective feeding creates tortuous, silvery-white tunnels or mines. As the larvae mature, their feeding galleries merge, resulting in large, air-filled, blistered patches. In severe infestations, the damaged leaf area exceeds 25%, drastically reducing the plant's photosynthetic capacity, causing leaf curling, desiccation, and early defoliation. This pest is particularly critical in nurseries and young plantations, where it stunts vegetative development.",
     "confidence": "high — standard lepidopteran pest of cashew foliage; biology and cultural steps are robustly verified."
   },
   "cashew-red-rust": {
@@ -119,6 +122,7 @@
       "CABI Compendium, Cephaleuros virescens (algal spot of coffee), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/12111",
       "Patrice, E. B. et al., Red Rust Disease Caused by Cephaleuros virescens: Symptoms and Morphological Characterization, 2020, https://doi.org/10.33687/phytopath.009.03.3432"
     ],
+    "agronomy": "Cashew red rust is caused by Cephaleuros virescens, a parasitic green alga under the phylum Chlorophyta, rather than a true fungus. It is widely distributed across tropical fruit plantations in West Africa, particularly where rainfall and humidity are high. The alga thrives in overcrowded orchards with dense canopies that restrict sunlight and trap moisture. Spores are released under wet conditions and carried by wind-driven rain to colonize leaf surfaces and twigs. Although Cephaleuros virescens is generally considered a minor parasite, severe foliage colonization reduces the active photosynthetic surface area of the tree. In neglected plantations, it can induce premature leaf drop, twig necrosis, and skin blemishes on cashew fruits and apples.",
     "confidence": "high — standard algal pathogen in high-rainfall tropical zones; management relies on proven canopy-thinning practices."
   },
   "cassava-bacterial-blight": {
@@ -149,6 +153,7 @@
       "CABI Compendium, Cassava bacterial blight, 2020, https://www.cabidigitallibrary.org/doi/pdf/10.5555/20203093817",
       "IITA, Cassava Diseases and their Integrated Management, 2014, https://biblio.iita.org/"
     ],
+    "agronomy": "Cassava Bacterial Blight (CBB), caused by Xanthomonas phaseoli pv. manihotis (formerly Xanthomonas axonopodis pv. manihotis), is a highly destructive systemic vascular disease of cassava. The bacterium is mainly disseminated long distances through visually symptomless but infected vegetative stem cuttings used for planting. Once planted, the bacteria enter new shoots through stomata or wounds. Within the plant, the bacteria multiply and block the xylem vessels, halting water and nutrient transport. This leads to angular water-soaked leaf spots, wilting, creamy bacterial ooze on stems, stem cankers, and systemic dieback, which leaves the plant with a characteristic bare candle appearance. CBB can cause up to 100% yield loss in susceptible varieties, particularly under humid tropical conditions with temperatures averaging 28°C and high rainfall.",
     "confidence": "high — well-characterized systemic bacterial pathogen; smallholder prevention guidelines are highly standardized."
   },
   "cassava-brown-spot": {
@@ -179,6 +184,7 @@
       "CABI Compendium, Mycosphaerella henningsii (brown leaf spot of cassava), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/35299",
       "Ager, E. O. et al., Fungal Pathogens Associated with Cassava Brown Leaf Spot Disease in Western Kenya, 2023, https://erepository.uonbi.ac.ke/"
     ],
+    "agronomy": "Cassava brown leaf spot is caused by Passalora henningsii (syn. Mycosphaerella henningsii / Cercospora henningsii). It is one of the most widespread foliar diseases of cassava in West Africa, though it is often considered of lesser economic importance compared to CBB or CMD. The fungus survives in crop residues and spreads via wind-borne conidia during wet, rainy seasons. The pathogen infects older, mature leaves, producing necrotic lesions with yellow halos. While individual lesions cause localized damage, severe infections lead to premature senescence and heavy defoliation. This defoliation limits starch accumulation in the storage roots, reducing overall root weight and marketable yield.",
     "confidence": "high — common cosmetic pathogen with very high scientific documentation; cultural control is highly effective."
   },
   "cassava-green-mite": {
@@ -210,6 +216,7 @@
       "CABI Compendium, Mononychellus tanajoa (cassava green mite), 2023, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/62299",
       "Yaninek, S. and Hanna, R., Cassava green mite in Africa: successful classical biological control, 2003, https://hdl.handle.net/10568/72503"
     ],
+    "agronomy": "The cassava green mite (Mononychellus tanajoa) is a neotropical tetranychid spider mite that has become a major pest of cassava across Sub-Saharan Africa since its accidental introduction in 1971. Mite populations increase rapidly under warm, dry conditions, completing a generation in as little as 8 days at 31°C. The mites feed by piercing the epidermal cells on the underside of young cassava leaves and sucking out the cellular contents. This feeding disrupts photosynthesis, leading to chlorotic mottling, leaf narrowing, and eventual dieback of the growing shoot tip, leaving a bare candlestick stem. Severe infestation can lead to a 50% loss in leaf weight and up to 80% loss in storage root yield. Biological control using the predatory phytoseiid mite Typhlodromalus aripo, which inhabits the growing apex of the plant, has been highly successful across Africa.",
     "confidence": "high — a landmark biological control success story with extensive scientific validation."
   },
   "cassava-mosaic": {
@@ -242,6 +249,7 @@
       "CABI Compendium, African cassava mosaic virus, 2023, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/2535",
       "IITA/CGIAR, Epidemiology, Transmission, and Diagnostics of Cassava Mosaic Disease, 2014, https://biblio.iita.org/"
     ],
+    "agronomy": "Cassava Mosaic Disease (CMD) is the most economically damaging viral disease of cassava in Sub-Saharan Africa. It is caused by a complex of cassava mosaic geminiviruses (CMGs), primarily African cassava mosaic virus (ACMV). These are bipartite single-stranded circular DNA viruses encapsulated in geminate particles. CMD is transmitted locally by the whitefly vector Bemisia tabaci and spread over long distances through infected vegetative cuttings. Once inside the plant, the virus disrupts leaf cell structure and chloroplast development. This causes severe chlorotic mosaic patterns, leaf wrinkling, stunting, and direct yield losses ranging from 20% to 95%.",
     "confidence": "high — heavily researched geminivirus with robust diagnostic features and highly standardized smallholder controls."
   },
   "cocoa-anthracnose": {
@@ -273,6 +281,7 @@
       "Cocoa Research Institute of Nigeria (CRIN), Annual Report: Fungal Diseases of Cocoa, 2006, https://crin.gov.ng/wp-content/uploads/2021/10/ANNUAL-REPORT-2006.pdf",
       "CABI Compendium, Colletotrichum gloeosporioides, 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/25356"
     ],
+    "agronomy": "Cocoa anthracnose, caused by Colletotrichum gloeosporioides, is a foliar and pod disease of cocoa trees. While it is generally considered of secondary economic importance in West Africa compared to Black Pod (Phytophthora spp.) or CSSVD, it can cause severe leaf defoliation and branch dieback in high-humidity orchards with excessive shade. The fungus survives as mycelium on dry twigs, infected pod husks, and leaf litter. Spores are released during heavy rains and splash-dispersed onto tender leaves and young pods. On pods, the pathogen creates dark, sunken necrotic lesions, which can become covered with pink conidial masses under highly humid conditions. While the disease rarely damages the internal cocoa beans, it reduces photosynthetic area and kills young flower cushions.",
     "confidence": "high — standard foliar pathogen; diagnostic symptoms are well-differentiated from other cocoa fungal diseases."
   },
   "cocoa-cssvd": {
@@ -305,6 +314,7 @@
       "Cocoa Research Institute of Ghana (CRIG), Technical Guide on Swollen Shoot Disease, 2016, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800961",
       "World Agroforestry (ICRAF), Cocoa Swollen Shoot Virus Disease (CSSVD) Field Manual, 2018, https://www.worldagroforestry.org/sites/default/files/Brochure-Cocoa-Swollen-Shoot-Virus-Disease.pdf"
     ],
+    "agronomy": "Cocoa Swollen Shoot Disease (CSSVD) is a highly destructive viral disease of cocoa (Theobroma cacao) caused by the Cocoa swollen shoot virus (CSSV) species complex (family Caulimoviridae, genus Badnavirus). First recognized in Ghana in 1936, the virus is transmitted persistently by several mealybug species, primarily Planococcoides njalensis and Ferrisia virgata, which feed on plant sap and crawl across interlocking tree branches. CSSV causes swelling of the stems, fan branches, chupons, and roots, alongside foliar symptoms like red vein-banding on young flushes and yellow fern-like patterns on mature leaves. Severe strains can completely defoliate and kill susceptible Amelonado trees within 2 to 3 years. Because there is no chemical cure for the virus, eradication of infected trees and surrounding contact trees is the only effective direct control.",
     "confidence": "high — heavily researched by CRIG and COCOBOD; eradication and barrier cropping are the legally mandated and proven controls in Ghana."
   },
   "maize-leaf-spot": {
@@ -335,6 +345,7 @@
       "Akinbode, O. A., Evaluation of antifungal efficacy of plant extracts on Curvularia lunata, 2010, https://academicjournals.org/journal/AJEST/article-full-text-pdf/0D983CF13634",
       "CABI Compendium, Zea mays associated diseases, 2025, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/57417"
     ],
+    "agronomy": "Curvularia leaf spot of maize is caused by the fungus Curvularia lunata. This soil-borne and seed-borne pathogen is highly prevalent in the hot, humid maize-growing agro-ecological zones of West Africa. Under favorable conditions, the pathogen infects the foliage, producing small, circular to elliptical necrotic spots with distinct dark margins and chlorotic halos. Spore production is favored by high relative humidity and warm temperatures. Severe leaf spot epidemics lead to rapid foliar desiccation, causing up to 60% loss of the active photosynthetic leaf area. This limits the accumulation of carbohydrates stored in the grain during the critical grain-filling period, resulting in light, chaffy, and immature kernels, which lowers yields.",
     "confidence": "high — common foliar pathogen with reliable diagnostic features and well-validated chemical and cultural control programs."
   },
   "maize-northern-leaf-blight": {
@@ -366,6 +377,7 @@
       "CABI Compendium, Exserohilum turcicum (northern corn leaf blight), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/14683",
       "Nwanosike, M. R. et al., Disease Intensity and Distribution of Exserohilum turcicum in Maize, 2015, http://dx.doi.org/10.18782/2320-7051.2086"
     ],
+    "agronomy": "Northern Leaf Blight (NLB) of maize is a destructive foliar disease caused by the filamentous fungus Exserohilum turcicum (teleomorph Setosphaeria turcica). The pathogen thrives in humid environments with moderate temperatures and is highly prevalent across both high-altitude zones and humid mid-altitude transition regions in West Africa. Epidemics originate from soil-borne chlamydospores and mycelia survival in infected crop residues left on the soil surface. Spores are splash-dispersed onto lower leaves, where they germinate and produce large, cigar-shaped, greyish-green to tan lesions. When the disease is established before or during the silking stage and spreads to the upper canopy, it can cause severe defoliation, leading to grain-filling failure, stalk lodging, and yield losses ranging from 28% to 91%.",
     "confidence": "high — heavily researched foliar pathogen with distinct diagnostic criteria and highly standardized chemical and cultural management steps."
   },
   "maize-streak-virus": {
@@ -397,6 +409,7 @@
       "CABI Compendium, Maize streak virus, 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/32620",
       "CSIR-CRI, Development of Maize Streak Disease Resistant Lines in Ghana, 2020, https://ir.ucc.edu.gh/"
     ],
+    "agronomy": "Maize Streak Disease is caused by Maize streak virus (MSV), a geminivirus belonging to the genus Mastrevirus. It is transmitted persistently and strictly by leafhoppers of the genus Cicadulina, primarily Cicadulina mbila. The virus is not transmitted via seed, soil, or sap inoculation. MSV epidemics are highly dependent on climatic factors, such as droughts or erratic rains at the start of the season, which favor leafhopper population growth and migration. The virus impairs chloroplast development, leading to characteristic narrow, parallel chlorotic streaks along the leaf veins. If infection occurs early (before the 4 to 5-leaf stage or within the first three weeks of growth), plants remain severely stunted, cobs fail to develop, and yield loss can reach 100%.",
     "confidence": "high — heavily researched virus with highly validated resistant cultivars (e.g., Obaatampa) in Ghana."
   },
   "tomato-early-blight": {
@@ -429,6 +442,7 @@
       "CABI Plantwise, Tomato Early Blight Management Guide for West Africa, 2015, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800345",
       "Ghana Journal of Agricultural Science, Incidence and severity of major fungal diseases on tomato in Ghana, 2021, https://www.researchgate.net/publication/361971869"
     ],
+    "agronomy": "Tomato early blight is a major foliar disease caused by the necrotrophic fungus Alternaria solani. The pathogen infects leaves, stems, and fruits. It thrives under warm, humid conditions with temperatures of 24-29°C and frequent rain or heavy dew. A. solani survives in soil, infected crop residues, and solanaceous weeds, and can also be carried on seeds. Foliar symptoms begin on older, lower leaves as necrotic lesions with characteristic concentric target-board rings. The pathogen produces cellular enzymes and toxins (such as alternaric acid) that break down cell walls and destroy plant tissue. Severe defoliation reduces photosynthetic capacity and exposes developing fruits to direct sunlight, causing sunscald and secondary fruit rot.",
     "confidence": "high — ubiquitous foliar pathogen with standard diagnostic features and well-established cultural and chemical controls."
   },
   "tomato-late-blight": {
@@ -461,6 +475,7 @@
       "CABI Plantwise, Tomato Late Blight Decision Guide, 2016, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20177800455",
       "FAO/IPM, Disease Management in Tomatoes: Late Blight, 1999, https://assets.publishing.service.gov.uk/media/57a08d40e5274a31e0001748/R6764IPMVegMan.pdf"
     ],
+    "agronomy": "Tomato late blight is a devastating disease caused by the oomycete Phytophthora infestans. Unlike true fungi, oomycetes are taxonomically distinct and require cool, wet, highly humid environments to initiate infection. Sporangia are produced in abundance on leaf undersides and are rapidly dispersed by wind and water splash. At temperatures of 15-20°C and high relative humidity, the pathogen infects leaves, stems, and fruits, causing rapid tissue necrosis and collapse. It can completely defoliate a field within a few days, causing total crop failure. Developing fruit lesions appear as large, firm, greasy bronze-brown spots, rendering the harvest unmarketable. Systemic fungicides with specific oomycete activity, such as metalaxyl, must be used in combination with protectants like mancozeb to prevent rapid resistance development.",
     "confidence": "high — highly destructive pathogen with well-validated chemical and cultural control protocols."
   },
   "tomato-leaf-mold": {
@@ -493,6 +508,7 @@
       "CABI Compendium, Passalora fulva (tomato leaf mould), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/24580",
       "Warwick Crop Centre, Tomato Leaf Mold (Passalora fulva) Resource List, 2022, https://warwick.ac.uk/fac/sci/lifesci/wcc/fpknowledgehub/protectedvegetables/tomatoes/tomatodisease/leafmould/"
     ],
+    "agronomy": "Tomato leaf mold is caused by the biotrophic fungus Passalora fulva (formerly Fulvia fulva or Cladosporium fulvum). It is a major foliar disease of tomatoes, particularly under conditions of high relative humidity (above 85%) and moderate to warm temperatures, which are highly characteristic of greenhouses, hoophouses, and dense field plantings in tropical climates. The fungus infects the leaves through stomatal openings, producing pale green or yellow chlorotic spots on the upper leaf surface. Beneath these spots, on the lower leaf surface, the fungus produces a dense, velvety olive-green to purple-brown spore mass. Progressive defoliation reduces photosynthetic capacity, leading to significant fruit yield losses. Spores are easily dispersed by wind and can remain viable for several months in dry conditions.",
     "confidence": "high — well-characterized foliar pathogen; diagnostic symptoms are highly distinct under humid conditions."
   },
   "tomato-septoria-leaf-spot": {

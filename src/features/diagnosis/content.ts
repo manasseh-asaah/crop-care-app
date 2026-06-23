@@ -15,6 +15,7 @@ interface KbEntry {
   summary: string;
   steps: string[];
   prevention: string[];
+  agronomy?: string;
 }
 
 const KB = knowledge as unknown as Record<string, KbEntry>;
@@ -26,6 +27,7 @@ export interface DiseaseContent {
   severity: 'High' | 'Moderate' | 'Good';
   description: string;
   symptoms: string[];
+  agronomy?: string;
 }
 
 // A leaf's own crop emoji, used for every result (healthy, mapped, or fallback).
@@ -53,7 +55,7 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
   }
   const e = KB[`${cropKey}-${diseaseKey}`];
   if (e) {
-    return { emoji, name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms };
+    return { emoji, name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms, agronomy: e.agronomy };
   }
   return {
     emoji,

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, HelpCircle, Share2, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
@@ -43,6 +43,7 @@ export default function DiseaseDetail() {
   const [scan, setScan] = useState<Scan | null | undefined>(undefined);
   const [feedback, setFeedback] = useState<ScanFeedback | undefined>(undefined);
   const [treatment, setTreatment] = useState<TreatmentPlan | null>(null);
+  const [sciOpen, setSciOpen] = useState(false);
 
   const detection = scan?.result.detections[0];
   const crop = detection?.crop ?? 'Crop';
@@ -273,6 +274,20 @@ export default function DiseaseDetail() {
             </Section>
           )}
 
+          {info.agronomy && (
+            <CollapsibleSection
+              title={tx('disease.science')}
+              open={sciOpen}
+              onToggle={() => {
+                Haptics.selectionAsync();
+                setSciOpen((v) => !v);
+              }}
+              c={c}
+            >
+              <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23 }}>{info.agronomy}</Text>
+            </CollapsibleSection>
+          )}
+
           {treatment && (
             <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17, marginTop: 18 }}>{tx('disease.disclaimer')}</Text>
           )}
@@ -312,6 +327,18 @@ function Section({ title, children, c }: { title: string; children: React.ReactN
     <View style={{ marginTop: 22 }}>
       <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17, marginBottom: 10 }}>{title}</Text>
       {children}
+    </View>
+  );
+}
+
+function CollapsibleSection({ title, open, onToggle, children, c }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode; c: { text: string; textMuted: string } }) {
+  return (
+    <View style={{ marginTop: 22 }}>
+      <Pressable onPress={onToggle} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{title}</Text>
+        {open ? <ChevronUp size={20} color={c.textMuted} /> : <ChevronDown size={20} color={c.textMuted} />}
+      </Pressable>
+      {open && <View style={{ marginTop: 10 }}>{children}</View>}
     </View>
   );
 }
