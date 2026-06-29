@@ -63,4 +63,4 @@ Still to do: translating the app into Ghanaian languages (the framework is there
 
 ## who
 
-Manasseh Asaah and Jeddy Paa Kojo Abban. Final year project at KNUST, supervised by Dr. Kate Takyi.
+Manasseh Asaah. Final year project at KNUST, supervised by Dr. Kate Takyi.
