@@ -43,5 +43,10 @@ example
 /ios
 /android
 
-# bundled TFLite models — large binaries kept out of git; extracted from the model bundle (see assets/models/README.md)
+# bundled TFLite models: large binaries kept out of git, extracted from the model bundle (see assets/models/README.md)
 assets/models/*.tflite
+
+# editor / agent config (local only)
+CLAUDE.md
+AGENTS.md
+.claude/

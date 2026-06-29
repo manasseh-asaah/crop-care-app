@@ -1,68 +1,66 @@
-# Crop Care (mobile app)
+# Crop Care
 
-Offline-first crop-disease diagnosis for smallholder farmers in Ghana. Scan a
-leaf, get an on-device diagnosis, and receive context-aware treatment advice.
-The trained model (an 8-model EfficientNetB0 cascade, every crop ≥90% on test)
-is the brain; this app is the product around it.
+An app that tells a farmer what's wrong with their crop from a photo of a single leaf. It runs on the phone, fully offline, so you don't need internet or an agronomist nearby. Built for smallholder farmers in Ghana.
 
-> **Read `docs/` first.** `MODEL_CONTRACT.md`, `PRODUCT_CONTEXT.md`, and
-> `ARCHITECTURE.md` capture the model contract, product vision, and the locked
-> architecture decisions. They are the source of truth for how this app is built.
+Two parts do the work: a set of models that look at the photo and figure out the crop and the disease, and the app around them that takes the picture, runs the models on the device, and shows you what it is and how to treat it.
 
-## Architecture in one line
+## the model
 
-**Ports & adapters.** Every external capability (inference, auth, sync,
-solutions, weather, translation, payments…) sits behind a TypeScript interface in
-`src/services`, wired through `src/services/registry.ts`. Features import the
-registry, never a provider SDK. This keeps systems independent, removable, and
-the backend swappable — the same modularity discipline that built the model.
+This is where most of the work went. Instead of one big model trying to do everything, it's a cascade. A router model first decides the crop (cashew, cassava, maize, tomato, cocoa, or "not one of these"), then a specialist model for that crop names the disease. Cocoa and maize use two models averaged together because they're the hardest.
 
-## Stack
+Everything starts from EfficientNetB0 pretrained on ImageNet and is fine-tuned on our data. Training from scratch didn't work (the first version's router got 47%); transfer learning is what made it click.
 
-- Expo (React Native) + TypeScript (strict), expo-router. iOS + Android.
-- On-device inference via TFLite (offline core); Supabase (abstracted) for
-  accounts/sync/premium; local-first SQLite as the source of truth.
-- State: TanStack Query + Zustand. i18n: i18next (Ghanaian languages).
+Trained on about 60,000 labelled images across 5 crops and 23 classes, with an 80/10/10 split. Accuracy on the held-out test set:
 
-## Project layout
+| model | test accuracy |
+|---|---|
+| router (crop id) | 99.4% |
+| tomato | 97.3% |
+| cashew | 97.2% |
+| cassava | 93.8% |
+| maize | 92.9% |
+| cocoa | 90.2% |
+
+Every model is temperature-calibrated so the confidence number actually means something (a 90% is right about 90% of the time), and there's an out-of-distribution check so it rejects a photo of your face or a screen instead of guessing. The models are exported to TFLite (float16, about 10mb each) and run on the phone.
+
+## the app
+
+- Expo / React Native + TypeScript, one codebase for Android and iOS.
+- The models are bundled in and run on-device with react-native-fast-tflite. No server call for a diagnosis.
+- Local-first: a SQLite database on the phone is the source of truth, so the whole thing works offline and with no account. You can use it as a guest for as long as you want.
+- An account (Supabase) is optional and just backs up and syncs your scans. Your data is locked to you with row level security, and tokens are encrypted on the device.
+- Treatment advice comes from a cited knowledge base (CABI, CRIG, COCOBOD, IITA, CSIR-CRI, EPPO), tuned for Ghana, and it's nudged by your local weather.
+
+Everything external (the model, the database, auth, weather) sits behind an interface in `src/services` and is wired up in `src/services/registry.ts`. Screens never touch a provider directly, so any piece can be swapped without rewriting the app.
+
+## running it
+
+You need a dev build, not Expo Go, because the on-device model is a native module.
 
 ```
-docs/         Context + contracts (read these)
-src/core/     types, config, i18n, design system
-src/lib/      secure storage, local SQLite db, (api client)
-src/services/ port interfaces + adapters (the only place providers are touched)
-src/features/ onboarding, scan, diagnosis, history, care, enrichment, auth, account, premium
-app/          expo-router routes (thin; compose features)
-supabase/     migrations + edge functions (added in Phase 2/3)
-```
-
-## Run it
-
-```bash
 npm install
-npx expo start        # JS-only screens work in Expo Go
+npx expo run:android      # builds and installs the dev build once
 ```
 
-On-device TFLite needs a **development build** (not Expo Go):
+After that first native build, just run the bundler and reload from the installed app:
 
-```bash
-npx expo run:android      # or: eas build --profile development
+```
+npx expo start --dev-client
 ```
 
-## Build status
+Press `a`, then wait for "Android Bundled" to print before the app shows up. The first bundle takes a minute and the green splash stays up the whole time, that's normal.
 
-- **Phase 0 (scaffold & ops):** done — repo, docs, shared types, all service
-  ports + registry, config, i18n, secure storage, local SQLite store, and the
-  **pure cascade orchestration** (`src/features/scan/cascade/runCascade.ts`,
-  ported from the model's `cascade.py`, fully testable with a fake runner).
-- **Phase 1 (next):** camera capture → image-quality guard → `OnDeviceTFLiteAdapter`
-  (implements `ModelRunner` over `react-native-fast-tflite`, feeds `runCascade`)
-  → result screen → opt-in feedback. Needs: add `react-native-fast-tflite`, an
-  image→tensor preprocessing step, the model bundle under `assets/models/`, and
-  an EAS dev build to run on a phone.
-- Phases 2–4: accounts & sync, enrichment & KB-grounded solutions, hardening &
-  premium seams. See the approved plan.
+Two things you'll need that aren't in the repo:
 
-## Plan
+- **The model files.** The `.tflite` bundle is gitignored (too big for git). Drop the 8 `.tflite` files into `assets/models/`. Without them the app builds but can't actually diagnose.
+- **Supabase, only if you want sync.** Copy `.env.example` to `.env` and fill in your project URL and anon key. Skip it and the app still runs fully as a guest.
 
-Full phased plan: `C:\Users\asaah\.claude\plans\act-as-a-lead-temporal-cloud.md`.
+## where it's at
+
+Works end to end on Android: take a photo, get a real on-device diagnosis offline, and see the symptoms, treatment, and prevention. Accounts, sync, and weather all work.
+
+Still to do: translating the app into Ghanaian languages (the framework is there, the text isn't), getting an agronomist to sign off on the treatment doses, and proper field testing with farmers. iOS shares the same code but I've only tested on Android so far.
+
+## who
+
+Manasseh Asaah and Jeddy Paa Kojo Abban. Final year project at KNUST, supervised by Dr. Kate Takyi.
