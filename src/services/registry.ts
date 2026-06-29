@@ -27,7 +27,7 @@ export interface Services {
   entitlement: EntitlementService;
   auth: AuthService;
   sync: SyncService;
-  // translation, market — wired in across later phases.
+  // translation, market: wired in across later phases.
 }
 
 let services: Services | null = null;

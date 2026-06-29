@@ -1,5 +1,5 @@
 // Cloud backup of local scans. Push unsynced rows, then pull the account's rows
-// back down. Guest data migrates simply by pushing the local rows once signed in.
+// back down. Guest data migrates by pushing the local rows once signed in.
 
 import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback } from '../../../core/types';
 import { insertScan, markScansSynced, unsyncedScans } from '../../../lib/db';

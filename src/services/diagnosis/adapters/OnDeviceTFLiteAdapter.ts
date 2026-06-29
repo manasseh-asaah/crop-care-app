@@ -1,6 +1,5 @@
-// Real on-device diagnosis: the TFLite cascade (router → gate → specialist/ensemble
-// → gate) driven entirely by calibration.json. Confidence is the raw-softmax max
-// (approximate; true calibrated confidence needs logits — a later/cloud path).
+// On-device diagnosis using the TFLite cascade driven by calibration.json.
+// Confidence is the raw-softmax max, an approximation of the calibrated value.
 
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 
@@ -70,7 +69,7 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
 
   async diagnose({ uri }: DiagnosisInput): Promise<DiagnosisResult> {
     try {
-      // 1. Router — which crop (or "Other").
+      // Router picks the crop, or rejects as "Other".
       const router = calibration.models.router;
       const routerProbs = calibrate(await this.run('router', await preprocess(uri, router.input_size)), router.temperature);
       const r = argmax(routerProbs);
@@ -83,7 +82,7 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
         return { status: 'uncertain', detections: [], reason: 'low-router-confidence', routerConfidence: r.confidence };
       }
 
-      // 2. Specialist (single model) or ensemble (run all members, average).
+      // Specialist, or an ensemble that averages all members.
       const cropKey = cropLabel.toLowerCase();
       const ensemble = calibration.ensembles[cropKey];
       let classNames: string[];

@@ -195,7 +195,7 @@ export default function Scan() {
         </View>
       )}
 
-      {/* top controls — close (left) + torch (right) */}
+      {/* top controls: close (left) + torch (right) */}
       <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
         <X size={22} color="#FFFFFF" />
       </Pressable>
@@ -203,7 +203,7 @@ export default function Scan() {
         {torch ? <Flashlight size={22} color="#06210F" /> : <FlashlightOff size={22} color="#FFFFFF" />}
       </Pressable>
 
-      {/* bottom controls — gallery + shutter */}
+      {/* bottom controls: gallery + shutter */}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
         <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />

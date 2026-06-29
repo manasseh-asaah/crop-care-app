@@ -14,7 +14,7 @@ export const MODEL_REQUIRES: Record<string, number> = {
   'maize_seed42_float16.tflite': require('../../../assets/models/maize_seed42_float16.tflite'),
 };
 
-// Typed view over calibration.json (the source of truth — never hardcode these).
+// Typed view over calibration.json (the source of truth, never hardcode these).
 export interface ModelSpec {
   tflite_file: string;
   temperature: number;

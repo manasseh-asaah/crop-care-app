@@ -1,5 +1,5 @@
 // Offline treatment from the bundled KB. Always available; context (season /
-// humidity) only adds emphasis — it never invents treatment.
+// humidity) only adds emphasis. It never invents treatment.
 
 import type { EnvironmentContext, TreatmentPlan } from '../../../core/types';
 import { TREATMENT_FALLBACK, TREATMENT_HEALTHY, TREATMENT_KB } from '../kb';

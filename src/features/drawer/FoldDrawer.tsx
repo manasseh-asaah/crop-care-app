@@ -45,7 +45,7 @@ export function FoldDrawer({ children }: { children: ReactNode }) {
         close();
         return true;
       }
-      if (!TAB_ROUTES.includes(pathname)) return false; // e.g. a modal — let default run
+      if (!TAB_ROUTES.includes(pathname)) return false; // e.g. a modal, let default run
       if (pathname !== '/home') {
         router.navigate('/home');
         return true;

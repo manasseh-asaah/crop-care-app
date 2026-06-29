@@ -120,7 +120,7 @@ export async function reassignGuestScans(owner: string): Promise<void> {
   await db.runAsync(`UPDATE scans SET owner = ?, synced = 0 WHERE owner = 'guest'`, owner);
 }
 
-// Local id for a scan — timestamp-based so ids sort by creation, plus a random tail.
+// Local id for a scan: timestamp-based so ids sort by creation, plus a random tail.
 export function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }

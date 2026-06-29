@@ -1,6 +1,6 @@
 // Supabase client. Null until configured (EXPO_PUBLIC_SUPABASE_* in .env) so the
 // app runs fully as a guest without a backend. Session tokens are AES-encrypted at
-// rest (key in the keychain, ciphertext in AsyncStorage) — avoids SecureStore's
+// rest (key in the keychain, ciphertext in AsyncStorage), which avoids SecureStore's
 // 2KB limit while keeping tokens unreadable from plain storage.
 
 import 'react-native-url-polyfill/auto';
