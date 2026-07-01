@@ -11,6 +11,8 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { useAuth } from '@/features/auth/AuthProvider';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function SignIn() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -28,12 +30,21 @@ export default function SignIn() {
   const isSignIn = mode === 'signIn';
 
   async function submit() {
-    if (busy || !email.trim() || !password) return;
+    if (busy) return;
+    const mail = email.trim();
+    if (!EMAIL_RE.test(mail)) {
+      setError(tx('auth.invalidEmail'));
+      return;
+    }
+    if (password.length < 6) {
+      setError(tx('auth.weakPassword'));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      if (isSignIn) await signIn(email.trim(), password);
-      else await signUp(email.trim(), password);
+      if (isSignIn) await signIn(mail, password);
+      else await signUp(mail, password);
       router.back();
     } catch {
       setError(tx('auth.error'));

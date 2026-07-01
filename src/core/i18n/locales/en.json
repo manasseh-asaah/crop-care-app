@@ -139,6 +139,8 @@
     "toggleToSignUp": "New here? Create an account",
     "toggleToSignIn": "Already have an account? Sign in",
     "continueGuest": "Continue as guest",
+    "invalidEmail": "Enter a valid email address.",
+    "weakPassword": "Password must be at least 6 characters.",
     "error": "Something went wrong. Check your details and try again."
   },
   "drawer": {

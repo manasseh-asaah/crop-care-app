@@ -1,5 +1,6 @@
 // Local-first SQLite store. Source of truth for scans; works fully offline.
 
+import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
 
 import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback } from '../../core/types';
@@ -120,7 +121,8 @@ export async function reassignGuestScans(owner: string): Promise<void> {
   await db.runAsync(`UPDATE scans SET owner = ?, synced = 0 WHERE owner = 'guest'`, owner);
 }
 
-// Local id for a scan: timestamp-based so ids sort by creation, plus a random tail.
+// Collision-resistant id for a scan; it also becomes the cloud primary key once synced,
+// so it must be unique across a user's devices.
 export function newId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return Crypto.randomUUID();
 }
