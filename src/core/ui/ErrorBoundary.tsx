@@ -1,7 +1,8 @@
-import { Component, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { crash } from '../../lib/crash';
 import { useTheme } from '../theme/useTheme';
 import { Button } from './Button';
 import { FloraMascot } from './FloraMascot';
@@ -35,9 +36,8 @@ export class ErrorBoundary extends Component<Props, State> {
     return { error };
   }
 
-  componentDidCatch(error: Error) {
-    // Sentry hook lands here later.
-    console.error('[ErrorBoundary]', error);
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    crash.captureException(error, { componentStack: errorInfo.componentStack });
   }
 
   render() {
