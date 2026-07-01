@@ -11,7 +11,9 @@ import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapte
 import type { EntitlementService } from './entitlement/EntitlementService';
 import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
 import type { FeedbackService } from './feedback/FeedbackService';
+import { HybridSolutionAdapter } from './solution/adapters/HybridSolutionAdapter';
 import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
+import { OnlineLLMAdapter } from './solution/adapters/OnlineLLMAdapter';
 import type { SolutionService } from './solution/SolutionService';
 import { SupabaseSyncAdapter } from './sync/adapters/SupabaseSyncAdapter';
 import type { SyncService } from './sync/SyncService';
@@ -37,7 +39,7 @@ export function initServices(overrides?: Partial<Services>): Services {
     diagnosis: overrides?.diagnosis ?? new OnDeviceTFLiteAdapter(),
     feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
     weather: overrides?.weather ?? new OpenMeteoAdapter(),
-    solution: overrides?.solution ?? new OfflineKBAdapter(),
+    solution: overrides?.solution ?? new HybridSolutionAdapter(new OnlineLLMAdapter(), new OfflineKBAdapter()),
     analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),
     entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
     auth: overrides?.auth ?? new SupabaseAuthAdapter(),
