@@ -94,11 +94,21 @@
     "title": "Insights",
     "periods": ["7 Days", "30 Days", "3 Months"],
     "healthScore": "Farm health score",
-    "healthyCrops": "Healthy crops",
-    "atRisk": "At risk",
+    "healthyCrops": "Healthy scans",
+    "atRisk": "Disease found",
     "diseaseTrends": "Disease trends",
     "cases": "{{count}} cases",
-    "recommendedActions": "Recommended actions"
+    "recommendedActions": "Recommended actions",
+    "empty": "No scans in this period yet. Scan a few leaves and your farm insights will build up here.",
+    "noDisease": "No disease detected in this period 🎉",
+    "actions": {
+      "trendUpTitle": "Check your {{crop}}",
+      "trendUpBody": "{{name}} is rising: {{count}} cases in this period.",
+      "monitorTitle": "Keep an eye on {{crop}}",
+      "monitorBody": "{{name}} was your most detected problem: {{count}} cases.",
+      "humidityTitle": "High humidity today",
+      "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely on your next farm walk."
+    }
   },
   "history": {
     "title": "History",
@@ -218,6 +228,38 @@
       "cloudDiagnosis": { "title": "Advanced cloud diagnosis", "body": "A stronger model for tricky or uncertain cases." },
       "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
     }
+  },
+  "help": {
+    "title": "Help & support",
+    "topics": {
+      "scanning": {
+        "title": "Getting a good scan",
+        "body": "Get close so one leaf fills the frame, use good daylight, and hold the phone steady. Rescan with a clearer photo if the result says it is unsure."
+      },
+      "offline": {
+        "title": "Works without internet",
+        "body": "Scanning and treatment advice work fully offline. Internet adds live weather and advice tuned to today's conditions."
+      },
+      "languages": {
+        "title": "Languages",
+        "body": "Change the app language from the menu. More Ghanaian languages are on the way."
+      },
+      "privacy": {
+        "title": "Your data",
+        "body": "Your scans stay on your phone. Signing in backs them up to your account. Sharing scans to improve the app is off unless you turn it on."
+      }
+    },
+    "contactTitle": "Still stuck?",
+    "contactEmail": "asaahmanasseh@yahoo.com"
+  },
+  "about": {
+    "appName": "Crop Care",
+    "paragraphs": [
+      "Crop Care helps Ghanaian farmers spot crop diseases early. Point your camera at a leaf and the app diagnoses it in seconds, right on your phone, no internet needed.",
+      "It covers cashew, cassava, cocoa, maize and tomato, and gives treatment steps grounded in an agronomic knowledge base, tuned to your local weather and season when you are online.",
+      "Built in Ghana, for Ghanaian farms."
+    ],
+    "copyright": "© 2026 Manasseh Asaah"
   },
   "consent": {
     "section": "Improve Crop Care",

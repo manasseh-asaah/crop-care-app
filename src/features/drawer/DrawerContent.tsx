@@ -48,9 +48,9 @@ export function DrawerContent() {
     signOut();
   }
 
-  function openPremium() {
+  function openRoute(path: '/premium' | '/help' | '/about') {
     drawer.close();
-    router.push('/premium');
+    router.push(path);
   }
 
   const languages: LangOption[] = LANG_CODES.map((code) => ({ code, label: tx(`languages.${code}`), native: NATIVE[code] }));
@@ -90,7 +90,7 @@ export function DrawerContent() {
         )}
 
         {/* premium upsell */}
-        <PressableScale onPress={openPremium} accessibilityLabel={tx('premium.title')} scaleTo={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.successBg, borderRadius: 14, borderWidth: 1, borderColor: c.primary, paddingVertical: 13, paddingHorizontal: 14 }}>
+        <PressableScale onPress={() => openRoute('/premium')} accessibilityLabel={tx('premium.title')} scaleTo={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.successBg, borderRadius: 14, borderWidth: 1, borderColor: c.primary, paddingVertical: 13, paddingHorizontal: 14 }}>
           <Crown size={22} color={c.primary} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{tx('premium.title')}</Text>
@@ -151,14 +151,14 @@ export function DrawerContent() {
         <View>
           <Text style={sectionLabel}>{tx('drawer.more')}</Text>
           <View style={card}>
-            <PressableScale scaleTo={0.99}>
+            <PressableScale scaleTo={0.99} onPress={() => openRoute('/help')} accessibilityLabel={tx('drawer.help')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: c.border }}>
                 <HelpCircle size={20} color={c.textMuted} />
                 <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_500Medium', fontSize: 15 }}>{tx('drawer.help')}</Text>
                 <ChevronRight size={18} color={c.textFaint} />
               </View>
             </PressableScale>
-            <PressableScale scaleTo={0.99}>
+            <PressableScale scaleTo={0.99} onPress={() => openRoute('/about')} accessibilityLabel={tx('drawer.about')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14 }}>
                 <Info size={20} color={c.textMuted} />
                 <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_500Medium', fontSize: 15 }}>{tx('drawer.about')}</Text>
