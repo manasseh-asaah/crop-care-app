@@ -10,7 +10,9 @@ import type { AuthService } from '../AuthService';
 const GUEST: Session = { kind: 'guest' };
 
 function toSession(user: User | undefined): Session {
-  return user ? { kind: 'authenticated', userId: user.id, email: user.email } : GUEST;
+  // Anonymous users exist only for opt-in data contribution; keep them "guest" in the UI.
+  if (!user || user.is_anonymous) return GUEST;
+  return { kind: 'authenticated', userId: user.id, email: user.email };
 }
 
 export class SupabaseAuthAdapter implements AuthService {

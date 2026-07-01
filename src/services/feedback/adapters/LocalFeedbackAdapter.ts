@@ -20,4 +20,7 @@ export class LocalFeedbackAdapter implements FeedbackService {
   async submit(submission: FeedbackSubmission): Promise<void> {
     await setScanFeedback(submission.scanId, submission.feedback);
   }
+
+  // Local-only: contribution needs the cloud, so this is a no-op here.
+  async capture(): Promise<void> {}
 }

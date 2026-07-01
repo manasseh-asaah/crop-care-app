@@ -9,7 +9,7 @@ import type { DiagnosisService } from './diagnosis/DiagnosisService';
 import { OnDeviceTFLiteAdapter } from './diagnosis/adapters/OnDeviceTFLiteAdapter';
 import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapter';
 import type { EntitlementService } from './entitlement/EntitlementService';
-import { LocalFeedbackAdapter } from './feedback/adapters/LocalFeedbackAdapter';
+import { CloudFeedbackAdapter } from './feedback/adapters/CloudFeedbackAdapter';
 import type { FeedbackService } from './feedback/FeedbackService';
 import { HybridSolutionAdapter } from './solution/adapters/HybridSolutionAdapter';
 import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
@@ -37,7 +37,7 @@ let services: Services | null = null;
 export function initServices(overrides?: Partial<Services>): Services {
   services = {
     diagnosis: overrides?.diagnosis ?? new OnDeviceTFLiteAdapter(),
-    feedback: overrides?.feedback ?? new LocalFeedbackAdapter(),
+    feedback: overrides?.feedback ?? new CloudFeedbackAdapter(),
     weather: overrides?.weather ?? new OpenMeteoAdapter(),
     solution: overrides?.solution ?? new HybridSolutionAdapter(new OnlineLLMAdapter(), new OfflineKBAdapter()),
     analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),

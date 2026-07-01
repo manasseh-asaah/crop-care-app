@@ -218,5 +218,12 @@
       "cloudDiagnosis": { "title": "Advanced cloud diagnosis", "body": "A stronger model for tricky or uncertain cases." },
       "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
     }
+  },
+  "consent": {
+    "section": "Improve Crop Care",
+    "title": "Share my scans",
+    "body": "Send your leaf photos and diagnoses to help improve the model. Off by default; change it anytime.",
+    "inlineAsk": "Share your scans to help Crop Care get better at spotting diseases.",
+    "turnOn": "Turn on"
   }
 }

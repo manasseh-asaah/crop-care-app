@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Crown, Globe, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
+import { ChevronRight, Crown, Globe, HelpCircle, Info, LogOut, Sparkles, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppStore, type ThemeMode } from '@/core/store/appStore';
@@ -32,6 +32,8 @@ export function DrawerContent() {
   const setLanguage = useAppStore((s) => s.setLanguage);
   const themeMode = useAppStore((s) => s.themeMode);
   const setThemeMode = useAppStore((s) => s.setThemeMode);
+  const contributeData = useAppStore((s) => s.contributeData);
+  const setContributeData = useAppStore((s) => s.setContributeData);
   const [langOpen, setLangOpen] = useState(false);
 
   const authed = session.kind === 'authenticated';
@@ -130,6 +132,19 @@ export function DrawerContent() {
             <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14 }}>{currentLang}</Text>
             <ChevronRight size={18} color={c.textFaint} />
           </PressableScale>
+        </View>
+
+        {/* contribute data (opt-in) */}
+        <View>
+          <Text style={sectionLabel}>{tx('consent.section')}</Text>
+          <View style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
+            <Sparkles size={20} color={c.textMuted} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14.5 }}>{tx('consent.title')}</Text>
+              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16, marginTop: 2 }}>{tx('consent.body')}</Text>
+            </View>
+            <Switch value={contributeData} onValueChange={setContributeData} trackColor={{ false: c.border, true: c.primary }} />
+          </View>
         </View>
 
         {/* more */}

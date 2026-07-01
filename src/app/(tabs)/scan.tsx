@@ -68,6 +68,7 @@ export default function Scan() {
       const det = result.detections[0];
       getServices().analytics.track('scan_succeeded', { crop: det?.crop ?? '', disease: det?.disease ?? '' });
       getServices().sync.syncNow().catch(() => {}); // backs up when signed in; no-op as guest
+      getServices().feedback.capture(scan).catch(() => {}); // opt-in data flywheel; no-op without consent
       setScanning(false);
       router.push(`/disease/${scan.id}`);
     } catch (e) {

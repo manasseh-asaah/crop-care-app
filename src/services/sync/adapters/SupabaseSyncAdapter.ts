@@ -43,7 +43,10 @@ export class SupabaseSyncAdapter implements SyncService {
   private async userId(): Promise<string | null> {
     if (!supabase) return null;
     const { data } = await supabase.auth.getSession();
-    return data.session?.user.id ?? null;
+    const user = data.session?.user;
+    // Anonymous sessions are for data contribution only; guest scans stay local.
+    if (!user || user.is_anonymous) return null;
+    return user.id;
   }
 
   async status(): Promise<SyncStatus> {

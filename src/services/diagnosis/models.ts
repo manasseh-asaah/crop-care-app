@@ -14,6 +14,10 @@ export const MODEL_REQUIRES: Record<string, number> = {
   'maize_seed42_float16.tflite': require('../../../assets/models/maize_seed42_float16.tflite'),
 };
 
+// Version tag for the bundled cascade, attached to every contributed scan so we know
+// which model produced a prediction when reviewing field data.
+export const MODEL_VERSION = 'cascade-v2';
+
 // Typed view over calibration.json (the source of truth, never hardcode these).
 export interface ModelSpec {
   tflite_file: string;

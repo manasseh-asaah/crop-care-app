@@ -2,13 +2,14 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
+import { useAppStore } from '@/core/store/appStore';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan, ScanFeedback, TreatmentPlan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
@@ -40,6 +41,8 @@ export default function DiseaseDetail() {
   const weather = useWeather();
   const { id } = useLocalSearchParams<{ id: string }>();
 
+  const contributeData = useAppStore((s) => s.contributeData);
+  const setContributeData = useAppStore((s) => s.setContributeData);
   const [scan, setScan] = useState<Scan | null | undefined>(undefined);
   const [feedback, setFeedback] = useState<ScanFeedback | undefined>(undefined);
   const [treatment, setTreatment] = useState<TreatmentPlan | null>(null);
@@ -137,7 +140,7 @@ export default function DiseaseDetail() {
     Haptics.selectionAsync();
     getServices().analytics.track('feedback_submitted', { value });
     try {
-      await getServices().feedback.submit({ scanId: scan.id, result: scan.result, feedback: value });
+      await getServices().feedback.submit({ scanId: scan.id, result: scan.result, feedback: value, imageUri: scan.imageUri });
     } catch {
       // keep the local selection; persistence retries on the next tap
     }
@@ -294,6 +297,22 @@ export default function DiseaseDetail() {
 
           {scan && (
             <Section title={tx('feedback.question')} c={c}>
+              {!contributeData && (
+                <PressableScale
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setContributeData(true);
+                    getServices().feedback.capture(scan).catch(() => {});
+                  }}
+                  scaleTo={0.98}
+                  accessibilityLabel={tx('consent.inlineAsk')}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surfaceAlt, borderRadius: 12, padding: 12, marginBottom: 12 }}
+                >
+                  <Sparkles size={18} color={c.primary} />
+                  <Text style={{ flex: 1, color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 }}>{tx('consent.inlineAsk')}</Text>
+                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('consent.turnOn')}</Text>
+                </PressableScale>
+              )}
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 {FEEDBACK_OPTIONS.map(({ value, Icon }) => {
                   const active = feedback === value;
