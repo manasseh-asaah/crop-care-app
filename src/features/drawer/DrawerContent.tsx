@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Globe, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
+import { ChevronRight, Crown, Globe, HelpCircle, Info, LogOut, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View } from 'react-native';
@@ -46,6 +46,11 @@ export function DrawerContent() {
     signOut();
   }
 
+  function openPremium() {
+    drawer.close();
+    router.push('/premium');
+  }
+
   const languages: LangOption[] = LANG_CODES.map((code) => ({ code, label: tx(`languages.${code}`), native: NATIVE[code] }));
   const panelW = width * 0.74;
   const currentLang = tx(`languages.${language}`);
@@ -81,6 +86,16 @@ export function DrawerContent() {
             <Text style={{ color: c.onPrimary, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signIn')}</Text>
           </PressableScale>
         )}
+
+        {/* premium upsell */}
+        <PressableScale onPress={openPremium} accessibilityLabel={tx('premium.title')} scaleTo={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.successBg, borderRadius: 14, borderWidth: 1, borderColor: c.primary, paddingVertical: 13, paddingHorizontal: 14 }}>
+          <Crown size={22} color={c.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{tx('premium.title')}</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('premium.drawerHint')}</Text>
+          </View>
+          <ChevronRight size={18} color={c.primary} />
+        </PressableScale>
 
         {/* appearance */}
         <View>

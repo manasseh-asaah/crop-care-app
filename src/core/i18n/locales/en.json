@@ -204,5 +204,19 @@
       "thunderstorm": "Thunderstorm",
       "unknown": "—"
     }
+  },
+  "premium": {
+    "title": "Crop Care Premium",
+    "subtitle": "More power for your farm, coming soon.",
+    "drawerHint": "See what's coming",
+    "comingSoon": "Coming soon",
+    "freePromise": "The core scan and treatment advice stay free, always. Premium adds extra tools on top.",
+    "cta": "Not available yet",
+    "benefits": {
+      "fullPlant": { "title": "Full-plant scans", "body": "Diagnose the whole plant at once, not just a single leaf." },
+      "multiDisease": { "title": "Multiple diseases per leaf", "body": "Catch more than one problem in the same photo." },
+      "cloudDiagnosis": { "title": "Advanced cloud diagnosis", "body": "A stronger model for tricky or uncertain cases." },
+      "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
+    }
   }
 }
