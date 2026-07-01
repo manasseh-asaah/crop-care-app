@@ -109,6 +109,11 @@ export async function markScansSynced(ids: string[]): Promise<void> {
   await db.runAsync(`UPDATE scans SET synced = 1 WHERE id IN (${placeholders})`, ...ids);
 }
 
+export async function deleteScan(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(`DELETE FROM scans WHERE id = ?`, id);
+}
+
 export async function unsyncedScans(): Promise<Scan[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<ScanRow>(`SELECT * FROM scans WHERE owner = ? AND synced = 0`, activeOwner);

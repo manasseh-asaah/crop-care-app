@@ -12,4 +12,6 @@ export interface SyncService {
   syncNow(): Promise<SyncStatus>;
   /** Migrate all local guest data into the now-authenticated account. */
   migrateGuestData(): Promise<void>;
+  /** Remove a scan's cloud copy after a local delete. Safe no-op for guests. */
+  removeScan(id: string): Promise<void>;
 }

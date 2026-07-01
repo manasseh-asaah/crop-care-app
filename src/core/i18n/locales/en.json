@@ -6,7 +6,12 @@
     "history": "History"
   },
   "common": {
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "cancel": "Cancel"
+  },
+  "share": {
+    "header": "🌱 Crop Care diagnosis",
+    "footer": "Diagnosed with Crop Care — the offline crop disease scanner."
   },
   "severity": {
     "high": "High",
@@ -132,6 +137,10 @@
     "actionsToTake": "Actions to take",
     "recommendedPlan": "Recommended plan",
     "prevention": "Prevention",
+    "confidenceHint": "How sure the app is about this result. Below 70%, treat it as a guess and rescan with a clearer photo.",
+    "deleteTitle": "Delete this scan?",
+    "deleteBody": "This removes the scan from your history and backup. It cannot be undone.",
+    "deleteConfirm": "Delete",
     "rejectedTitle": "Not recognized",
     "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
     "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result.",
@@ -191,7 +200,8 @@
     "goBack": "Go back",
     "shareDiagnosis": "Share diagnosis",
     "filterScans": "Filter scans",
-    "toggleTorch": "Toggle flashlight"
+    "toggleTorch": "Toggle flashlight",
+    "deleteScan": "Delete scan"
   },
   "feedback": {
     "question": "Was this correct?",

@@ -2,10 +2,10 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, Trash2, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
@@ -16,7 +16,7 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { contentFor } from '@/features/diagnosis/content';
 import { useWeather } from '@/features/enrichment/useWeather';
-import { getScanById } from '@/lib/db';
+import { deleteScan, getScanById } from '@/lib/db';
 import { getServices } from '@/services/registry';
 
 const HERO: Record<string, [string, string]> = {
@@ -47,6 +47,7 @@ export default function DiseaseDetail() {
   const [feedback, setFeedback] = useState<ScanFeedback | undefined>(undefined);
   const [treatment, setTreatment] = useState<TreatmentPlan | null>(null);
   const [sciOpen, setSciOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const detection = scan?.result.detections[0];
   const crop = detection?.crop ?? 'Crop';
@@ -134,6 +135,36 @@ export default function DiseaseDetail() {
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
+  async function onShare() {
+    const lines = [tx('share.header'), `${crop}: ${info.name} (${info.confidence}% ${tx('disease.confidence').toLowerCase()})`];
+    if (treatment) {
+      lines.push('', treatment.summary, '', ...treatment.steps.map((s, i) => `${i + 1}. ${s}`));
+    }
+    lines.push('', tx('share.footer'));
+    getServices().analytics.track('diagnosis_shared', { crop, disease: diseaseKey ?? '' });
+    try {
+      await Share.share({ message: lines.join('\n') });
+    } catch {
+      // user dismissed the sheet or no share target; nothing to do
+    }
+  }
+
+  function onDelete() {
+    Alert.alert(tx('disease.deleteTitle'), tx('disease.deleteBody'), [
+      { text: tx('common.cancel'), style: 'cancel' },
+      {
+        text: tx('disease.deleteConfirm'),
+        style: 'destructive',
+        onPress: async () => {
+          if (!scan) return;
+          await deleteScan(scan.id);
+          getServices().sync.removeScan(scan.id).catch(() => {});
+          router.back();
+        },
+      },
+    ]);
+  }
+
   async function onFeedback(value: ScanFeedback) {
     if (!scan) return;
     setFeedback(value);
@@ -174,7 +205,23 @@ export default function DiseaseDetail() {
     <View style={{ flex: 1, backgroundColor: c.surface }}>
       <StatusBar style="light" />
       <LinearGradient colors={heroGradient} style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 104 }}>{info.emoji}</Text>
+        {scan.imageUri && !imgError ? (
+          <>
+            {/* the farmer's own photo is the hero; scrim keeps the header icons legible */}
+            <Image
+              source={{ uri: scan.imageUri }}
+              onError={() => setImgError(true)}
+              resizeMode="cover"
+              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+            />
+            <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' }} />
+            <View style={{ position: 'absolute', bottom: 34, left: 20, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 4 }}>
+              <Text style={{ fontSize: 22 }}>{info.emoji}</Text>
+            </View>
+          </>
+        ) : (
+          <Text style={{ fontSize: 104 }}>{info.emoji}</Text>
+        )}
         {/* Flora reacting, overlapping the sheet edge */}
         <View style={{ position: 'absolute', bottom: 0, right: 24 }}>
           <FloraMascot size={92} expression={healthy ? 'happy' : 'thinking'} />
@@ -186,9 +233,14 @@ export default function DiseaseDetail() {
           <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tx('a11y.goBack')} style={iconBtn}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={tx('a11y.shareDiagnosis')} style={iconBtn}>
-            <Share2 size={20} color="#FFFFFF" />
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={tx('a11y.deleteScan')} style={iconBtn}>
+              <Trash2 size={20} color="#FFFFFF" />
+            </Pressable>
+            <Pressable onPress={onShare} accessibilityRole="button" accessibilityLabel={tx('a11y.shareDiagnosis')} style={iconBtn}>
+              <Share2 size={20} color="#FFFFFF" />
+            </Pressable>
+          </View>
         </Animated.View>
       )}
 
@@ -216,6 +268,7 @@ export default function DiseaseDetail() {
             <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
               <Animated.View style={{ height: 8, borderRadius: 4, width: barWidth, backgroundColor: heroGradient[1] }} />
             </View>
+            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16, marginTop: 6 }}>{tx('disease.confidenceHint')}</Text>
           </View>
 
           <View style={{ flexDirection: 'row', marginTop: 18, backgroundColor: c.surfaceAlt, borderRadius: 16, paddingVertical: 14 }}>

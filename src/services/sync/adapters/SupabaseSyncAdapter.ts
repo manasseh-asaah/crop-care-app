@@ -82,4 +82,10 @@ export class SupabaseSyncAdapter implements SyncService {
   async migrateGuestData(): Promise<void> {
     await this.syncNow();
   }
+
+  async removeScan(id: string): Promise<void> {
+    const userId = await this.userId();
+    if (!supabase || !userId) return;
+    await supabase.from('scans').delete().eq('id', id);
+  }
 }
