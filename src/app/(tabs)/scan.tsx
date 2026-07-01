@@ -1,0 +1,231 @@
+import { useIsFocused } from '@react-navigation/native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Camera, Flashlight, FlashlightOff, ImageIcon, X } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
+import type { Scan as ScanRecord } from '@/core/types';
+import { crash } from '@/lib/crash';
+import { insertScan, newId } from '@/lib/db';
+import { getServices } from '@/services/registry';
+import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
+
+const ACCENT = '#22C55E';
+const SCRIM = 'rgba(0,0,0,0.45)';
+
+export default function Scan() {
+  const insets = useSafeAreaInsets();
+  const { width: W, height: H } = useWindowDimensions();
+  const router = useRouter();
+  const { t: tx } = useTranslation();
+  const reduced = useReducedMotion();
+  const isFocused = useIsFocused();
+  const [permission, requestPermission] = useCameraPermissions();
+  const cameraRef = useRef<CameraView>(null);
+  const [torch, setTorch] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const steady = useSteadiness();
+  const sweep = useRef(new Animated.Value(0)).current;
+
+  // Turn the torch off when leaving the tab (the camera is released on blur too).
+  useEffect(() => {
+    if (!isFocused) setTorch(false);
+  }, [isFocused]);
+
+  useEffect(() => {
+    if (reduced || !scanning) return;
+    const loop = Animated.loop(
+      Animated.timing(sweep, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    );
+    sweep.setValue(0);
+    loop.start();
+    return () => loop.stop();
+  }, [sweep, reduced, scanning]);
+
+  async function runDiagnosis(uri: string) {
+    setErrorMsg(null);
+    setScanning(true);
+    getServices().analytics.track('scan_started');
+    try {
+      const result = await getServices().diagnosis.diagnose({ uri });
+      if (result.status === 'error') {
+        setScanning(false);
+        setErrorMsg(tx('scan.failed'));
+        getServices().analytics.track('scan_failed', { reason: 'result_error' });
+        return;
+      }
+      const scan: ScanRecord = { id: newId(), createdAt: new Date().toISOString(), imageUri: uri, result, synced: false };
+      await insertScan(scan);
+      const det = result.detections[0];
+      getServices().analytics.track('scan_succeeded', { crop: det?.crop ?? '', disease: det?.disease ?? '' });
+      getServices().sync.syncNow().catch(() => {}); // backs up when signed in; no-op as guest
+      getServices().feedback.capture(scan).catch(() => {}); // opt-in data flywheel; no-op without consent
+      setScanning(false);
+      router.push(`/disease/${scan.id}`);
+    } catch (e) {
+      crash.captureException(e, { where: 'runDiagnosis' });
+      setScanning(false);
+      setErrorMsg(tx('scan.failed'));
+      getServices().analytics.track('scan_failed', { reason: 'exception' });
+    }
+  }
+
+  async function capture() {
+    if (scanning) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    let uri: string | undefined;
+    try {
+      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.7, shutterSound: false });
+      uri = photo?.uri;
+    } catch {
+      // fall through to the error message below
+    }
+    if (!uri) {
+      setErrorMsg(tx('scan.failed'));
+      return;
+    }
+    await runDiagnosis(uri);
+  }
+
+  async function pickImage() {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    if (res.canceled) return;
+    const uri = res.assets[0]?.uri;
+    if (uri) await runDiagnosis(uri);
+  }
+
+  if (!permission) {
+    return <View style={{ flex: 1, backgroundColor: '#000000' }} />;
+  }
+
+  if (!permission.granted) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0B0F0D', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+        <StatusBar style="light" />
+        <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
+          <X size={22} color="#FFFFFF" />
+        </Pressable>
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(34,197,94,0.15)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(34,197,94,0.4)' }}>
+          <Camera size={42} color={ACCENT} />
+        </View>
+        <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22, marginTop: 24, textAlign: 'center' }}>{tx('scan.permissionTitle')}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, maxWidth: 300 }}>
+          {tx('scan.permissionBody')}
+        </Text>
+        <Pressable onPress={requestPermission} style={{ marginTop: 28, backgroundColor: '#16A34A', paddingVertical: 15, paddingHorizontal: 40, borderRadius: 16 }}>
+          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{tx('scan.allowCamera')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // Framing window, sized to the screen with breathing room top and bottom.
+  const frameLeft = 22;
+  const frameW = W - frameLeft * 2;
+  const frameTop = insets.top + 86;
+  const frameH = Math.max(280, H - frameTop - (insets.bottom + 196));
+  const frameBottom = frameTop + frameH;
+  const RADIUS = 26;
+
+  const sweepY = sweep.interpolate({ inputRange: [0, 1], outputRange: [-90, frameH - 10] });
+  const coach = steady ? tx('scan.coachGetClose') : tx('scan.holdSteady');
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000000' }}>
+      <StatusBar style="light" />
+      <CameraView
+        ref={cameraRef}
+        style={StyleSheet.absoluteFill}
+        facing="back"
+        active={isFocused}
+        enableTorch={torch}
+        animateShutter={false}
+      />
+
+      {/* dim surround (spotlight the frame) */}
+      <View style={{ position: 'absolute', left: 0, top: 0, width: W, height: frameTop, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: 0, top: frameBottom, width: W, height: H - frameBottom, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: 0, top: frameTop, width: frameLeft, height: frameH, backgroundColor: SCRIM }} />
+      <View style={{ position: 'absolute', left: frameLeft + frameW, top: frameTop, width: W - frameLeft - frameW, height: frameH, backgroundColor: SCRIM }} />
+
+      {/* frame */}
+      <View style={{ position: 'absolute', left: frameLeft, top: frameTop, width: frameW, height: frameH, borderRadius: RADIUS, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
+        <Corner style={{ top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: RADIUS }} />
+        <Corner style={{ top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: RADIUS }} />
+        <Corner style={{ bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: RADIUS }} />
+        <Corner style={{ bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: RADIUS }} />
+        {scanning && !reduced && (
+          <Animated.View style={{ position: 'absolute', left: 0, right: 0, height: 90, transform: [{ translateY: sweepY }] }}>
+            <LinearGradient colors={['transparent', 'rgba(34,197,94,0.28)', 'transparent']} style={{ flex: 1 }} />
+          </Animated.View>
+        )}
+        {scanning && <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} />}
+      </View>
+
+      {/* coaching */}
+      {!scanning && !errorMsg && (
+        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
+          <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
+            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
+          </View>
+          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('scan.lightLens')}</Text>
+        </View>
+      )}
+
+      {/* error */}
+      {!scanning && errorMsg && (
+        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center' }}>
+          <View style={{ backgroundColor: 'rgba(220,38,38,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
+            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{errorMsg}</Text>
+          </View>
+        </View>
+      )}
+
+      {/* analyzing banner */}
+      {scanning && (
+        <View style={{ position: 'absolute', top: insets.top + 20, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(22,163,74,0.95)', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999 }}>
+          <ActivityIndicator color="#FFFFFF" />
+          <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('scan.analyzing')}</Text>
+        </View>
+      )}
+
+      {/* top controls: close (left) + torch (right) */}
+      <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
+        <X size={22} color="#FFFFFF" />
+      </Pressable>
+      <Pressable onPress={() => setTorch((v) => !v)} accessibilityRole="button" accessibilityLabel={tx('a11y.toggleTorch')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, right: 16, backgroundColor: torch ? ACCENT : 'rgba(255,255,255,0.15)' }]}>
+        {torch ? <Flashlight size={22} color="#06210F" /> : <FlashlightOff size={22} color="#FFFFFF" />}
+      </Pressable>
+
+      {/* bottom controls: gallery + shutter */}
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 44, paddingBottom: insets.bottom + 26, paddingTop: 18 }}>
+        <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
+          <ImageIcon size={24} color="#FFFFFF" />
+        </Pressable>
+        <Pressable onPress={capture} disabled={scanning} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
+          <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: scanning ? ACCENT : '#FFFFFF' }} />
+          </View>
+        </Pressable>
+        <View style={{ width: 52 }} />
+      </View>
+    </View>
+  );
+}
+
+function Corner({ style }: { style: object }) {
+  return <View style={[{ position: 'absolute', width: 30, height: 30, borderColor: ACCENT }, style]} />;
+}
+
+const styles = StyleSheet.create({
+  iconBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+});

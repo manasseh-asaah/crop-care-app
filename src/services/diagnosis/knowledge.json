@@ -1,0 +1,578 @@
+{
+  "cashew-anthracnose": {
+    "name": "Cashew Anthracnose",
+    "scientific": "Colletotrichum gloeosporioides",
+    "severity": "High",
+    "description": "A severe fungal disease that attacks cashew leaves, flowers, and young fruits. It spreads rapidly during wet, warm weather and causes massive flower drop. This directly reduces nut yields and quality.",
+    "symptoms": [
+      "Small, reddish-brown, water-soaked spots on leaves and young shoots.",
+      "Dark, sunken, dry spots on young apples and developing nuts.",
+      "Pink or orange powdery spore masses on infected surfaces in wet weather.",
+      "Drying and dying of twigs from the tips downward.",
+      "Sudden blackening and shedding of flowers and young fruits."
+    ],
+    "summary": "Prune branches to let in air, clear fallen crop debris, and spray copper fungicide when new leaves and flowers emerge.",
+    "steps": [
+      "Prune dry, dead twigs before the rainy season to improve airflow inside the tree canopy.",
+      "Collect and bury deep or burn all fallen leaves, branches, and rotten nuts.",
+      "Spray copper oxychloride (mix 3 grams per liter of water) when new leaves start growing and when flowers open.",
+      "Follow the product safety label, wear protective clothing, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Plant disease-tolerant or recommended local hybrids from certified sources.",
+      "Keep a wide tree spacing of at least 8 by 8 meters to prevent branch overlap.",
+      "Avoid planting in low-lying, waterlogged areas where humidity remains high."
+    ],
+    "sources": [
+      "CABI Compendium, Colletotrichum gloeosporioides (anthracnose), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/25356",
+      "CRIN, Annual Report: Major Diseases of Cashew and their Management, 2006, https://crin.gov.ng/wp-content/uploads/2021/10/ANNUAL-REPORT-2006.pdf"
+    ],
+    "agronomy": "Cashew anthracnose is caused by the Colletotrichum gloeosporioides species complex, a highly variable group of hemibiotrophic fungi. In Ghana's warm, humid forest-savannah transition zones, this pathogen targets young, rapidly growing vegetative tissues, panicles, and developing nuts. Spore release and germination are highly dependent on free water on the plant surface. During periods of heavy dew or rainfall, conidia are dispersed via rain splash, causing extensive blight of flowers and young fruits (blossom blight). Severe epidemics can result in up to 100% loss of the current season's flowers and young nuts, directly impacting cashew nut quality and processing characteristics.",
+    "confidence": "high — standard pathogen with widely validated extension guidelines in West Africa."
+  },
+  "cashew-gumosis": {
+    "name": "Cashew Gummosis",
+    "scientific": "Lasiodiplodia theobromae",
+    "severity": "Moderate",
+    "description": "An opportunistic fungal disease entering trees through physical bark wounds. It blocks water and nutrient flow, causing gum to ooze from the trunk and branches. This can cause branch dieback or tree death if left untreated.",
+    "symptoms": [
+      "Sticky, amber-colored or dark brown gum oozing from cracks in the bark.",
+      "Bark splitting, cracking, or peeling around the trunk or main branches.",
+      "Underneath the oozing bark, the wood turns dark red, brown, or black.",
+      "Leaves on affected branches turn yellow, wilt, dry up, and drop.",
+      "Young seedlings in the nursery wilt and die quickly."
+    ],
+    "summary": "Scrape bark wounds down to healthy wood, paint them with protective paste, and sanitize pruning tools.",
+    "steps": [
+      "Use a clean knife to scrape off oozing bark and dark rotten wood until you reach healthy white wood.",
+      "Paint scraped wood immediately with a protective coal tar-kerosene mixture (mix 1 part coal tar with 2 parts kerosene).",
+      "Prune and burn dead or heavily oozing branches during the dry season.",
+      "Disinfect pruning tools with a 10 percent bleach solution or soap after working on each tree."
+    ],
+    "prevention": [
+      "Avoid wounding or cutting the tree bark with weeding tools.",
+      "Control wood-boring beetles early because their entry holes allow the fungus to infect the tree.",
+      "Paint large pruning cuts immediately with a copper fungicide paste to protect the wound.",
+      "Prune young trees regularly to prevent deadwood accumulation which harbors the fungus."
+    ],
+    "sources": [
+      "CABI Compendium, Lasiodiplodia theobromae (diplodia pod rot of cocoa), 2022, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/40844",
+      "Monteiro, F. et al., First report of three Lasiodiplodia species causing cashew gummosis in Guinea-Bissau, 2020, https://doi.org/10.1094/PDIS-10-19-2169-PDN"
+    ],
+    "agronomy": "Cashew gummosis is an exudative disease caused primarily by the soil-borne fungus Lasiodiplodia theobromae. In West Africa, including Ghana and Guinea-Bissau, other closely related species such as L. pseudotheobromae and L. caatinguensis are also associated with the gummosis disease complex. The pathogen is opportunistic, entering the host through physical wounds caused by weeding tools, improper pruning, or wood-boring insects. Once inside, it colonizes the vascular and sub-epidermal tissues, causing xylem clogging and tissue necrosis. This results in the characteristic oozing of sticky, amber-colored sap. Left unmanaged, gummosis leads to branch dieback, structural weakness, and eventual tree mortality, particularly in young or neglected plantations.",
+    "confidence": "high — heavily documented across West Africa with reliable and practical smallholder treatment protocols."
+  },
+  "cashew-leaf-miner": {
+    "name": "Cashew Leaf Miner",
+    "scientific": "Acrocercops syngramma",
+    "severity": "Moderate",
+    "description": "A micro-lepidopteran caterpillar pest that feeds within tender young leaf tissues. This creates silvery feeding mines and large blisters, disrupting photosynthesis. It is a critical constraint in nurseries and young plantations.",
+    "symptoms": [
+      "Winding, twisting silver or white lines on young, tender leaves.",
+      "Large, paper-like white blisters on leaves where feeding tunnels merge.",
+      "Leaves becoming wrinkled, curled, and distorted.",
+      "Mined leaf areas drying up, crumbling, and leaving large holes.",
+      "Early dropping of heavily damaged leaves, leaving stems bare."
+    ],
+    "summary": "Turn the soil to destroy resting pupae, remove affected leaves in nurseries, and spray only for severe infestations.",
+    "steps": [
+      "Hand-pick and destroy mined leaves in nurseries and young fields as soon as you see silver lines.",
+      "Till or dig the soil around the tree base to bury resting cocoons deep or expose them to the sun and predators.",
+      "If a severe attack happens on young flushes, spray a recommended insecticide like deltamethrin.",
+      "Wear protective clothing, follow product safety labels, and consult your local extension officer."
+    ],
+    "prevention": [
+      "Monitor the nursery and young fields twice a week when trees are producing new young leaves.",
+      "Remove wild mango or wild plum trees from near your cashew farm as they also harbor the leaf miner.",
+      "Encourage natural predators like small helpful wasps by avoiding unnecessary chemical spraying."
+    ],
+    "sources": [
+      "CABI Compendium, Acrocercops syngramma (cashew leafminer), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/7029",
+      "Okelana, F. A. and Anikwe, J. C., The Cashew Leaf Miner as an Emerging Major Pest in West Africa, 2006, https://crin.gov.ng/"
+    ],
+    "agronomy": "The cashew leaf miner (Acrocercops syngramma) is a micro-lepidopteran pest belonging to the Gracillariidae family. It is widely distributed across West African cashew-producing regions. The female moth oviposits on tender, newly emerged leaves. Upon hatching, the larvae bore directly into the leaf tissue, feeding on the internal palisade and spongy parenchyma while leaving the upper and lower epidermal layers completely intact. This selective feeding creates tortuous, silvery-white tunnels or mines. As the larvae mature, their feeding galleries merge, resulting in large, air-filled, blistered patches. In severe infestations, the damaged leaf area exceeds 25%, drastically reducing the plant's photosynthetic capacity, causing leaf curling, desiccation, and early defoliation. This pest is particularly critical in nurseries and young plantations, where it stunts vegetative development.",
+    "confidence": "high — standard lepidopteran pest of cashew foliage; biology and cultural steps are robustly verified."
+  },
+  "cashew-red-rust": {
+    "name": "Cashew Red Rust",
+    "scientific": "Cephaleuros virescens",
+    "severity": "Moderate",
+    "description": "A disease caused by a parasitic green alga that colonizes foliage in high-humidity orchards. It reduces the tree's photosynthetic capacity, causing leaf yellowing and premature leaf drop. It thrives in overcrowded, shaded farms.",
+    "symptoms": [
+      "Velvety, raised, circular orange-brown or rust-red spots on upper leaf surfaces.",
+      "Spots turning grey-green, light green, or dark brown as they grow old.",
+      "Leaves turning yellow and falling off early under severe attacks.",
+      "Rough, cracked bark on young twigs and shoots.",
+      "Orange spots clustering and joining along the center vein of the leaf."
+    ],
+    "summary": "Prune the tree canopy to let in sunlight, clear weeds, and apply copper fungicide for spreading infections.",
+    "steps": [
+      "Prune inner branches of the tree to open up the canopy and allow sunlight and wind to dry the leaves.",
+      "Clear tall weeds and grass from beneath the cashew trees to lower the humidity under the tree.",
+      "If the disease is spreading fast on young trees, spray a copper-based product like copper oxychloride (mix 3 grams per liter of water).",
+      "Ensure complete coverage of both upper and lower leaf surfaces when spraying.",
+      "Always follow the product label and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Maintain proper tree spacing (at least 8 to 10 meters) to prevent branches of different trees from overlapping.",
+      "Do annual pruning after harvest to keep the tree canopy open and dry.",
+      "Ensure the soil has good drainage so water does not sit around the tree roots."
+    ],
+    "sources": [
+      "CABI Compendium, Cephaleuros virescens (algal spot of coffee), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/12111",
+      "Patrice, E. B. et al., Red Rust Disease Caused by Cephaleuros virescens: Symptoms and Morphological Characterization, 2020, https://doi.org/10.33687/phytopath.009.03.3432"
+    ],
+    "agronomy": "Cashew red rust is caused by Cephaleuros virescens, a parasitic green alga under the phylum Chlorophyta, rather than a true fungus. It is widely distributed across tropical fruit plantations in West Africa, particularly where rainfall and humidity are high. The alga thrives in overcrowded orchards with dense canopies that restrict sunlight and trap moisture. Spores are released under wet conditions and carried by wind-driven rain to colonize leaf surfaces and twigs. Although Cephaleuros virescens is generally considered a minor parasite, severe foliage colonization reduces the active photosynthetic surface area of the tree. In neglected plantations, it can induce premature leaf drop, twig necrosis, and skin blemishes on cashew fruits and apples.",
+    "confidence": "high — standard algal pathogen in high-rainfall tropical zones; management relies on proven canopy-thinning practices."
+  },
+  "cassava-bacterial-blight": {
+    "name": "Cassava Bacterial Blight",
+    "scientific": "Xanthomonas phaseoli pv. manihotis",
+    "severity": "High",
+    "description": "A highly destructive systemic vascular disease of cassava. It is carried inside infected cuttings and spread locally by wind-driven rain splash. It blocks water transport, leading to wilting, dieback, and massive yield losses.",
+    "symptoms": [
+      "Tiny, dark green, angular spots on leaves that look wet or water-soaked.",
+      "Yellow patches spreading from leaf spots, causing leaves to wither and hang down.",
+      "Sticky, white or yellowish liquid (ooze) drying into crusts on stems and leaf stalks.",
+      "Leaves wilting and dropping off rapidly, leaving bare stems that look like dry 'candles'.",
+      "Browning of the inner wood (vascular tissues) when you cut the stem open."
+    ],
+    "summary": "Choose clean stem cuttings, plant resistant varieties, sanitize tools, and remove infected plants immediately.",
+    "steps": [
+      "Only cut planting stems from completely healthy cassava fields with no history of the disease.",
+      "Check the cut end of stems for browning of the inner wood; if you see brown lines, discard the stem immediately.",
+      "If you find a few infected plants in a young field, pull them out immediately and burn or bury them deep.",
+      "Disinfect cutlasses and harvesting knives with household bleach or soap before moving to a healthy field."
+    ],
+    "prevention": [
+      "Plant resistant varieties from CSIR-CRI or trusted sources (like Afisiafi or Abasa fitaa).",
+      "Do not plant new cassava fields next to or downwind of sick fields, as wind-driven rain spreads the bacteria.",
+      "Leave a gap of 1 to 2 years (crop rotation) before planting cassava again on land that had the disease."
+    ],
+    "sources": [
+      "CABI Compendium, Cassava bacterial blight, 2020, https://www.cabidigitallibrary.org/doi/pdf/10.5555/20203093817",
+      "IITA, Cassava Diseases and their Integrated Management, 2014, https://biblio.iita.org/"
+    ],
+    "agronomy": "Cassava Bacterial Blight (CBB), caused by Xanthomonas phaseoli pv. manihotis (formerly Xanthomonas axonopodis pv. manihotis), is a highly destructive systemic vascular disease of cassava. The bacterium is mainly disseminated long distances through visually symptomless but infected vegetative stem cuttings used for planting. Once planted, the bacteria enter new shoots through stomata or wounds. Within the plant, the bacteria multiply and block the xylem vessels, halting water and nutrient transport. This leads to angular water-soaked leaf spots, wilting, creamy bacterial ooze on stems, stem cankers, and systemic dieback, which leaves the plant with a characteristic bare candle appearance. CBB can cause up to 100% yield loss in susceptible varieties, particularly under humid tropical conditions with temperatures averaging 28°C and high rainfall.",
+    "confidence": "high — well-characterized systemic bacterial pathogen; smallholder prevention guidelines are highly standardized."
+  },
+  "cassava-brown-spot": {
+    "name": "Cassava Brown Leaf Spot",
+    "scientific": "Passalora henningsii",
+    "severity": "Moderate",
+    "description": "A very common fungal disease of cassava foliage. It infects older, mature leaves during wet seasons, producing necrotic lesions with yellow halos. Severe infections cause premature defoliation, which limits storage root starch accumulation.",
+    "symptoms": [
+      "Round, large brown spots (up to 15 mm wide) on the upper surface of older leaves.",
+      "Spots have dark, clear margins and are surrounded by a pale yellow-green halo.",
+      "Greyish-brown velvety mold on the underside of the leaf beneath the spots.",
+      "Leaves turning completely yellow, drying up, and dropping off early.",
+      "Lower parts of the cassava stems left bare of leaves."
+    ],
+    "summary": "Prune heavily infected lower leaves, collect and bury crop residues after harvest, and space plants well to dry the leaves.",
+    "steps": [
+      "Prune and remove infected lower leaves to improve airflow and keep leaves dry.",
+      "If only a few plants are heavily infected, remove them from the field to protect healthy plants.",
+      "After harvest, collect all dry leaves and crop residues from the ground and bury or burn them.",
+      "If the disease is very severe, you may spray copper oxychloride (mix 3 grams per liter of water) on young plants."
+    ],
+    "prevention": [
+      "Plant cassava varieties that have high tolerance or resistance to leaf spot diseases.",
+      "Space plants at least 1 meter apart to ensure leaves dry quickly after rain.",
+      "Rotate cassava with maize, sorghum, or legumes for one season to clean the soil."
+    ],
+    "sources": [
+      "CABI Compendium, Mycosphaerella henningsii (brown leaf spot of cassava), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/35299",
+      "Ager, E. O. et al., Fungal Pathogens Associated with Cassava Brown Leaf Spot Disease in Western Kenya, 2023, https://erepository.uonbi.ac.ke/"
+    ],
+    "agronomy": "Cassava brown leaf spot is caused by Passalora henningsii (syn. Mycosphaerella henningsii / Cercospora henningsii). It is one of the most widespread foliar diseases of cassava in West Africa, though it is often considered of lesser economic importance compared to CBB or CMD. The fungus survives in crop residues and spreads via wind-borne conidia during wet, rainy seasons. The pathogen infects older, mature leaves, producing necrotic lesions with yellow halos. While individual lesions cause localized damage, severe infections lead to premature senescence and heavy defoliation. This defoliation limits starch accumulation in the storage roots, reducing overall root weight and marketable yield.",
+    "confidence": "high — common cosmetic pathogen with very high scientific documentation; cultural control is highly effective."
+  },
+  "cassava-green-mite": {
+    "name": "Cassava Green Mite",
+    "scientific": "Mononychellus tanajoa",
+    "severity": "High",
+    "description": "An exotic spider mite pest that increases rapidly in warm, dry weather. It sucks cell sap from the undersides of young leaves, causing chlorosis, leaf narrowing, and shoot tip dieback. It can reduce cassava root yields by up to 80%.",
+    "symptoms": [
+      "Tiny, yellow speckled spots on the upper surface of young leaves.",
+      "Young leaves remaining very small, narrow, curled, and distorted.",
+      "The growing shoot tip losing all its leaves and looking like a bare 'candlestick'.",
+      "Very tiny green or yellow-green mites crawling on the underside of top leaves (use a hand lens).",
+      "Stunted plant growth and shortened stems."
+    ],
+    "summary": "Plant early to help crops escape dry season pest peaks, use tolerant varieties, and protect helpful predatory mites.",
+    "steps": [
+      "Plant cassava early (at the start of the rains in June) so the plant is strong before the dry season starts.",
+      "Do not spray chemical pesticides, as they will kill helpful predatory mites (like Typhlodromalus aripo) that naturally eat green mites.",
+      "If you find heavily infested leaves during the dry season, prune them off and bury them.",
+      "After harvest, collect and compost all infested plant residues and stems."
+    ],
+    "prevention": [
+      "Use certified, clean, and mite-free planting stems from trusted sources.",
+      "Grow tolerant cassava varieties recommended by your local extension office.",
+      "Intercrop cassava with maize; the maize pollen helps helpful predatory mites survive and reproduce.",
+      "Scout your field twice a month, checking the underside of top leaves."
+    ],
+    "sources": [
+      "CABI Compendium, Mononychellus tanajoa (cassava green mite), 2023, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/62299",
+      "Yaninek, S. and Hanna, R., Cassava green mite in Africa: successful classical biological control, 2003, https://hdl.handle.net/10568/72503"
+    ],
+    "agronomy": "The cassava green mite (Mononychellus tanajoa) is a neotropical tetranychid spider mite that has become a major pest of cassava across Sub-Saharan Africa since its accidental introduction in 1971. Mite populations increase rapidly under warm, dry conditions, completing a generation in as little as 8 days at 31°C. The mites feed by piercing the epidermal cells on the underside of young cassava leaves and sucking out the cellular contents. This feeding disrupts photosynthesis, leading to chlorotic mottling, leaf narrowing, and eventual dieback of the growing shoot tip, leaving a bare candlestick stem. Severe infestation can lead to a 50% loss in leaf weight and up to 80% loss in storage root yield. Biological control using the predatory phytoseiid mite Typhlodromalus aripo, which inhabits the growing apex of the plant, has been highly successful across Africa.",
+    "confidence": "high — a landmark biological control success story with extensive scientific validation."
+  },
+  "cassava-mosaic": {
+    "name": "Cassava Mosaic Disease",
+    "scientific": "African cassava mosaic virus",
+    "severity": "High",
+    "description": "The most economically damaging viral disease of cassava in Africa, caused by whitefly-transmitted begomoviruses. It spreads via contaminated stem cuttings. It disrupts chloroplast development, severely stunting the plant and reducing storage root yields.",
+    "symptoms": [
+      "Bright yellow, light green, or white mosaic (mottled) patterns on leaves.",
+      "Leaves becoming very wrinkled, small, twisted, and distorted.",
+      "Leaves rolling upward or inward at the edges.",
+      "Plants remaining heavily stunted, short, and bushy.",
+      "Slightly shaking young plants causes tiny whiteflies to fly off leaf undersides."
+    ],
+    "summary": "Grow certified virus-free cuttings, plant resistant varieties, and pull out and burn any sick plants immediately.",
+    "steps": [
+      "If you see a sick plant with yellow, wrinkled leaves, pull it out immediately (roguing) if the field is mostly healthy.",
+      "Put the sick plant directly in a sack so the whiteflies do not jump to healthy plants, then carry it away and burn it.",
+      "To control whiteflies in young fields, spray neem seed extract (mix 60 ml in 20 liters of water) or spray soapy water in the morning.",
+      "If whiteflies are very numerous, spray a recommended insecticide like deltamethrin.",
+      "Always follow the product safety label, wear protective clothing, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Plant certified virus-free stem cuttings from trusted suppliers or agricultural extension offices.",
+      "Plant CMD-resistant varieties developed by CSIR-CRI or IITA.",
+      "Clear wild weeds and spurges around the field as they can harbor the virus.",
+      "Never plant new fields downwind of older, infected cassava fields."
+    ],
+    "sources": [
+      "CABI Compendium, African cassava mosaic virus, 2023, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/2535",
+      "IITA/CGIAR, Epidemiology, Transmission, and Diagnostics of Cassava Mosaic Disease, 2014, https://biblio.iita.org/"
+    ],
+    "agronomy": "Cassava Mosaic Disease (CMD) is the most economically damaging viral disease of cassava in Sub-Saharan Africa. It is caused by a complex of cassava mosaic geminiviruses (CMGs), primarily African cassava mosaic virus (ACMV). These are bipartite single-stranded circular DNA viruses encapsulated in geminate particles. CMD is transmitted locally by the whitefly vector Bemisia tabaci and spread over long distances through infected vegetative cuttings. Once inside the plant, the virus disrupts leaf cell structure and chloroplast development. This causes severe chlorotic mosaic patterns, leaf wrinkling, stunting, and direct yield losses ranging from 20% to 95%.",
+    "confidence": "high — heavily researched geminivirus with robust diagnostic features and highly standardized smallholder controls."
+  },
+  "cocoa-anthracnose": {
+    "name": "Cocoa Anthracnose",
+    "scientific": "Colletotrichum gloeosporioides",
+    "severity": "Moderate",
+    "description": "A fungal disease of cocoa trees favored by excessive shade and high humidity. It attacks leaves, tender twigs, and pods, causing leaf drop and twig necrosis. It rarely damages the internal cocoa beans but reduces overall tree vigor.",
+    "symptoms": [
+      "Cocoa leaves drying and turning brown from the outer edges inward.",
+      "Dry leaves falling off, leaving branches completely bare (dieback).",
+      "Dark, sunken, dry brown spots on cocoa pods of all sizes.",
+      "Pink or light orange powdery mold appearing on the pod spots during wet weather.",
+      "Young vegetative buds and shoots wilting and drying up."
+    ],
+    "summary": "Prune cocoa trees to reduce microclimate humidity, collect diseased crop debris, and spray copper fungicides in nurseries.",
+    "steps": [
+      "Prune and cut off dead twigs and dry branches during the dry season to remove the fungus.",
+      "Collect all diseased pods and fallen leaves from the ground and bury or burn them.",
+      "In nurseries or young fields during the wet season, spray copper oxychloride (mix 3 grams per liter of water) every 14 days if spots appear.",
+      "Always sanitize pruning cutlasses with soap or a 10 percent bleach solution before moving to healthy trees.",
+      "Always follow the product safety label and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Manage shade trees properly to allow enough sunlight to reach and dry the cocoa leaves.",
+      "Ensure proper tree spacing to prevent the cocoa canopy from becoming too dense.",
+      "Plant cocoa varieties that are recommended for your area by COCOBOD."
+    ],
+    "sources": [
+      "Cocoa Research Institute of Nigeria (CRIN), Annual Report: Fungal Diseases of Cocoa, 2006, https://crin.gov.ng/wp-content/uploads/2021/10/ANNUAL-REPORT-2006.pdf",
+      "CABI Compendium, Colletotrichum gloeosporioides, 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/25356"
+    ],
+    "agronomy": "Cocoa anthracnose, caused by Colletotrichum gloeosporioides, is a foliar and pod disease of cocoa trees. While it is generally considered of secondary economic importance in West Africa compared to Black Pod (Phytophthora spp.) or CSSVD, it can cause severe leaf defoliation and branch dieback in high-humidity orchards with excessive shade. The fungus survives as mycelium on dry twigs, infected pod husks, and leaf litter. Spores are released during heavy rains and splash-dispersed onto tender leaves and young pods. On pods, the pathogen creates dark, sunken necrotic lesions, which can become covered with pink conidial masses under highly humid conditions. While the disease rarely damages the internal cocoa beans, it reduces photosynthetic area and kills young flower cushions.",
+    "confidence": "high — standard foliar pathogen; diagnostic symptoms are well-differentiated from other cocoa fungal diseases."
+  },
+  "cocoa-cssvd": {
+    "name": "Cocoa Swollen Shoot Disease",
+    "scientific": "Cocoa swollen shoot virus",
+    "severity": "High",
+    "description": "A highly destructive viral badnavirus of cocoa. It is persistently transmitted by mealybugs crawling across interlocking branches. It causes stem swelling, root swelling, leaf patterns, and tree death within 2 to 3 years. There is no chemical cure.",
+    "symptoms": [
+      "Red lines or borders along the veins (red vein-banding) in young, new leaves.",
+      "Yellow bands or fern-like patterns along the main veins of mature leaves.",
+      "Swellings (bulges) on the stems, fan branches, chupons, and roots.",
+      "Abnormally shaped pods, which are smaller, rounder, and almost spherical.",
+      "Leaves falling off, branch dieback, and eventual death of the entire tree."
+    ],
+    "summary": "Eradicate the disease by cutting out infected and surrounding trees, and plant mealybug-blocking barrier crops.",
+    "steps": [
+      "As soon as symptoms are seen, fell and cut out the infected tree and all adjacent contact trees within 5 meters (up to 15 meters for large outbreaks).",
+      "Uproot the stump completely so it does not grow back, as any new shoots will still carry the virus.",
+      "Cut the removed trees into pieces, let them dry, and burn them or use them as dry firewood.",
+      "Do not spray chemical insecticides to control mealybugs, as COCOBOD does not recommend chemicals for mealybugs in cocoa.",
+      "Always sanitize pruning cutlasses and boots with a 10 percent bleach solution before entering another farm."
+    ],
+    "prevention": [
+      "Plant hybrid cocoa varieties available from the COCOBOD Seed Production Division, which have better tolerance.",
+      "Remove wild alternative host trees (like Onyina/Ceiba pentandra and Watapuo/Cola gigantea) from inside and around your farm.",
+      "Use barrier crops like oil palm, citrus, or coffee around the farm margins to block mealybugs from crawling in from neighboring farms.",
+      "Never carry cocoa pods, seeds, or vegetative cuttings from infected areas to healthy areas."
+    ],
+    "sources": [
+      "Cocoa Research Institute of Ghana (CRIG), Technical Guide on Swollen Shoot Disease, 2016, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800961",
+      "World Agroforestry (ICRAF), Cocoa Swollen Shoot Virus Disease (CSSVD) Field Manual, 2018, https://www.worldagroforestry.org/sites/default/files/Brochure-Cocoa-Swollen-Shoot-Virus-Disease.pdf"
+    ],
+    "agronomy": "Cocoa Swollen Shoot Disease (CSSVD) is a highly destructive viral disease of cocoa (Theobroma cacao) caused by the Cocoa swollen shoot virus (CSSV) species complex (family Caulimoviridae, genus Badnavirus). First recognized in Ghana in 1936, the virus is transmitted persistently by several mealybug species, primarily Planococcoides njalensis and Ferrisia virgata, which feed on plant sap and crawl across interlocking tree branches. CSSV causes swelling of the stems, fan branches, chupons, and roots, alongside foliar symptoms like red vein-banding on young flushes and yellow fern-like patterns on mature leaves. Severe strains can completely defoliate and kill susceptible Amelonado trees within 2 to 3 years. Because there is no chemical cure for the virus, eradication of infected trees and surrounding contact trees is the only effective direct control.",
+    "confidence": "high — heavily researched by CRIG and COCOBOD; eradication and barrier cropping are the legally mandated and proven controls in Ghana."
+  },
+  "maize-leaf-spot": {
+    "name": "Curvularia Leaf Spot",
+    "scientific": "Curvularia lunata",
+    "severity": "Moderate",
+    "description": "A foliar fungal pathogen of maize in hot, humid tropical environments. It produces necrotic lesions with chlorotic halos, which reduce the crop's active photosynthetic surface area. This limits starch accumulation during grain filling, resulting in lighter grains.",
+    "symptoms": [
+      "Small, circular or oval spots (about 0.5 cm wide) on the leaves.",
+      "Spots have light brown or tan centers and dark brown borders.",
+      "A pale yellow circle (halo) surrounding each spot.",
+      "Multiple spots joining together to form large dry patches on the leaves.",
+      "Lower leaves drying up and dying early."
+    ],
+    "summary": "Bury crop residues via tillage, rotate with legumes, and apply protectant fungicides if leaf lesions appear before flowering.",
+    "steps": [
+      "Deeply plough the soil before planting to bury and break up infected maize stalks and leaves from the last harvest.",
+      "Weed the farm regularly to remove wild grasses that can harbor the leaf spot fungus.",
+      "If spots appear on young plants before flowering, spray a protective fungicide like mancozeb (apply at 2.5 grams per liter of water) or azoxystrobin.",
+      "Always wear protective clothing, follow product safety labels, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Buy and plant certified, disease-free seeds from registered dealers.",
+      "Avoid planting maize on the same field season after season; rotate with cowpea, soybean, or groundnut for at least two seasons.",
+      "Ensure proper planting spacing (80 cm between rows, 40 cm between plants) to let wind dry the leaves quickly."
+    ],
+    "sources": [
+      "Akinbode, O. A., Evaluation of antifungal efficacy of plant extracts on Curvularia lunata, 2010, https://academicjournals.org/journal/AJEST/article-full-text-pdf/0D983CF13634",
+      "CABI Compendium, Zea mays associated diseases, 2025, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/57417"
+    ],
+    "agronomy": "Curvularia leaf spot of maize is caused by the fungus Curvularia lunata. This soil-borne and seed-borne pathogen is highly prevalent in the hot, humid maize-growing agro-ecological zones of West Africa. Under favorable conditions, the pathogen infects the foliage, producing small, circular to elliptical necrotic spots with distinct dark margins and chlorotic halos. Spore production is favored by high relative humidity and warm temperatures. Severe leaf spot epidemics lead to rapid foliar desiccation, causing up to 60% loss of the active photosynthetic leaf area. This limits the accumulation of carbohydrates stored in the grain during the critical grain-filling period, resulting in light, chaffy, and immature kernels, which lowers yields.",
+    "confidence": "high — common foliar pathogen with reliable diagnostic features and well-validated chemical and cultural control programs."
+  },
+  "maize-northern-leaf-blight": {
+    "name": "Northern Leaf Blight",
+    "scientific": "Exserohilum turcicum",
+    "severity": "High",
+    "description": "A destructive foliar fungal disease of maize that overwinters in soil and residues. It causes large, distinctive cigar-shaped lesions on leaves during moderate-temperature, highly humid periods. Severe blighting halts grain filling, causing up to 90% yield losses.",
+    "symptoms": [
+      "Long, cigar-shaped, grey-green or tan dry spots on leaves, 2.5 to 15 cm long.",
+      "Spots starting on lower leaves and rapidly spreading up to the top leaves.",
+      "Dark, dusty fungal spores forming on the spots during wet, damp weather.",
+      "Foliage looking completely burnt, scorched, or dried up in severe cases.",
+      "Stalks becoming weak and falling over (lodging) easily."
+    ],
+    "summary": "Practice deep tillage, rotate crops, use resistant hybrids, and apply fungicides early if lesions appear before flowering.",
+    "steps": [
+      "Deeply plough and bury all infected crop stalks and residues after harvest to reduce soil-borne spores.",
+      "Remove and destroy infected lower leaves early in the season to stop spores from splashing upward.",
+      "If lesions appear before maize flowers (tasseling), spray a protective fungicide like mancozeb (apply 2.5 grams per liter of water) or azoxystrobin.",
+      "Always follow the product label, wear protective clothing, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Plant certified resistant hybrids or tolerant maize varieties recommended for your region.",
+      "Rotate maize with non-grass crops like soybean, groundnut, or sunflower for at least one year.",
+      "Avoid planting downwind of fields that had a severe blight infection in the previous season.",
+      "Use recommended plant spacing to allow wind to dry the leaves quickly."
+    ],
+    "sources": [
+      "CABI Compendium, Exserohilum turcicum (northern corn leaf blight), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/14683",
+      "Nwanosike, M. R. et al., Disease Intensity and Distribution of Exserohilum turcicum in Maize, 2015, http://dx.doi.org/10.18782/2320-7051.2086"
+    ],
+    "agronomy": "Northern Leaf Blight (NLB) of maize is a destructive foliar disease caused by the filamentous fungus Exserohilum turcicum (teleomorph Setosphaeria turcica). The pathogen thrives in humid environments with moderate temperatures and is highly prevalent across both high-altitude zones and humid mid-altitude transition regions in West Africa. Epidemics originate from soil-borne chlamydospores and mycelia survival in infected crop residues left on the soil surface. Spores are splash-dispersed onto lower leaves, where they germinate and produce large, cigar-shaped, greyish-green to tan lesions. When the disease is established before or during the silking stage and spreads to the upper canopy, it can cause severe defoliation, leading to grain-filling failure, stalk lodging, and yield losses ranging from 28% to 91%.",
+    "confidence": "high — heavily researched foliar pathogen with distinct diagnostic criteria and highly standardized chemical and cultural management steps."
+  },
+  "maize-streak-virus": {
+    "name": "Maize Streak Disease",
+    "scientific": "Maize streak virus",
+    "severity": "High",
+    "description": "An endemic African viral disease transmitted strictly by the leafhopper Cicadulina mbila. It causes narrow, parallel chlorotic streaks along leaf veins, disrupting chloroplast development. Early-season infections stunt growth and cause complete cob failure.",
+    "symptoms": [
+      "Narrow, broken, pale yellow or white lines (streaks) running parallel along the leaf veins.",
+      "Streaks uniformly covering the entire surface of young leaves.",
+      "Plants remaining heavily stunted, short, and bushy if infected early.",
+      "Failure to grow tassels or cobs, or producing small, barren cobs.",
+      "Leaves drying up, rotting at the margins, and dying in severe cases."
+    ],
+    "summary": "Plant certified resistant varieties, plant early to avoid insect peaks, remove sick plants in sacks, and manage leafhoppers.",
+    "steps": [
+      "Inspect the field weekly; if you see a young sick plant with streaks, uproot it immediately.",
+      "Put uprooted plants directly into a sack so leafhoppers do not jump to healthy plants, then carry them away and burn them.",
+      "If you see more than 1 to 3 leafhoppers per maize plant, spray a recommended insecticide like deltamethrin to control the vector.",
+      "Always follow the product label, wear protective clothing, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Buy and plant certified resistant maize varieties (like Obaatampa or Mamaba) from registered seed dealers.",
+      "Plant early at the very start of the rainy season, and avoid planting crops at different times (staggered planting).",
+      "Clear wild grasses and keep a 10-meter wide bare ground barrier around your field to stop leafhoppers from crawling in.",
+      "Rotate maize with legumes like cowpea, soybean, or groundnut every season."
+    ],
+    "sources": [
+      "CABI Compendium, Maize streak virus, 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/32620",
+      "CSIR-CRI, Development of Maize Streak Disease Resistant Lines in Ghana, 2020, https://ir.ucc.edu.gh/"
+    ],
+    "agronomy": "Maize Streak Disease is caused by Maize streak virus (MSV), a geminivirus belonging to the genus Mastrevirus. It is transmitted persistently and strictly by leafhoppers of the genus Cicadulina, primarily Cicadulina mbila. The virus is not transmitted via seed, soil, or sap inoculation. MSV epidemics are highly dependent on climatic factors, such as droughts or erratic rains at the start of the season, which favor leafhopper population growth and migration. The virus impairs chloroplast development, leading to characteristic narrow, parallel chlorotic streaks along the leaf veins. If infection occurs early (before the 4 to 5-leaf stage or within the first three weeks of growth), plants remain severely stunted, cobs fail to develop, and yield loss can reach 100%.",
+    "confidence": "high — heavily researched virus with highly validated resistant cultivars (e.g., Obaatampa) in Ghana."
+  },
+  "tomato-early-blight": {
+    "name": "Tomato Early Blight",
+    "scientific": "Alternaria solani",
+    "severity": "Moderate",
+    "description": "A highly common necrotrophic fungal disease affecting tomato leaves, stems, and fruits. It thrives in warm, wet climates and starts on older, lower leaves as necrotic lesions with characteristic concentric rings. Defoliation reduces yields and leads to fruit sunscald.",
+    "symptoms": [
+      "Circular brown or black spots with target-like concentric rings on lower leaves.",
+      "Leaf areas around the spots turning yellow, causing leaves to wither and drop off.",
+      "Dark, sunken, leathery spots with target-like rings on fruits near the stem end.",
+      "Dark, sunken spots (cankers) on the stem of seedlings, girdling the stem (collar rot).",
+      "Fallen leaves leaving the lower part of the plant completely bare."
+    ],
+    "summary": "Use clean seed, prune lower leaves, stake plants to keep them dry, and spray copper or mancozeb fungicide when spots appear.",
+    "steps": [
+      "Prune and burn infected lower leaves as soon as you see the first brown target-like spots.",
+      "Stake and tie your tomato plants to keep leaves and fruits off the wet soil.",
+      "Water plants in the morning at the base; do not water in the evening or wet the foliage.",
+      "At the first sign of spots, spray a protective fungicide like mancozeb (apply at 24 to 32 grams per 15 liters of water) or copper oxychloride.",
+      "Always follow safety instructions on the product label, wear protective clothing, and consult your local extension officer."
+    ],
+    "prevention": [
+      "Grow certified disease-free or treated seeds from a trusted dealer.",
+      "Soak seeds in hot water at 50°C for 25 minutes before planting to kill any seed-borne fungus.",
+      "Rotate tomatoes with non-solanaceous crops like maize, millet, or cowpea for at least two seasons.",
+      "Space plants properly (70 to 80 cm between rows, 40 to 60 cm between plants) to ensure good airflow."
+    ],
+    "sources": [
+      "CABI Plantwise, Tomato Early Blight Management Guide for West Africa, 2015, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800345",
+      "Ghana Journal of Agricultural Science, Incidence and severity of major fungal diseases on tomato in Ghana, 2021, https://www.researchgate.net/publication/361971869"
+    ],
+    "agronomy": "Tomato early blight is a major foliar disease caused by the necrotrophic fungus Alternaria solani. The pathogen infects leaves, stems, and fruits. It thrives under warm, humid conditions with temperatures of 24-29°C and frequent rain or heavy dew. A. solani survives in soil, infected crop residues, and solanaceous weeds, and can also be carried on seeds. Foliar symptoms begin on older, lower leaves as necrotic lesions with characteristic concentric target-board rings. The pathogen produces cellular enzymes and toxins (such as alternaric acid) that break down cell walls and destroy plant tissue. Severe defoliation reduces photosynthetic capacity and exposes developing fruits to direct sunlight, causing sunscald and secondary fruit rot.",
+    "confidence": "high — ubiquitous foliar pathogen with standard diagnostic features and well-established cultural and chemical controls."
+  },
+  "tomato-late-blight": {
+    "name": "Tomato Late Blight",
+    "scientific": "Phytophthora infestans",
+    "severity": "High",
+    "description": "A highly destructive disease caused by an oomycete water mold in cool, wet environments. It causes rapid necrosis of leaves, stems, and fruits, often destroying whole fields in a few days. Fruit lesions appear as firm, greasy bronze-brown spots.",
+    "symptoms": [
+      "Large, irregular, pale green spots on leaves that turn dark brown or greasy black very fast.",
+      "A white, fuzzy or downy growth on the underside of leaves during wet, damp mornings.",
+      "Greasy, dark brown to black patches on stems and leaf stalks that make branches snap.",
+      "Large, firm, greasy bronze-brown spots on green or ripe fruits.",
+      "Rapid wilting, rotting, and collapse of the entire plant within 3 to 5 days."
+    ],
+    "summary": "Uproot and bury sick plants immediately, avoid planting in wet seasons, and spray systemic metalaxyl-mancozeb mixtures.",
+    "steps": [
+      "Inspect your field daily during cool, rainy periods for any signs of water-soaked spots.",
+      "Immediately pull out and bury (at least 2 meters deep) or burn infected plants to stop the rapid spread.",
+      "Spray a protective and systemic fungicide containing metalaxyl + mancozeb at the very first sign of the disease.",
+      "Ensure full spray coverage of both the upper and lower leaf surfaces.",
+      "Observe a pre-harvest interval of at least 14 days, wear protective clothing, and consult your local extension officer."
+    ],
+    "prevention": [
+      "Plant certified disease-free seeds and avoid planting near potato or eggplant fields.",
+      "Avoid planting tomatoes during the peak of the cold, rainy season when the disease is most active.",
+      "Select sunny fields with good soil drainage and prune lower branches to keep the canopy dry.",
+      "Rotate tomatoes with non-related crops like maize or cowpeas for at least 2 to 3 years."
+    ],
+    "sources": [
+      "CABI Plantwise, Tomato Late Blight Decision Guide, 2016, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20177800455",
+      "FAO/IPM, Disease Management in Tomatoes: Late Blight, 1999, https://assets.publishing.service.gov.uk/media/57a08d40e5274a31e0001748/R6764IPMVegMan.pdf"
+    ],
+    "agronomy": "Tomato late blight is a devastating disease caused by the oomycete Phytophthora infestans. Unlike true fungi, oomycetes are taxonomically distinct and require cool, wet, highly humid environments to initiate infection. Sporangia are produced in abundance on leaf undersides and are rapidly dispersed by wind and water splash. At temperatures of 15-20°C and high relative humidity, the pathogen infects leaves, stems, and fruits, causing rapid tissue necrosis and collapse. It can completely defoliate a field within a few days, causing total crop failure. Developing fruit lesions appear as large, firm, greasy bronze-brown spots, rendering the harvest unmarketable. Systemic fungicides with specific oomycete activity, such as metalaxyl, must be used in combination with protectants like mancozeb to prevent rapid resistance development.",
+    "confidence": "high — highly destructive pathogen with well-validated chemical and cultural control protocols."
+  },
+  "tomato-leaf-mold": {
+    "name": "Tomato Leaf Mold",
+    "scientific": "Passalora fulva",
+    "severity": "Moderate",
+    "description": "A fungal disease of tomatoes common in warm, highly humid, and crowded fields. It produces pale green or yellow spots on the upper leaf surface and a velvety, purplish-brown mold on the underside. Progressive defoliation significantly reduces fruit size and yield.",
+    "symptoms": [
+      "Pale green or yellow spots with soft, fuzzy edges on the upper surface of older leaves.",
+      "A dense, velvety olive-green or purplish-brown mold on the underside of the leaf beneath the spots.",
+      "Leaves curling, drying up, and dropping off early, starting from the bottom of the plant.",
+      "Stems and flowers drying and dying in severe cases.",
+      "Reductions in fruit size and yield due to heavy leaf loss."
+    ],
+    "summary": "Prune lower leaves to improve airflow, space plants widely, avoid overhead watering, and spray copper fungicides if severe.",
+    "steps": [
+      "Prune and destroy infected lower leaves to improve air circulation and reduce humidity around the base of the plant.",
+      "Water plants at the base early in the morning using drip or basin watering; do not wet the leaves.",
+      "If the disease is spreading, spray a protectant fungicide like copper oxychloride (mix 3 grams per liter of water) or chlorothalonil.",
+      "Always sanitize pruning shears or cutlasses with soap or a 10 percent bleach solution after working on infected rows.",
+      "Always follow the product label, wear protective clothing, and consult your local agricultural extension officer."
+    ],
+    "prevention": [
+      "Plant resistant or tolerant tomato varieties recommended for humid tropical zones.",
+      "Ensure proper planting spacing to allow wind to dry the leaves quickly after rain.",
+      "Clean and disinfect all stakes, nursery trays, and tools with bleach after each harvest.",
+      "Rotate tomatoes with non-host crops like maize or cowpeas for at least one year."
+    ],
+    "sources": [
+      "CABI Compendium, Passalora fulva (tomato leaf mould), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/24580",
+      "Warwick Crop Centre, Tomato Leaf Mold (Passalora fulva) Resource List, 2022, https://warwick.ac.uk/fac/sci/lifesci/wcc/fpknowledgehub/protectedvegetables/tomatoes/tomatodisease/leafmould/"
+    ],
+    "agronomy": "Tomato leaf mold is caused by the biotrophic fungus Passalora fulva (formerly Fulvia fulva or Cladosporium fulvum). It is a major foliar disease of tomatoes, particularly under conditions of high relative humidity (above 85%) and moderate to warm temperatures, which are highly characteristic of greenhouses, hoophouses, and dense field plantings in tropical climates. The fungus infects the leaves through stomatal openings, producing pale green or yellow chlorotic spots on the upper leaf surface. Beneath these spots, on the lower leaf surface, the fungus produces a dense, velvety olive-green to purple-brown spore mass. Progressive defoliation reduces photosynthetic capacity, leading to significant fruit yield losses. Spores are easily dispersed by wind and can remain viable for several months in dry conditions.",
+    "confidence": "high — well-characterized foliar pathogen; diagnostic symptoms are highly distinct under humid conditions."
+  },
+  "tomato-septoria-leaf-spot": {
+    "name": "Tomato Septoria Leaf Spot",
+    "scientific": "Septoria lycopersici",
+    "severity": "Moderate",
+    "description": "A destructive fungal disease that spreads rapidly during rainy seasons via water splash. It causes numerous small spots with grey centers and dark borders on the lower leaves. Severe defoliation slows growth and exposes fruits to sunscald.",
+    "symptoms": [
+      "Numerous small, round spots (1.5 to 3 mm wide) on the lower leaves first.",
+      "Spots have light grey or tan centers and dark brown borders.",
+      "Tiny black specks (pimple-like pycnidia) inside the grey center of the spots.",
+      "Leaves turning yellow, drying up, and dropping off early.",
+      "Small spots appearing on stems, leaf stalks, and flower stalks in severe cases."
+    ],
+    "summary": "Practice deep ploughing, stake and mulch plants to prevent soil splash, and apply copper or chlorothalonil fungicides.",
+    "steps": [
+      "Prune and destroy infected lower leaves as soon as you see the grey-centered spots.",
+      "Mulch the soil with clean dry straw to create a barrier that stops soil spores from splashing onto leaves during rains.",
+      "Deeply plough the soil before planting to bury and break up infected crop residues.",
+      "Spray a protective fungicide like copper oxychloride (mix 3 grams per liter of water), chlorothalonil, or mancozeb at the first sign of disease.",
+      "Always follow the safety instructions on the product label, wear protective clothing, and consult your local extension officer."
+    ],
+    "prevention": [
+      "Use certified disease-free seeds or perform a hot water seed treatment (50°C for 25 minutes).",
+      "Rotate tomatoes with non-solanaceous crops (avoid potatoes, eggplants, and peppers) for at least two years.",
+      "Avoid working on or weeding the tomato field when leaves are wet to prevent spreading the fungus.",
+      "Remove and burn all old crop residues and solanaceous weeds from around the farm after harvest."
+    ],
+    "sources": [
+      "CABI Compendium, Septoria lycopersici (leaf spot of tomato), 2021, https://www.cabidigitallibrary.org/doi/full/10.1079/cabicompendium/49676",
+      "CABI Plantwise, Septoria on Tomato Factsheet for Farmers, 2013, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20137804217"
+    ],
+    "confidence": "high — common in high-rainfall regions of Ghana; easily identified by grey centers and black specks."
+  },
+  "tomato-yellow-leaf-curl": {
+    "name": "Tomato Yellow Leaf Curl",
+    "scientific": "Tomato yellow leaf curl virus",
+    "severity": "High",
+    "description": "A highly destructive viral begomovirus of tomatoes persistently transmitted by the whitefly Bemisia tabaci. It causes severe upward leaf curling, stunting, and bushy growth. Early-stage infections cause total flower abortion and complete yield loss.",
+    "symptoms": [
+      "Leaves remaining small and rolling upward and inward at the margins to form a cup shape.",
+      "Yellowing (chlorosis) between the veins and along the leaf borders.",
+      "Plants remaining highly stunted and short, looking bushy or 'broccoli-like'.",
+      "Flowers drying up and falling off early (abortion), preventing fruit set.",
+      "Tiny, dusty-white flies (whiteflies) flying off the leaves when you shake the plant."
+    ],
+    "summary": "Plant tolerant varieties, rogue infected seedlings immediately in closed plastic bags, and manage whitefly vectors with soap or neem extract.",
+    "steps": [
+      "Inspect your field daily; if you see a young plant showing leaf curling, pull it out immediately (roguing).",
+      "Place the uprooted sick plant directly into a plastic bag in the field so whiteflies do not escape, then carry it away and burn it.",
+      "Spray neem seed extract (mix 60 ml in 20 liters of water) or spray soapy water in the morning to kill whiteflies.",
+      "If whiteflies are very numerous (shaking 10 plants causes many to fly), spray a recommended insecticide like thiamethoxam.",
+      "Strictly observe the safety pre-harvest interval (7 days for thiamethoxam), wear protective gear, and consult an extension officer."
+    ],
+    "prevention": [
+      "Grow certified tolerant tomato varieties (like Tengeru 97) recommended for your region.",
+      "Use insect-proof fine mesh screens to protect young seedlings in the nursery from whitefly attacks.",
+      "Never plant new tomato fields next to or downwind of older infected tomato or pepper fields.",
+      "Uproot and destroy all volunteer tomato plants and solanaceous weeds around your farm."
+    ],
+    "sources": [
+      "CABI Plantwise, Tomato yellow leaf curl virus Factsheet for Farmers, 2013, https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20137803411",
+      "EPPO, Tomato yellow leaf curl bigeminivirus A2 Quarantine Pest Datasheet, 1996, https://gd.eppo.int/download/file/717_datasheet_TYLCV0.pdf"
+    ],
+    "confidence": "high — severe viral constraint in Ghana; vector management and roguing protocols are highly standardized."
+  }
+}

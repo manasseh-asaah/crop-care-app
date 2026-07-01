@@ -1,0 +1,306 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, Wind } from 'lucide-react-native';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useReducedMotion } from '@/core/hooks/useReducedMotion';
+import { gradients, severityColors } from '@/core/theme/tokens';
+import { useTheme } from '@/core/theme/useTheme';
+import type { Scan } from '@/core/types';
+import { FloraMascot } from '@/core/ui/FloraMascot';
+import { PressableScale } from '@/core/ui/PressableScale';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { summarize } from '@/features/diagnosis/content';
+import { useDrawer } from '@/features/drawer/DrawerContext';
+import { useWeather } from '@/features/enrichment/useWeather';
+import { listScans } from '@/lib/db';
+
+function displayName(email: string | undefined): string | null {
+  if (!email) return null;
+  const handle = email.split('@')[0].split(/[._-]/)[0];
+  return handle ? handle.charAt(0).toUpperCase() + handle.slice(1) : null;
+}
+
+const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
+
+function timeLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function greetingKey() {
+  const h = new Date().getHours();
+  if (h < 12) return 'morning';
+  if (h < 17) return 'afternoon';
+  return 'evening';
+}
+
+function StaggerCard({ delay, children }: { delay: number; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const o = useRef(new Animated.Value(0)).current;
+  const y = useRef(new Animated.Value(20)).current;
+  useEffect(() => {
+    if (reduced) {
+      o.setValue(1);
+      y.setValue(0);
+      return;
+    }
+    const tm = setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(o, { toValue: 1, duration: 400, useNativeDriver: true }),
+        Animated.spring(y, { toValue: 0, friction: 8, tension: 60, useNativeDriver: true }),
+      ]).start();
+    }, delay);
+    return () => clearTimeout(tm);
+  }, [delay, o, y, reduced]);
+  return <Animated.View style={{ opacity: o, transform: [{ translateY: y }] }}>{children}</Animated.View>;
+}
+
+export default function Home() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const t = useTheme();
+  const c = t.colors;
+  const drawer = useDrawer();
+  const { t: tx } = useTranslation();
+  const tips = tx('home.tips', { returnObjects: true }) as string[];
+  const [crop, setCrop] = useState('all');
+  const [tip, setTip] = useState(0);
+  const [scans, setScans] = useState<Scan[]>([]);
+  const weather = useWeather();
+  const { session } = useAuth();
+  const owner = session.userId ?? 'guest';
+  const tipOpacity = useRef(new Animated.Value(1)).current;
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      listScans(owner).then((s) => {
+        if (active) setScans(s);
+      });
+      return () => {
+        active = false;
+      };
+    }, [owner]),
+  );
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      Animated.timing(tipOpacity, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
+        setTip((p) => (p + 1) % tips.length);
+        Animated.timing(tipOpacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
+      });
+    }, 5000);
+    return () => clearInterval(id);
+  }, [tipOpacity, tips.length]);
+
+  const card = {
+    backgroundColor: c.surface,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: t.dark ? 1 : 0,
+    borderColor: c.border,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: t.dark ? 0 : 0.05,
+    shadowRadius: 8,
+    elevation: t.dark ? 0 : 2,
+  } as const;
+
+  const w = weather.data;
+  const temp = w?.temperatureC != null ? `${w.temperatureC}°C` : '—';
+  const conditionLine = w?.conditionKey
+    ? `${tx(`weather.conditions.${w.conditionKey}`)}${w.feelsLikeC != null ? ` · ${tx('weather.feelsLike', { temp: w.feelsLikeC })}` : ''}`
+    : tx('weather.conditions.unknown');
+  const humidityLabel = w?.humidity != null ? `${w.humidity}%` : '—';
+  const windLabel = w?.windKph != null ? `${w.windKph}km/h` : '—';
+  const highHumidity = (w?.humidity ?? 0) >= 80;
+
+  // Real stats + crop-filtered recents from the account's scans.
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const items = scans.map((s) => ({ scan: s, sum: summarize(s) }));
+  const scansToday = items.filter((x) => new Date(x.scan.createdAt) >= startOfToday).length;
+  const alertCount = items.filter((x) => x.sum.severity === 'high').length;
+  const healthyCount = items.filter((x) => x.sum.severity === 'good').length;
+  const healthLabel = items.length === 0 ? '—' : `${Math.round((healthyCount / items.length) * 100)}%`;
+  const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
+
+  const greetingText = tx(`home.greeting.${greetingKey()}`);
+  const name = displayName(session.email);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style="light" />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+        <LinearGradient colors={gradients.header} style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <PressableScale onPress={drawer.toggle} accessibilityLabel={tx('a11y.openMenu')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+              <Menu size={22} color="#FFFFFF" />
+            </PressableScale>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              {name ? (
+                <>
+                  <Text style={{ color: 'rgba(255,255,255,0.8)', fontFamily: 'Inter_500Medium', fontSize: 14 }}>{greetingText}</Text>
+                  <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 24 }} numberOfLines={1}>{name}</Text>
+                </>
+              ) : (
+                <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22 }}>{greetingText}</Text>
+              )}
+            </View>
+            <PressableScale accessibilityLabel={tx('a11y.notifications')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+              <Bell size={20} color="#FFFFFF" />
+            </PressableScale>
+          </View>
+
+          <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, marginTop: 18, padding: 14 }}>
+            <Stat label={tx('home.stats.health')} value={healthLabel} />
+            <Divider />
+            <Stat label={tx('home.stats.scansToday')} value={String(scansToday)} />
+            <Divider />
+            <Stat label={tx('home.stats.alerts')} value={String(alertCount)} />
+          </View>
+        </LinearGradient>
+
+        <View style={{ padding: 20, gap: 18 }}>
+          <StaggerCard delay={100}>
+            <View style={card}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <FloraMascot size={60} expression="happy" />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>{tx('home.floraTip')}</Text>
+                  <Animated.Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, opacity: tipOpacity }}>
+                    {tips[tip]}
+                  </Animated.Text>
+                </View>
+              </View>
+            </View>
+          </StaggerCard>
+
+          <StaggerCard delay={200}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <PressableScale onPress={() => router.push('/scan')} haptic="medium" style={{ flex: 1 }}>
+                <LinearGradient colors={[c.primary, t.dark ? c.primaryDark : '#15803D']} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
+                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                    <ScanLine size={24} color="#FFFFFF" />
+                  </View>
+                  <View>
+                    <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 18 }}>{tx('home.scanLeaf')}</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>{tx('home.diagnoseSeconds')}</Text>
+                  </View>
+                </LinearGradient>
+              </PressableScale>
+              <View style={{ flex: 1, gap: 12 }}>
+                <MiniAction title={tx('home.history')} onPress={() => router.push('/history')} />
+                <MiniAction title={tx('home.insights')} onPress={() => router.push('/insights')} />
+              </View>
+            </View>
+          </StaggerCard>
+
+          <StaggerCard delay={300}>
+            <View style={card}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Cloud size={26} color={c.info} />
+                  <View>
+                    <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22 }}>{temp}</Text>
+                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{conditionLine}</Text>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', gap: 16 }}>
+                  <WeatherStat icon={<Droplets size={16} color={c.info} />} value={humidityLabel} />
+                  <WeatherStat icon={<Wind size={16} color={c.info} />} value={windLabel} />
+                </View>
+              </View>
+              {highHumidity && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
+                  <AlertTriangle size={16} color={c.warning} />
+                  <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
+                    {tx('weather.risk')}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </StaggerCard>
+
+          <StaggerCard delay={400}>
+            <View style={{ gap: 12 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('home.recentDetections')}</Text>
+                <Pressable onPress={() => router.push('/history')}>
+                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('common.seeAll')}</Text>
+                </Pressable>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
+                {CROPS.map((cr) => (
+                  <Pressable key={cr} onPress={() => setCrop(cr)}>
+                    <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
+                      <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx(`crops.${cr}`)}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              {recent.length === 0 ? (
+                <View style={{ ...card, alignItems: 'center', paddingVertical: 22 }}>
+                  <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, textAlign: 'center' }}>{tx(crop === 'all' ? 'home.recentEmpty' : 'home.recentEmptyCrop')}</Text>
+                </View>
+              ) : (
+                recent.map(({ scan, sum }) => {
+                  const sc = severityColors(sum.severity, c);
+                  return (
+                    <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+                      <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 24 }}>{sum.emoji}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{sum.name}</Text>
+                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{sum.crop} · {timeLabel(scan.createdAt)}</Text>
+                      </View>
+                      <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                        <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${sum.severity}`)}</Text>
+                      </View>
+                      <ChevronRight size={18} color={c.textFaint} />
+                    </PressableScale>
+                  );
+                })
+              )}
+            </View>
+          </StaggerCard>
+        </View>
+      </ScrollView>
+    </View>
+  );
+
+  function Stat({ label, value }: { label: string; value: string }) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20 }}>{value}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{label}</Text>
+      </View>
+    );
+  }
+
+  function Divider() {
+    return <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.18)' }} />;
+  }
+
+  function WeatherStat({ icon, value }: { icon: ReactNode; value: string }) {
+    return (
+      <View style={{ alignItems: 'center', gap: 3 }}>
+        {icon}
+        <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>{value}</Text>
+      </View>
+    );
+  }
+
+  function MiniAction({ title, onPress }: { title: string; onPress: () => void }) {
+    return (
+      <PressableScale onPress={onPress} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', minHeight: 70 }}>
+        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+      </PressableScale>
+    );
+  }
+}

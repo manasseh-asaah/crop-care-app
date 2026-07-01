@@ -1,0 +1,281 @@
+{
+  "tabs": {
+    "home": "Home",
+    "scan": "Scan",
+    "insights": "Insights",
+    "history": "History"
+  },
+  "common": {
+    "seeAll": "See all",
+    "cancel": "Cancel"
+  },
+  "share": {
+    "header": "🌱 Crop Care diagnosis",
+    "footer": "Diagnosed with Crop Care — the offline crop disease scanner."
+  },
+  "severity": {
+    "high": "High",
+    "moderate": "Moderate",
+    "good": "Good"
+  },
+  "startup": {
+    "tagline": "Your smart farming companion",
+    "badge": "🌾 Powered by Advanced AI Models"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "slides": [
+      {
+        "title": "Meet Flora",
+        "body": "Your smart farming companion — here to keep your crops healthy.",
+        "cta": "Next",
+        "pills": ["AI-powered", "Works offline", "Free to use"]
+      },
+      {
+        "title": "Scan any leaf",
+        "body": "Point your camera at an affected leaf and get a diagnosis in seconds.",
+        "cta": "Next",
+        "pills": ["5 crops", "20+ diseases", "On-device"]
+      },
+      {
+        "title": "Weather-smart advice",
+        "body": "Treatment tuned to your local weather and the season you’re in.",
+        "cta": "Next",
+        "pills": ["Local weather", "Seasonal tips", "Smart alerts"]
+      },
+      {
+        "title": "In your language",
+        "body": "Use Crop Care in the language you speak best.",
+        "cta": "Start growing 🌱",
+        "pills": ["English", "Twi", "Ewe · Ga · more"]
+      }
+    ]
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "stats": {
+      "health": "Health",
+      "scansToday": "Scans today",
+      "alerts": "Alerts"
+    },
+    "floraTip": "FLORA’S TIP",
+    "tips": [
+      "Scan leaves in morning light for the clearest photos.",
+      "Remove infected leaves early to slow disease spread.",
+      "Rotate crops each season to keep soil healthy.",
+      "High humidity raises blight risk — check the weather card."
+    ],
+    "scanLeaf": "Scan a leaf",
+    "diagnoseSeconds": "Diagnose in seconds",
+    "history": "History",
+    "insights": "Insights",
+    "recentDetections": "Recent detections",
+    "recentEmpty": "No scans yet — scan a leaf to begin.",
+    "recentEmptyCrop": "No scans for this crop yet."
+  },
+  "crops": {
+    "all": "All",
+    "cashew": "Cashew",
+    "cassava": "Cassava",
+    "maize": "Maize",
+    "tomato": "Tomato",
+    "cocoa": "Cocoa"
+  },
+  "scan": {
+    "permissionTitle": "Camera access",
+    "permissionBody": "Crop Care needs your camera to scan leaves and diagnose disease.",
+    "allowCamera": "Allow camera",
+    "coachGetClose": "Get close — fill the frame with one leaf",
+    "holdSteady": "Hold steady",
+    "lightLens": "Good light · clean lens",
+    "analyzing": "Analyzing leaf…",
+    "failed": "Couldn’t analyze that image. Try again."
+  },
+  "insights": {
+    "title": "Insights",
+    "periods": ["7 Days", "30 Days", "3 Months"],
+    "healthScore": "Farm health score",
+    "healthyCrops": "Healthy scans",
+    "atRisk": "Disease found",
+    "diseaseTrends": "Disease trends",
+    "cases": "{{count}} cases",
+    "recommendedActions": "Recommended actions",
+    "empty": "No scans in this period yet. Scan a few leaves and your farm insights will build up here.",
+    "noDisease": "No disease detected in this period 🎉",
+    "actions": {
+      "trendUpTitle": "Check your {{crop}}",
+      "trendUpBody": "{{name}} is rising: {{count}} cases in this period.",
+      "monitorTitle": "Keep an eye on {{crop}}",
+      "monitorBody": "{{name}} was your most detected problem: {{count}} cases.",
+      "humidityTitle": "High humidity today",
+      "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely on your next farm walk."
+    }
+  },
+  "history": {
+    "title": "History",
+    "searchPlaceholder": "Search scans",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "empty": "No scans yet — scan a leaf to get started."
+  },
+  "disease": {
+    "confidence": "Confidence",
+    "affected": "Affected",
+    "status": "Status",
+    "healthy": "Healthy",
+    "active": "Active",
+    "leaf": "Leaf",
+    "crop": "Crop",
+    "overview": "Overview",
+    "science": "The science",
+    "symptoms": "Symptoms",
+    "actionsToTake": "Actions to take",
+    "recommendedPlan": "Recommended plan",
+    "prevention": "Prevention",
+    "confidenceHint": "How sure the app is about this result. Below 70%, treat it as a guess and rescan with a clearer photo.",
+    "deleteTitle": "Delete this scan?",
+    "deleteBody": "This removes the scan from your history and backup. It cannot be undone.",
+    "deleteConfirm": "Delete",
+    "rejectedTitle": "Not recognized",
+    "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
+    "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result.",
+    "disclaimer": "Guidance only — always follow product labels and consult your local agricultural extension officer."
+  },
+  "auth": {
+    "signInTitle": "Welcome back",
+    "signUpTitle": "Create your account",
+    "signInSubtitle": "Sign in to back up and sync your scans.",
+    "signUpSubtitle": "Sign up to back up and sync your scans across devices.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "toggleToSignUp": "New here? Create an account",
+    "toggleToSignIn": "Already have an account? Sign in",
+    "continueGuest": "Continue as guest",
+    "invalidEmail": "Enter a valid email address.",
+    "weakPassword": "Password must be at least 6 characters.",
+    "error": "Something went wrong. Check your details and try again."
+  },
+  "drawer": {
+    "guest": "Guest",
+    "signInPrompt": "Sign in to sync your scans",
+    "synced": "Backed up & synced",
+    "signIn": "Sign in",
+    "appearance": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "more": "More",
+    "help": "Help & support",
+    "about": "About Crop Care",
+    "signOut": "Sign out",
+    "version": "Crop Care v1.0.0"
+  },
+  "languages": {
+    "en": "English",
+    "tw": "Twi",
+    "ee": "Ewe",
+    "gaa": "Ga",
+    "dag": "Dagbani",
+    "ha": "Hausa"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  },
+  "a11y": {
+    "openMenu": "Open menu",
+    "notifications": "Notifications",
+    "closeCamera": "Close camera",
+    "chooseFromGallery": "Choose from gallery",
+    "scanLeaf": "Scan leaf",
+    "goBack": "Go back",
+    "shareDiagnosis": "Share diagnosis",
+    "filterScans": "Filter scans",
+    "toggleTorch": "Toggle flashlight",
+    "deleteScan": "Delete scan"
+  },
+  "feedback": {
+    "question": "Was this correct?",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "unsure": "Not sure",
+    "thanks": "Thanks — your feedback helps improve Crop Care."
+  },
+  "weather": {
+    "feelsLike": "feels {{temp}}°",
+    "risk": "High humidity — blight risk is elevated. Watch for early signs.",
+    "conditions": {
+      "clear": "Clear",
+      "partlyCloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "showers": "Showers",
+      "thunderstorm": "Thunderstorm",
+      "unknown": "—"
+    }
+  },
+  "premium": {
+    "title": "Crop Care Premium",
+    "subtitle": "More power for your farm, coming soon.",
+    "drawerHint": "See what's coming",
+    "comingSoon": "Coming soon",
+    "freePromise": "The core scan and treatment advice stay free, always. Premium adds extra tools on top.",
+    "cta": "Not available yet",
+    "benefits": {
+      "fullPlant": { "title": "Full-plant scans", "body": "Diagnose the whole plant at once, not just a single leaf." },
+      "multiDisease": { "title": "Multiple diseases per leaf", "body": "Catch more than one problem in the same photo." },
+      "cloudDiagnosis": { "title": "Advanced cloud diagnosis", "body": "A stronger model for tricky or uncertain cases." },
+      "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
+    }
+  },
+  "help": {
+    "title": "Help & support",
+    "topics": {
+      "scanning": {
+        "title": "Getting a good scan",
+        "body": "Get close so one leaf fills the frame, use good daylight, and hold the phone steady. Rescan with a clearer photo if the result says it is unsure."
+      },
+      "offline": {
+        "title": "Works without internet",
+        "body": "Scanning and treatment advice work fully offline. Internet adds live weather and advice tuned to today's conditions."
+      },
+      "languages": {
+        "title": "Languages",
+        "body": "Change the app language from the menu. More Ghanaian languages are on the way."
+      },
+      "privacy": {
+        "title": "Your data",
+        "body": "Your scans stay on your phone. Signing in backs them up to your account. Sharing scans to improve the app is off unless you turn it on."
+      }
+    },
+    "contactTitle": "Still stuck?",
+    "contactEmail": "asaahmanasseh@yahoo.com"
+  },
+  "about": {
+    "appName": "Crop Care",
+    "paragraphs": [
+      "Crop Care helps Ghanaian farmers spot crop diseases early. Point your camera at a leaf and the app diagnoses it in seconds, right on your phone, no internet needed.",
+      "It covers cashew, cassava, cocoa, maize and tomato, and gives treatment steps grounded in an agronomic knowledge base, tuned to your local weather and season when you are online.",
+      "Built in Ghana, for Ghanaian farms."
+    ],
+    "copyright": "© 2026 Manasseh Asaah"
+  },
+  "consent": {
+    "section": "Improve Crop Care",
+    "title": "Share my scans",
+    "body": "Send your leaf photos and diagnoses to help improve the model. Off by default; change it anytime.",
+    "inlineAsk": "Share your scans to help Crop Care get better at spotting diseases.",
+    "turnOn": "Turn on"
+  }
+}

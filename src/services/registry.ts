@@ -1,0 +1,53 @@
+// The single place adapters are wired. Features import services from here, never
+// a provider SDK directly. Pass overrides in tests to inject fakes.
+
+import { LocalAnalyticsAdapter } from './analytics/adapters/LocalAnalyticsAdapter';
+import type { AnalyticsService } from './analytics/AnalyticsService';
+import { SupabaseAuthAdapter } from './auth/adapters/SupabaseAuthAdapter';
+import type { AuthService } from './auth/AuthService';
+import type { DiagnosisService } from './diagnosis/DiagnosisService';
+import { OnDeviceTFLiteAdapter } from './diagnosis/adapters/OnDeviceTFLiteAdapter';
+import { LocalFreeTierAdapter } from './entitlement/adapters/LocalFreeTierAdapter';
+import type { EntitlementService } from './entitlement/EntitlementService';
+import { CloudFeedbackAdapter } from './feedback/adapters/CloudFeedbackAdapter';
+import type { FeedbackService } from './feedback/FeedbackService';
+import { HybridSolutionAdapter } from './solution/adapters/HybridSolutionAdapter';
+import { OfflineKBAdapter } from './solution/adapters/OfflineKBAdapter';
+import { OnlineLLMAdapter } from './solution/adapters/OnlineLLMAdapter';
+import type { SolutionService } from './solution/SolutionService';
+import { SupabaseSyncAdapter } from './sync/adapters/SupabaseSyncAdapter';
+import type { SyncService } from './sync/SyncService';
+import { OpenMeteoAdapter } from './weather/adapters/OpenMeteoAdapter';
+import type { WeatherService } from './weather/WeatherService';
+
+export interface Services {
+  diagnosis: DiagnosisService;
+  feedback: FeedbackService;
+  weather: WeatherService;
+  solution: SolutionService;
+  analytics: AnalyticsService;
+  entitlement: EntitlementService;
+  auth: AuthService;
+  sync: SyncService;
+  // translation, market: wired in across later phases.
+}
+
+let services: Services | null = null;
+
+export function initServices(overrides?: Partial<Services>): Services {
+  services = {
+    diagnosis: overrides?.diagnosis ?? new OnDeviceTFLiteAdapter(),
+    feedback: overrides?.feedback ?? new CloudFeedbackAdapter(),
+    weather: overrides?.weather ?? new OpenMeteoAdapter(),
+    solution: overrides?.solution ?? new HybridSolutionAdapter(new OnlineLLMAdapter(), new OfflineKBAdapter()),
+    analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),
+    entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
+    auth: overrides?.auth ?? new SupabaseAuthAdapter(),
+    sync: overrides?.sync ?? new SupabaseSyncAdapter(),
+  };
+  return services;
+}
+
+export function getServices(): Services {
+  return services ?? initServices();
+}
