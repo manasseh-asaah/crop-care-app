@@ -4,6 +4,7 @@
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 
 import type { DiagnosisResult, Detection } from '../../../core/types';
+import { crash } from '../../../lib/crash';
 import { preprocess } from '../../../features/scan/preprocess';
 import calibrationRaw from '../calibration.json';
 import { argmax, averageProbs, calibrate } from '../math';
@@ -77,7 +78,8 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
         return { status: 'uncertain', detections: [detection], reason: 'low-specialist-confidence', routerConfidence: r.confidence };
       }
       return { status: 'ok', detections: [detection], routerConfidence: r.confidence };
-    } catch {
+    } catch (e) {
+      crash.captureException(e, { where: 'diagnose' });
       return { status: 'error', detections: [], reason: 'inference-failed' };
     }
   }

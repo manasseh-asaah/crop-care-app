@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import type { Scan as ScanRecord } from '@/core/types';
+import { crash } from '@/lib/crash';
 import { insertScan, newId } from '@/lib/db';
 import { getServices } from '@/services/registry';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
@@ -69,7 +70,8 @@ export default function Scan() {
       getServices().sync.syncNow().catch(() => {}); // backs up when signed in; no-op as guest
       setScanning(false);
       router.push(`/disease/${scan.id}`);
-    } catch {
+    } catch (e) {
+      crash.captureException(e, { where: 'runDiagnosis' });
       setScanning(false);
       setErrorMsg(tx('scan.failed'));
       getServices().analytics.track('scan_failed', { reason: 'exception' });
