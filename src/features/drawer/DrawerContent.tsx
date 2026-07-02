@@ -16,6 +16,9 @@ import { LanguageSheet, type LangOption } from './LanguageSheet';
 // Endonyms (a language's own name) stay untranslated; display labels come from i18n.
 const NATIVE: Record<string, string> = { en: 'English', ee: 'Eʋegbe', gaa: 'Gã' };
 const LANG_CODES = ['en', 'tw', 'ee', 'gaa', 'dag', 'ha'];
+// Locales with a real translation bundle. Others show as "coming soon" until the
+// Khaya-translated bundles land.
+const AVAILABLE = new Set(['en']);
 
 const MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
@@ -53,7 +56,7 @@ export function DrawerContent() {
     router.push(path);
   }
 
-  const languages: LangOption[] = LANG_CODES.map((code) => ({ code, label: tx(`languages.${code}`), native: NATIVE[code] }));
+  const languages: LangOption[] = LANG_CODES.map((code) => ({ code, label: tx(`languages.${code}`), native: NATIVE[code], available: AVAILABLE.has(code) }));
   const panelW = width * 0.74;
   const currentLang = tx(`languages.${language}`);
   const sectionLabel = { color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 8 } as const;

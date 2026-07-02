@@ -10,6 +10,7 @@ export interface LangOption {
   code: string;
   label: string;
   native?: string;
+  available?: boolean;
 }
 
 interface Props {
@@ -43,22 +44,29 @@ export function LanguageSheet({ visible, languages, current, onSelect, onClose }
         <ScrollView showsVerticalScrollIndicator={false}>
           {languages.map((l) => {
             const active = l.code === current;
+            const available = l.available !== false;
             return (
               <PressableScale
                 key={l.code}
                 scaleTo={0.99}
+                disabled={!available}
                 onPress={() => {
                   onSelect(l.code);
                   onClose();
                 }}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 15, paddingHorizontal: 20 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 15, paddingHorizontal: 20, opacity: available ? 1 : 0.5 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: c.text, fontFamily: active ? 'Inter_600SemiBold' : 'Inter_400Regular', fontSize: 16 }}>{l.label}</Text>
                     {l.native && l.native !== l.label && (
                       <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{l.native}</Text>
                     )}
                   </View>
+                  {!available && (
+                    <View style={{ backgroundColor: c.surfaceAlt, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
+                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx('languages.soon')}</Text>
+                    </View>
+                  )}
                   {active && <Check size={20} color={c.primary} />}
                 </View>
               </PressableScale>
