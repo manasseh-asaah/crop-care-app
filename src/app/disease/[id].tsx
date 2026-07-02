@@ -13,6 +13,7 @@ import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useAppStore } from '@/core/store/appStore';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan, ScanFeedback, TreatmentPlan } from '@/core/types';
+import { CropIcon } from '@/core/ui/CropIcon';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { contentFor } from '@/features/diagnosis/content';
@@ -245,12 +246,12 @@ export default function DiseaseDetail() {
               style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
             />
             <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-            <View style={{ position: 'absolute', bottom: 34, left: 20, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Text style={{ fontSize: 22 }}>{info.emoji}</Text>
+            <View style={{ position: 'absolute', bottom: 34, left: 20, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 18, padding: 7 }}>
+              <CropIcon crop={crop} size={26} tile={false} />
             </View>
           </>
         ) : (
-          <Text style={{ fontSize: 104 }}>{info.emoji}</Text>
+          <CropIcon crop={crop} size={116} tile={false} />
         )}
         {/* Flora reacting, overlapping the sheet edge */}
         <View style={{ position: 'absolute', bottom: 0, right: 24 }}>

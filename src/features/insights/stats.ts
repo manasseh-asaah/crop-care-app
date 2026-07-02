@@ -8,7 +8,6 @@ import { summarize } from '../diagnosis/content';
 
 export interface TrendRow {
   key: string;
-  emoji: string;
   name: string;
   crop: string;
   cases: number;
@@ -36,11 +35,11 @@ interface WindowStats {
   assessed: number;
   healthy: number;
   diseased: number;
-  byDisease: Map<string, { emoji: string; name: string; crop: string; cases: number; severity: Severity }>;
+  byDisease: Map<string, { name: string; crop: string; cases: number; severity: Severity }>;
 }
 
 function statsFor(scans: Scan[]): WindowStats {
-  const byDisease = new Map<string, { emoji: string; name: string; crop: string; cases: number; severity: Severity }>();
+  const byDisease = new Map<string, { name: string; crop: string; cases: number; severity: Severity }>();
   let healthy = 0;
   let diseased = 0;
   for (const scan of scans) {
@@ -54,7 +53,7 @@ function statsFor(scans: Scan[]): WindowStats {
     const key = `${s.crop.toLowerCase()}|${s.name.toLowerCase()}`;
     const row = byDisease.get(key);
     if (row) row.cases += 1;
-    else byDisease.set(key, { emoji: s.emoji, name: s.name, crop: s.crop, cases: 1, severity: s.severity });
+    else byDisease.set(key, { name: s.name, crop: s.crop, cases: 1, severity: s.severity });
   }
   return { assessed: healthy + diseased, healthy, diseased, byDisease };
 }
@@ -80,7 +79,6 @@ export function computeInsights(scans: Scan[], periodDays: number, now: Date = n
   const trends: TrendRow[] = [...cur.byDisease.entries()]
     .map(([key, row]) => ({
       key,
-      emoji: row.emoji,
       name: row.name,
       crop: row.crop,
       cases: row.cases,

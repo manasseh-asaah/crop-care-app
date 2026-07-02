@@ -9,7 +9,7 @@ export const HUMIDITY_ALERT_THRESHOLD = 80;
 
 export type FarmAlert =
   | { kind: 'humidity'; humidity: number }
-  | { kind: 'trend'; crop: string; name: string; emoji: string; cases: number; delta: number };
+  | { kind: 'trend'; crop: string; name: string; cases: number; delta: number };
 
 export function deriveAlerts(scans: Scan[], weather?: EnvironmentContext, now: Date = new Date()): FarmAlert[] {
   const alerts: FarmAlert[] = [];
@@ -19,7 +19,7 @@ export function deriveAlerts(scans: Scan[], weather?: EnvironmentContext, now: D
   }
   for (const t of computeInsights(scans, 7, now).trends) {
     if (t.delta > 0) {
-      alerts.push({ kind: 'trend', crop: t.crop, name: t.name, emoji: t.emoji, cases: t.cases, delta: t.delta });
+      alerts.push({ kind: 'trend', crop: t.crop, name: t.name, cases: t.cases, delta: t.delta });
     }
   }
   return alerts;

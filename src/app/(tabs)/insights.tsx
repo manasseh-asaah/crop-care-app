@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
+import { CropIcon } from '@/core/ui/CropIcon';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useWeather } from '@/features/enrichment/useWeather';
@@ -128,7 +129,7 @@ export default function Insights() {
                   const sc = severityColors(row.severity, c);
                   return (
                     <View key={row.key} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-                      <Text style={{ fontSize: 24 }}>{row.emoji}</Text>
+                      <CropIcon crop={row.crop} size={42} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{row.name}</Text>
                         <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.cases', { count: row.cases })}</Text>
