@@ -13,6 +13,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { deriveAlerts } from '@/features/alerts/alerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
@@ -124,7 +125,7 @@ export default function Home() {
   startOfToday.setHours(0, 0, 0, 0);
   const items = scans.map((s) => ({ scan: s, sum: summarize(s) }));
   const scansToday = items.filter((x) => new Date(x.scan.createdAt) >= startOfToday).length;
-  const alertCount = items.filter((x) => x.sum.severity === 'high').length;
+  const alertCount = deriveAlerts(scans, weather.data).length;
   const healthyCount = items.filter((x) => x.sum.severity === 'good').length;
   const healthLabel = items.length === 0 ? '—' : `${Math.round((healthyCount / items.length) * 100)}%`;
   const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
@@ -151,8 +152,11 @@ export default function Home() {
                 <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 22 }}>{greetingText}</Text>
               )}
             </View>
-            <PressableScale accessibilityLabel={tx('a11y.notifications')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+            <PressableScale onPress={() => router.push('/alerts')} accessibilityLabel={tx('a11y.notifications')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
               <Bell size={20} color="#FFFFFF" />
+              {alertCount > 0 && (
+                <View style={{ position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FCD34D', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)' }} />
+              )}
             </PressableScale>
           </View>
 
@@ -161,7 +165,9 @@ export default function Home() {
             <Divider />
             <Stat label={tx('home.stats.scansToday')} value={String(scansToday)} />
             <Divider />
-            <Stat label={tx('home.stats.alerts')} value={String(alertCount)} />
+            <Pressable onPress={() => router.push('/alerts')} accessibilityRole="button" accessibilityLabel={tx('alerts.title')} style={{ flex: 1 }}>
+              <Stat label={tx('home.stats.alerts')} value={String(alertCount)} />
+            </Pressable>
           </View>
         </LinearGradient>
 

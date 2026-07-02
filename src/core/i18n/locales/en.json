@@ -239,6 +239,14 @@
       "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
     }
   },
+  "alerts": {
+    "title": "Alerts",
+    "empty": "All calm. No risks on your farm right now — keep scanning to stay ahead.",
+    "humidityTitle": "High humidity ({{humidity}}%)",
+    "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely today.",
+    "trendTitle": "{{name}} is rising",
+    "trendBody": "More cases on your {{crop}} this week: {{count}} scans found it."
+  },
   "help": {
     "title": "Help & support",
     "topics": {
