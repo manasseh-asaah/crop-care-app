@@ -34,7 +34,7 @@ export default function About() {
 
         <View style={{ gap: 14, marginTop: 24 }}>
           {paragraphs.map((p) => (
-            <Text key={p} style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 14.5, lineHeight: 22 }}>{p}</Text>
+            <Text key={p} style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 22 }}>{p}</Text>
           ))}
         </View>
 

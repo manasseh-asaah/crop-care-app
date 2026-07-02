@@ -14,5 +14,7 @@ export interface DiagnosisCapabilities {
 
 export interface DiagnosisService {
   diagnose(input: DiagnosisInput): Promise<DiagnosisResult>;
+  /** Optional: preload whatever makes the first diagnose() fast (e.g. the router model). */
+  warmup?(): Promise<void>;
   readonly capabilities: DiagnosisCapabilities;
 }

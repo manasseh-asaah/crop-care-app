@@ -40,7 +40,7 @@ export default function Help() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(`help.topics.${key}.title`)}</Text>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13.5, lineHeight: 20, marginTop: 4 }}>{tx(`help.topics.${key}.body`)}</Text>
+              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 20, marginTop: 4 }}>{tx(`help.topics.${key}.body`)}</Text>
             </View>
           </View>
         ))}
@@ -48,7 +48,7 @@ export default function Help() {
         <View style={{ backgroundColor: c.surfaceAlt, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 }}>
           <Mail size={20} color={c.textMuted} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 14.5 }}>{tx('help.contactTitle')}</Text>
+            <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('help.contactTitle')}</Text>
             <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('help.contactEmail')}</Text>
           </View>
         </View>

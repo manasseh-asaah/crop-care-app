@@ -47,8 +47,8 @@ export default function Premium() {
                 <Icon size={22} color={c.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15.5 }}>{tx(`premium.benefits.${key}.title`)}</Text>
-                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13.5, lineHeight: 19, marginTop: 2 }}>{tx(`premium.benefits.${key}.body`)}</Text>
+                <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 16 }}>{tx(`premium.benefits.${key}.title`)}</Text>
+                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 2 }}>{tx(`premium.benefits.${key}.body`)}</Text>
               </View>
             </View>
           ))}
@@ -59,7 +59,7 @@ export default function Premium() {
             <Sparkles size={18} color={c.primary} />
             <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 16 }}>{tx('premium.comingSoon')}</Text>
           </View>
-          <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13.5, lineHeight: 20, textAlign: 'center' }}>{tx('premium.freePromise')}</Text>
+          <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 20, textAlign: 'center' }}>{tx('premium.freePromise')}</Text>
         </View>
 
         <View style={{ marginTop: 20, backgroundColor: c.border, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>

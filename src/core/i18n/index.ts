@@ -16,6 +16,7 @@ export function initI18n(): typeof i18n {
   const device = getLocales()[0]?.languageCode ?? 'en';
   const lng = (device in resources ? device : 'en') as AppLocale;
 
+  // eslint-disable-next-line import/no-named-as-default-member -- i18next's instance API is the default export
   i18n.use(initReactI18next).init({
     resources,
     lng,
