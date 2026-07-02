@@ -1,6 +1,10 @@
-// Pluggable crash reporter. Defaults to a safe console logger; a real reporter
-// (e.g. Sentry) is installed once at startup via setCrashReporter, so the rest of
-// the app only ever depends on this interface, never on a provider SDK.
+// Pluggable crash reporter. Sentry activates itself when a DSN is configured;
+// otherwise a safe console logger runs and the rest of the app only ever depends
+// on this interface, never on a provider SDK.
+
+import * as Sentry from '@sentry/react-native';
+
+import { config } from '../core/config';
 
 export interface CrashReporter {
   captureException(error: unknown, context?: Record<string, unknown>): void;
@@ -16,7 +20,21 @@ const consoleReporter: CrashReporter = {
   },
 };
 
+const sentryReporter: CrashReporter = {
+  captureException(error, context) {
+    Sentry.captureException(error, context ? { extra: context } : undefined);
+  },
+  captureMessage(message) {
+    Sentry.captureMessage(message);
+  },
+};
+
 let active: CrashReporter = consoleReporter;
+
+if (config.sentryDsn) {
+  Sentry.init({ dsn: config.sentryDsn, enableAutoSessionTracking: true });
+  active = sentryReporter;
+}
 
 export function setCrashReporter(reporter: CrashReporter): void {
   active = reporter;

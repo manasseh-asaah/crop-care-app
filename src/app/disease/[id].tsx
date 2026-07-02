@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, Trash2, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Animated, Easing, Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
@@ -17,6 +18,7 @@ import { PressableScale } from '@/core/ui/PressableScale';
 import { contentFor } from '@/features/diagnosis/content';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { deleteScan, getScanById } from '@/lib/db';
+import { deleteScanPhoto } from '@/lib/photos';
 import { getServices } from '@/services/registry';
 
 const HERO: Record<string, [string, string]> = {
@@ -48,6 +50,7 @@ export default function DiseaseDetail() {
   const [treatment, setTreatment] = useState<TreatmentPlan | null>(null);
   const [sciOpen, setSciOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
 
   const detection = scan?.result.detections[0];
   const crop = detection?.crop ?? 'Crop';
@@ -135,6 +138,32 @@ export default function DiseaseDetail() {
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
 
+  // Stop reading aloud when the screen goes away.
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
+  function onListen() {
+    Haptics.selectionAsync();
+    if (speaking) {
+      Speech.stop();
+      setSpeaking(false);
+      return;
+    }
+    const parts = [`${crop}. ${info.name}.`, info.description];
+    if (treatment) {
+      parts.push(treatment.summary, ...treatment.steps.map((s, i) => `Step ${i + 1}. ${s}`));
+    }
+    setSpeaking(true);
+    Speech.speak(parts.join(' '), {
+      onDone: () => setSpeaking(false),
+      onStopped: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    });
+  }
+
   async function onShare() {
     const lines = [tx('share.header'), `${crop}: ${info.name} (${info.confidence}% ${tx('disease.confidence').toLowerCase()})`];
     if (treatment) {
@@ -158,6 +187,7 @@ export default function DiseaseDetail() {
         onPress: async () => {
           if (!scan) return;
           await deleteScan(scan.id);
+          deleteScanPhoto(scan.imageUri).catch(() => {});
           getServices().sync.removeScan(scan.id).catch(() => {});
           router.back();
         },
@@ -234,6 +264,9 @@ export default function DiseaseDetail() {
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable onPress={onListen} accessibilityRole="button" accessibilityLabel={tx('a11y.readAloud')} style={[iconBtn, speaking && { backgroundColor: 'rgba(255,255,255,0.35)' }]}>
+              {speaking ? <VolumeX size={20} color="#FFFFFF" /> : <Volume2 size={20} color="#FFFFFF" />}
+            </Pressable>
             <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={tx('a11y.deleteScan')} style={iconBtn}>
               <Trash2 size={20} color="#FFFFFF" />
             </Pressable>

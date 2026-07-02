@@ -6,6 +6,7 @@ export const config = {
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   modelBundleDir: 'models',
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
+  sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   // Fallback location when device location is unavailable (Kumasi / KNUST).
   defaultLocation: { latitude: 6.6885, longitude: -1.6244 },
 } as const;

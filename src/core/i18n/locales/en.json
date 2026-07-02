@@ -220,7 +220,8 @@
     "shareDiagnosis": "Share diagnosis",
     "filterScans": "Filter scans",
     "toggleTorch": "Toggle flashlight",
-    "deleteScan": "Delete scan"
+    "deleteScan": "Delete scan",
+    "readAloud": "Read the result aloud"
   },
   "feedback": {
     "question": "Was this correct?",
