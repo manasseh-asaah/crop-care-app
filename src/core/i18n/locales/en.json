@@ -41,13 +41,13 @@
         "title": "Weather-smart advice",
         "body": "Treatment tuned to your local weather and the season you’re in.",
         "cta": "Next",
-        "pills": ["Local weather", "Seasonal tips", "Smart alerts"]
+        "pills": ["Local weather", "Seasonal tips", "Risk alerts"]
       },
       {
-        "title": "In your language",
-        "body": "Use Crop Care in the language you speak best.",
+        "title": "Made for your farm",
+        "body": "Clear advice in plain English, with more Ghanaian languages on the way.",
         "cta": "Start growing 🌱",
-        "pills": ["English", "Twi", "Ewe · Ga · more"]
+        "pills": ["Simple words", "Read aloud", "More languages soon"]
       }
     ]
   },
@@ -202,7 +202,8 @@
     "ee": "Ewe",
     "gaa": "Ga",
     "dag": "Dagbani",
-    "ha": "Hausa"
+    "ha": "Hausa",
+    "soon": "Soon"
   },
   "errors": {
     "title": "Something went wrong",
