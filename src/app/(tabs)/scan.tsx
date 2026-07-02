@@ -9,12 +9,14 @@ import { Camera, Flashlight, FlashlightOff, ImageIcon, X } from 'lucide-react-na
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import type { Scan as ScanRecord } from '@/core/types';
 import { crash } from '@/lib/crash';
 import { insertScan, newId } from '@/lib/db';
+import { persistScanPhoto } from '@/lib/photos';
 import { getServices } from '@/services/registry';
 import { assessImage } from '@/features/scan/quality/assessImage';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
@@ -36,8 +38,21 @@ export default function Scan() {
   const [torch, setTorch] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(0);
+  const zoomBase = useRef(0);
   const steady = useSteadiness();
   const sweep = useRef(new Animated.Value(0)).current;
+
+  // Two-finger pinch drives the camera zoom (capped: extreme zoom kills detail).
+  const pinch = Gesture.Pinch()
+    .runOnJS(true)
+    .onStart(() => {
+      zoomBase.current = zoom;
+    })
+    .onUpdate((e) => {
+      const next = zoomBase.current + (e.scale - 1) * 0.3;
+      setZoom(Math.min(0.5, Math.max(0, next)));
+    });
 
   // Turn the torch off when leaving the tab (the camera is released on blur too).
   useEffect(() => {
@@ -77,7 +92,9 @@ export default function Scan() {
         getServices().analytics.track('scan_failed', { reason: 'result_error' });
         return;
       }
-      const scan: ScanRecord = { id: newId(), createdAt: new Date().toISOString(), imageUri: uri, result, synced: false };
+      const id = newId();
+      const storedUri = await persistScanPhoto(uri, id);
+      const scan: ScanRecord = { id, createdAt: new Date().toISOString(), imageUri: storedUri, result, synced: false };
       await insertScan(scan);
       const det = result.detections[0];
       getServices().analytics.track('scan_succeeded', { crop: det?.crop ?? '', disease: det?.disease ?? '' });
@@ -154,6 +171,7 @@ export default function Scan() {
   const coach = steady ? tx('scan.coachGetClose') : tx('scan.holdSteady');
 
   return (
+    <GestureDetector gesture={pinch}>
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
       <StatusBar style="light" />
       <CameraView
@@ -162,6 +180,7 @@ export default function Scan() {
         facing="back"
         active={isFocused}
         enableTorch={torch}
+        zoom={zoom}
         animateShutter={false}
       />
 
@@ -233,6 +252,7 @@ export default function Scan() {
         <View style={{ width: 52 }} />
       </View>
     </View>
+    </GestureDetector>
   );
 }
 
