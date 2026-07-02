@@ -12,6 +12,9 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  sendOtp: (email: string) => Promise<void>;
+  verifyOtp: (email: string, token: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -60,6 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveOwner('guest');
       getServices().analytics.track('signed_out');
     },
+    sendOtp: (email) => getServices().auth.sendOtp(email),
+    verifyOtp: async (email, token) => {
+      const s = await getServices().auth.verifyOtp(email, token);
+      await afterSignIn(s, 'signed_in');
+    },
+    updatePassword: (password) => getServices().auth.updatePassword(password),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
