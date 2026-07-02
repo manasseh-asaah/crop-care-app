@@ -15,6 +15,9 @@ const LEAVES = [0.1, 0.22, 0.38, 0.5, 0.64, 0.78, 0.9];
 const MIN_SPLASH_MS = 2400;
 const MAX_WARMUP_MS = 6000;
 
+// Once per process, not per mount: remounts and dev reloads shouldn't re-count.
+let openTracked = false;
+
 function LeafGlyph({ size = 20, opacity = 1 }: { size?: number; opacity?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" opacity={opacity}>
@@ -83,6 +86,8 @@ export default function Startup() {
   const sweep = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (openTracked) return;
+    openTracked = true;
     getServices().analytics.track('app_opened');
   }, []);
 
