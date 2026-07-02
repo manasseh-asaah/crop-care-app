@@ -13,6 +13,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
+import { ScanThumb } from '@/core/ui/ScanThumb';
 import { deriveAlerts } from '@/features/alerts/alerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
@@ -258,9 +259,7 @@ export default function Home() {
                   const sc = severityColors(sum.severity, c);
                   return (
                     <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
-                      <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 24 }}>{sum.emoji}</Text>
-                      </View>
+                      <ScanThumb uri={scan.imageUri} emoji={sum.emoji} size={46} fallbackColor={c.surfaceAlt} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{sum.name}</Text>
                         <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{sum.crop} · {timeLabel(scan.createdAt)}</Text>
