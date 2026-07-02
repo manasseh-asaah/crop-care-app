@@ -16,7 +16,10 @@ import type { Scan as ScanRecord } from '@/core/types';
 import { crash } from '@/lib/crash';
 import { insertScan, newId } from '@/lib/db';
 import { getServices } from '@/services/registry';
+import { assessImage } from '@/features/scan/quality/assessImage';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
+
+const DIAGNOSE_TIMEOUT_MS = 20000;
 
 const ACCENT = '#22C55E';
 const SCRIM = 'rgba(0,0,0,0.45)';
@@ -56,7 +59,18 @@ export default function Scan() {
     setScanning(true);
     getServices().analytics.track('scan_started');
     try {
-      const result = await getServices().diagnosis.diagnose({ uri });
+      // Cheap dark/blur check first: specific coaching beats a wrong diagnosis.
+      const verdict = await assessImage(uri);
+      if (verdict !== 'ok') {
+        setScanning(false);
+        setErrorMsg(tx(verdict === 'too-dark' ? 'scan.tooDark' : 'scan.tooBlurry'));
+        getServices().analytics.track('scan_blocked', { reason: verdict });
+        return;
+      }
+      const result = await Promise.race([
+        getServices().diagnosis.diagnose({ uri }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('diagnose-timeout')), DIAGNOSE_TIMEOUT_MS)),
+      ]);
       if (result.status === 'error') {
         setScanning(false);
         setErrorMsg(tx('scan.failed'));
