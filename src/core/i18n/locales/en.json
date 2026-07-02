@@ -121,7 +121,8 @@
     "today": "Today",
     "yesterday": "Yesterday",
     "earlier": "Earlier",
-    "empty": "No scans yet — scan a leaf to get started."
+    "empty": "No scans yet — scan a leaf to get started.",
+    "noResults": "Nothing matches that search."
   },
   "disease": {
     "confidence": "Confidence",
