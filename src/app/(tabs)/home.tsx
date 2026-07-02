@@ -9,11 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { gradients, severityColors } from '@/core/theme/tokens';
-import { useTheme } from '@/core/theme/useTheme';
+import { useCard, useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { ScanThumb } from '@/core/ui/ScanThumb';
+import { Stagger } from '@/core/ui/Stagger';
 import { deriveAlerts } from '@/features/alerts/alerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
@@ -40,26 +41,6 @@ function greetingKey() {
   return 'evening';
 }
 
-function StaggerCard({ delay, children }: { delay: number; children: ReactNode }) {
-  const reduced = useReducedMotion();
-  const o = useRef(new Animated.Value(0)).current;
-  const y = useRef(new Animated.Value(20)).current;
-  useEffect(() => {
-    if (reduced) {
-      o.setValue(1);
-      y.setValue(0);
-      return;
-    }
-    const tm = setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(o, { toValue: 1, duration: 400, useNativeDriver: true }),
-        Animated.spring(y, { toValue: 0, friction: 8, tension: 60, useNativeDriver: true }),
-      ]).start();
-    }, delay);
-    return () => clearTimeout(tm);
-  }, [delay, o, y, reduced]);
-  return <Animated.View style={{ opacity: o, transform: [{ translateY: y }] }}>{children}</Animated.View>;
-}
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -75,7 +56,21 @@ export default function Home() {
   const weather = useWeather();
   const { session } = useAuth();
   const owner = session.userId ?? 'guest';
+  const reduced = useReducedMotion();
   const tipOpacity = useRef(new Animated.Value(1)).current;
+  const badgePulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(badgePulse, { toValue: 1.45, duration: 700, useNativeDriver: true }),
+        Animated.timing(badgePulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [badgePulse, reduced]);
 
   useFocusEffect(
     useCallback(() => {
@@ -99,18 +94,7 @@ export default function Home() {
     return () => clearInterval(id);
   }, [tipOpacity, tips.length]);
 
-  const card = {
-    backgroundColor: c.surface,
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: t.dark ? 1 : 0,
-    borderColor: c.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: t.dark ? 0 : 0.05,
-    shadowRadius: 8,
-    elevation: t.dark ? 0 : 2,
-  } as const;
+  const card = useCard();
 
   const w = weather.data;
   const temp = w?.temperatureC != null ? `${w.temperatureC}°C` : '—';
@@ -156,7 +140,7 @@ export default function Home() {
             <PressableScale onPress={() => router.push('/alerts')} accessibilityLabel={tx('a11y.notifications')} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
               <Bell size={20} color="#FFFFFF" />
               {alertCount > 0 && (
-                <View style={{ position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FCD34D', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)' }} />
+                <Animated.View style={{ position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FCD34D', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)', transform: [{ scale: badgePulse }] }} />
               )}
             </PressableScale>
           </View>
@@ -173,7 +157,7 @@ export default function Home() {
         </LinearGradient>
 
         <View style={{ padding: 20, gap: 18 }}>
-          <StaggerCard delay={100}>
+          <Stagger delay={100}>
             <View style={card}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <FloraMascot size={60} expression="happy" />
@@ -185,9 +169,9 @@ export default function Home() {
                 </View>
               </View>
             </View>
-          </StaggerCard>
+          </Stagger>
 
-          <StaggerCard delay={200}>
+          <Stagger delay={200}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <PressableScale onPress={() => router.push('/scan')} haptic="medium" style={{ flex: 1 }}>
                 <LinearGradient colors={[c.primary, t.dark ? c.primaryDark : '#15803D']} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
@@ -205,9 +189,9 @@ export default function Home() {
                 <MiniAction title={tx('home.insights')} onPress={() => router.push('/insights')} />
               </View>
             </View>
-          </StaggerCard>
+          </Stagger>
 
-          <StaggerCard delay={300}>
+          <Stagger delay={300}>
             <View style={card}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -225,15 +209,15 @@ export default function Home() {
               {highHumidity && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
                   <AlertTriangle size={16} color={c.warning} />
-                  <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>
+                  <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>
                     {tx('weather.risk')}
                   </Text>
                 </View>
               )}
             </View>
-          </StaggerCard>
+          </Stagger>
 
-          <StaggerCard delay={400}>
+          <Stagger delay={400}>
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('home.recentDetections')}</Text>
@@ -273,7 +257,7 @@ export default function Home() {
                 })
               )}
             </View>
-          </StaggerCard>
+          </Stagger>
         </View>
       </ScrollView>
     </View>

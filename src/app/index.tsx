@@ -3,7 +3,8 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useAppStore } from '@/core/store/appStore';
@@ -11,6 +12,17 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { getServices } from '@/services/registry';
 
 const LEAVES = [0.1, 0.22, 0.38, 0.5, 0.64, 0.78, 0.9];
+const MIN_SPLASH_MS = 2400;
+const MAX_WARMUP_MS = 6000;
+
+function LeafGlyph({ size = 20, opacity = 1 }: { size?: number; opacity?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" opacity={opacity}>
+      <Path d="M12 3 C18 6.5 19 14 12 21 C5 14 6 6.5 12 3 Z" fill="#4ADE80" />
+      <Path d="M12 6 V18" stroke="#DCFCE7" strokeWidth="1" strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 function FloatingLeaf({ x, delay, duration, screenH }: { x: number; delay: number; duration: number; screenH: number }) {
   const p = useRef(new Animated.Value(0)).current;
@@ -24,12 +36,12 @@ function FloatingLeaf({ x, delay, duration, screenH }: { x: number; delay: numbe
 
   const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [screenH * 0.92, -48] });
   const rotate = p.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '280deg'] });
-  const opacity = p.interpolate({ inputRange: [0, 0.12, 0.88, 1], outputRange: [0, 0.8, 0.8, 0] });
+  const opacity = p.interpolate({ inputRange: [0, 0.12, 0.88, 1], outputRange: [0, 0.75, 0.75, 0] });
 
   return (
-    <Animated.Text style={{ position: 'absolute', left: `${x * 100}%`, fontSize: 22, transform: [{ translateY }, { rotate }], opacity }}>
-      🍃
-    </Animated.Text>
+    <Animated.View style={{ position: 'absolute', left: `${x * 100}%`, transform: [{ translateY }, { rotate }], opacity }}>
+      <LeafGlyph size={20} />
+    </Animated.View>
   );
 }
 
@@ -66,9 +78,9 @@ export default function Startup() {
   const titleY = useRef(new Animated.Value(40)).current;
   const titleOpacity = useRef(new Animated.Value(0)).current;
   const subOpacity = useRef(new Animated.Value(0)).current;
-  const badgeOpacity = useRef(new Animated.Value(0)).current;
   const ring1 = useRef(new Animated.Value(0)).current;
   const ring2 = useRef(new Animated.Value(0)).current;
+  const sweep = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     getServices().analytics.track('app_opened');
@@ -87,30 +99,43 @@ export default function Startup() {
         Animated.timing(titleOpacity, { toValue: 1, duration: 520, useNativeDriver: true }),
       ]),
       Animated.timing(subOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
-      Animated.timing(badgeOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
     ]).start();
 
     const ringLoop = (v: Animated.Value, delay: number) =>
       Animated.loop(Animated.timing(v, { toValue: 1, duration: 2200, delay, easing: Easing.out(Easing.ease), useNativeDriver: true }));
     const l1 = ringLoop(ring1, 0);
     const l2 = ringLoop(ring2, 750);
+    const sweepLoop = Animated.loop(
+      Animated.timing(sweep, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    );
     if (!reduced) {
       l1.start();
       l2.start();
+      sweepLoop.start();
     }
 
-    const t = setTimeout(() => {
+    // The splash does real work: warm up the router model so the first scan is
+    // instant. Leave once both the warm-up (capped) and the intro have played.
+    const warmup = Promise.race([
+      getServices().diagnosis.warmup?.() ?? Promise.resolve(),
+      new Promise<void>((resolve) => setTimeout(resolve, MAX_WARMUP_MS)),
+    ]).catch(() => {});
+    const minDelay = new Promise<void>((resolve) => setTimeout(resolve, MIN_SPLASH_MS));
+
+    Promise.all([warmup, minDelay]).then(() => {
       if (navigated.current) return;
       navigated.current = true;
       router.replace(onboardingComplete ? '/home' : '/onboarding');
-    }, 2900);
+    });
 
     return () => {
       l1.stop();
       l2.stop();
-      clearTimeout(t);
+      sweepLoop.stop();
     };
-  }, [badgeOpacity, mascotOpacity, mascotScale, onboardingComplete, reduced, ring1, ring2, router, subOpacity, titleOpacity, titleY]);
+  }, [mascotOpacity, mascotScale, onboardingComplete, reduced, ring1, ring2, router, subOpacity, sweep, titleOpacity, titleY]);
+
+  const sweepX = sweep.interpolate({ inputRange: [0, 1], outputRange: [-64, 150] });
 
   return (
     <View style={{ flex: 1 }}>
@@ -142,8 +167,8 @@ export default function Startup() {
           <Animated.Text style={[styles.sub, { opacity: subOpacity }]}>{tx('startup.tagline')}</Animated.Text>
         </View>
 
-        <Animated.View style={[styles.badge, { opacity: badgeOpacity }]}>
-          <Text style={styles.badgeText}>{tx('startup.badge')}</Text>
+        <Animated.View style={[styles.track, { opacity: subOpacity }]}>
+          <Animated.View style={[styles.sweep, { transform: [{ translateX: sweepX }] }]} />
         </Animated.View>
       </View>
     </View>
@@ -153,14 +178,6 @@ export default function Startup() {
 const styles = StyleSheet.create({
   title: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 40, letterSpacing: -0.5 },
   sub: { color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_500Medium', fontSize: 16 },
-  badge: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderColor: 'rgba(255,255,255,0.2)',
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 999,
-  },
-  badgeText: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  track: { width: 150, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
+  sweep: { width: 64, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.85)' },
 });

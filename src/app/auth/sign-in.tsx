@@ -201,8 +201,8 @@ export default function SignIn() {
           )}
         </View>
 
-        {error && <Text style={{ color: c.danger, fontFamily: 'Inter_500Medium', fontSize: 13.5, marginTop: 12 }}>{error}</Text>}
-        {notice && <Text style={{ color: c.primary, fontFamily: 'Inter_500Medium', fontSize: 13.5, marginTop: 12 }}>{notice}</Text>}
+        {error && <Text style={{ color: c.danger, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{error}</Text>}
+        {notice && <Text style={{ color: c.primary, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{notice}</Text>}
 
         <PressableScale
           onPress={onPrimary}

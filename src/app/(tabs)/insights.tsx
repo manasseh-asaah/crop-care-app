@@ -7,10 +7,11 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { severityColors } from '@/core/theme/tokens';
-import { useTheme } from '@/core/theme/useTheme';
+import { useCard, useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { CropIcon } from '@/core/ui/CropIcon';
 import { FloraMascot } from '@/core/ui/FloraMascot';
+import { Stagger } from '@/core/ui/Stagger';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { computeInsights, deriveActions } from '@/features/insights/stats';
@@ -46,18 +47,7 @@ export default function Insights() {
   const highHumidity = (weather.data?.humidity ?? 0) >= 80;
   const actions = useMemo(() => deriveActions(data, highHumidity), [data, highHumidity]);
 
-  const card = {
-    backgroundColor: c.surface,
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: t.dark ? 1 : 0,
-    borderColor: c.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: t.dark ? 0 : 0.05,
-    shadowRadius: 8,
-    elevation: t.dark ? 0 : 2,
-  } as const;
+  const card = useCard();
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -76,10 +66,11 @@ export default function Insights() {
         {data.total === 0 ? (
           <View style={[card, { alignItems: 'center', paddingVertical: 40, gap: 14 }]}>
             <FloraMascot size={96} expression="sleepy" />
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14.5, lineHeight: 21, textAlign: 'center', maxWidth: 280 }}>{tx('insights.empty')}</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 280 }}>{tx('insights.empty')}</Text>
           </View>
         ) : (
           <>
+            <Stagger delay={60}>
             <View style={[card, { backgroundColor: c.successBg, borderWidth: 1, borderColor: c.successBg }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('insights.healthScore')}</Text>
@@ -96,7 +87,9 @@ export default function Insights() {
                 {data.healthScore != null ? `${data.healthScore}%` : '—'}
               </Text>
             </View>
+            </Stagger>
 
+            <Stagger delay={140}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={[card, { flex: 1, backgroundColor: c.infoBg }]}>
                 {data.healthyDelta != null && (
@@ -117,7 +110,9 @@ export default function Insights() {
                 <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.atRisk')}</Text>
               </View>
             </View>
+            </Stagger>
 
+            <Stagger delay={220}>
             <View style={{ gap: 12 }}>
               <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('insights.diseaseTrends')}</Text>
               {data.trends.length === 0 ? (
@@ -150,8 +145,10 @@ export default function Insights() {
                 })
               )}
             </View>
+            </Stagger>
 
             {actions.length > 0 && (
+              <Stagger delay={300}>
               <View style={{ gap: 12 }}>
                 <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('insights.recommendedActions')}</Text>
                 {actions.map((a) => {
@@ -171,6 +168,7 @@ export default function Insights() {
                   );
                 })}
               </View>
+              </Stagger>
             )}
           </>
         )}

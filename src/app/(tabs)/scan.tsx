@@ -210,7 +210,7 @@ export default function Scan() {
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
           </View>
-          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('scan.lightLens')}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.65)', fontFamily: 'Inter_400Regular', fontSize: 12 }}>{tx('scan.lightLens')}</Text>
         </View>
       )}
 

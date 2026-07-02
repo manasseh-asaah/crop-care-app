@@ -97,7 +97,7 @@ export function DrawerContent() {
           <Crown size={22} color={c.primary} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{tx('premium.title')}</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12.5 }}>{tx('premium.drawerHint')}</Text>
+            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12 }}>{tx('premium.drawerHint')}</Text>
           </View>
           <ChevronRight size={18} color={c.primary} />
         </PressableScale>
@@ -143,7 +143,7 @@ export function DrawerContent() {
           <View style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
             <Sparkles size={20} color={c.textMuted} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14.5 }}>{tx('consent.title')}</Text>
+              <Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14 }}>{tx('consent.title')}</Text>
               <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16, marginTop: 2 }}>{tx('consent.body')}</Text>
             </View>
             <Switch value={contributeData} onValueChange={setContributeData} trackColor={{ false: c.border, true: c.primary }} />

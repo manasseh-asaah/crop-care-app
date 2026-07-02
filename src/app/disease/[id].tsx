@@ -289,7 +289,7 @@ export default function DiseaseDetail() {
           {scan.result.status === 'uncertain' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
               <AlertTriangle size={16} color={c.warning} />
-              <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12.5, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
+              <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
             </View>
           )}
 

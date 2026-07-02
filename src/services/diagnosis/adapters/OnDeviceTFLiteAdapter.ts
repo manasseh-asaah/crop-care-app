@@ -37,6 +37,11 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
     return new Float32Array(outputs[0]);
   }
 
+  // Preload the router during startup so the first scan doesn't pay model-load latency.
+  async warmup(): Promise<void> {
+    await this.model('router');
+  }
+
   async diagnose({ uri }: DiagnosisInput): Promise<DiagnosisResult> {
     try {
       // Router picks the crop, or rejects as "Other".
