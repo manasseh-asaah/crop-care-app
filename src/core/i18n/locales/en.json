@@ -93,7 +93,9 @@
     "holdSteady": "Hold steady",
     "lightLens": "Good light · clean lens",
     "analyzing": "Analyzing leaf…",
-    "failed": "Couldn’t analyze that image. Try again."
+    "failed": "Couldn’t analyze that image. Try again.",
+    "tooDark": "Too dark — turn on the flashlight or move into daylight.",
+    "tooBlurry": "Too blurry — hold steady and make sure the leaf is in focus."
   },
   "insights": {
     "title": "Insights",
