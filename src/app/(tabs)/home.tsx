@@ -259,7 +259,7 @@ export default function Home() {
                   const sc = severityColors(sum.severity, c);
                   return (
                     <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
-                      <ScanThumb uri={scan.imageUri} emoji={sum.emoji} size={46} fallbackColor={c.surfaceAlt} />
+                      <ScanThumb uri={scan.imageUri} crop={sum.crop} size={46} />
                       <View style={{ flex: 1 }}>
                         <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{sum.name}</Text>
                         <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{sum.crop} · {timeLabel(scan.createdAt)}</Text>

@@ -21,7 +21,6 @@ interface KbEntry {
 const KB = knowledge as unknown as Record<string, KbEntry>;
 
 export interface DiseaseContent {
-  emoji: string;
   name: string;
   scientific: string;
   severity: 'High' | 'Moderate' | 'Good';
@@ -29,9 +28,6 @@ export interface DiseaseContent {
   symptoms: string[];
   agronomy?: string;
 }
-
-// A leaf's own crop emoji, used for every result (healthy, mapped, or fallback).
-const CROP_EMOJI: Record<string, string> = { cashew: '🥜', cassava: '🌿', cocoa: '🍫', maize: '🌽', tomato: '🍅' };
 
 function pretty(s: string): string {
   const t = s.replace(/[-_]+/g, ' ').trim();
@@ -42,10 +38,8 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
   // Model labels use underscores (e.g. "leaf_spot"); KB keys use hyphens.
   const cropKey = crop.toLowerCase();
   const diseaseKey = disease.replace(/_/g, '-').toLowerCase();
-  const emoji = CROP_EMOJI[cropKey] ?? '🌱';
   if (diseaseKey === 'healthy') {
     return {
-      emoji,
       name: 'Healthy',
       scientific: '—',
       severity: 'Good',
@@ -55,10 +49,9 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
   }
   const e = KB[`${cropKey}-${diseaseKey}`];
   if (e) {
-    return { emoji, name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms, agronomy: e.agronomy };
+    return { name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms, agronomy: e.agronomy };
   }
   return {
-    emoji,
     name: pretty(disease),
     scientific: '—',
     severity: 'Moderate',
@@ -75,7 +68,6 @@ const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
 
 export interface ScanSummary {
   id: string;
-  emoji: string;
   crop: string;
   name: string;
   severity: Severity;
@@ -89,7 +81,6 @@ export function summarize(scan: Scan): ScanSummary {
   const content = contentFor(d?.crop ?? 'Crop', d?.disease ?? '');
   return {
     id: scan.id,
-    emoji: content.emoji,
     crop: d?.crop ?? 'Crop',
     name: content.name,
     severity: SEVERITY_BADGE[content.severity],
