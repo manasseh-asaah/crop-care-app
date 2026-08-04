@@ -1,5 +1,6 @@
 /**
  * Translate locale files using Khaya AI
+ * Prioritizes core UI strings to maximize free tier impact
  * Usage: npx tsx scripts/translate-locale.ts en tw
  */
 
@@ -17,6 +18,12 @@ if (!KHAYA_API_KEY) {
 
 interface LocaleObject {
   [key: string]: LocaleObject | string | string[] | { [k: string]: string | { [k: string]: string } };
+}
+
+interface StringToTranslate {
+  path: string[];
+  value: string;
+  priority: number; // Higher = more important
 }
 
 async function translateText(text: string, sourceLang: string, targetLang: string): Promise<string> {
@@ -38,53 +45,141 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
     });
 
     if (!response.ok) {
-      console.warn(`⚠ Translation failed for "${text}": ${response.status}`);
+      if (response.status === 403) {
+        console.warn(`⚠ Quota exhausted (403)`);
+      } else {
+        console.warn(`⚠ API error: ${response.status}`);
+      }
       return text;
     }
 
     const translatedText = await response.text();
-    // API returns JSON string, remove outer quotes if present
+    // API returns JSON string, remove outer quotes
     const cleaned = translatedText.replace(/^"(.*)"$/s, '$1');
     return cleaned || text;
   } catch (error) {
-    console.warn(`⚠ Translation error: ${error instanceof Error ? error.message : 'unknown'}`);
+    console.warn(`⚠ Error: ${error instanceof Error ? error.message : 'unknown'}`);
     return text;
   }
 }
 
-async function translateObject(
-  obj: LocaleObject,
-  sourceLang: string,
-  targetLang: string,
-  path: string[] = []
-): Promise<LocaleObject> {
-  const result: LocaleObject = {};
+function getPriority(pathStr: string): number {
+  // Core UI strings get highest priority
+  const parts = pathStr.split('.');
+  const section = parts[0];
+
+  // Priority tiers
+  if (['tabs', 'common'].includes(section)) return 100; // Navigation/buttons
+  if (['disease', 'scan', 'auth'].includes(section)) return 90; // Core flows
+  if (['home', 'history', 'insights'].includes(section)) return 80; // Main screens
+  if (['crops', 'severity'].includes(section)) return 70; // Data labels
+  if (['onboarding', 'feedback', 'weather'].includes(section)) return 60;
+  if (['premium', 'alerts', 'help', 'about'].includes(section)) return 40;
+  return 20; // Misc
+}
+
+function collectStrings(obj: LocaleObject, path: string[] = []): StringToTranslate[] {
+  const strings: StringToTranslate[] = [];
 
   for (const [key, value] of Object.entries(obj)) {
     const currentPath = [...path, key];
     const pathStr = currentPath.join('.');
 
     if (typeof value === 'string') {
-      console.log(`[${pathStr}] Translating: "${value}"`);
-      result[key] = await translateText(value, sourceLang, targetLang);
-      // Small delay to respect rate limits
-      await new Promise(resolve => setTimeout(resolve, 50));
+      strings.push({ path: currentPath, value, priority: getPriority(pathStr) });
     } else if (Array.isArray(value)) {
-      console.log(`[${pathStr}] Translating array (${value.length} items)`);
-      result[key] = await Promise.all(
-        value.map((item: string | object, i: number) => {
-          if (typeof item === 'string') {
-            return translateText(item, sourceLang, targetLang);
-          } else if (typeof item === 'object') {
-            return translateObject(item as LocaleObject, sourceLang, targetLang, [...currentPath, i.toString()]);
-          }
-          return item;
-        })
-      );
+      value.forEach((item, i) => {
+        if (typeof item === 'string') {
+          strings.push({
+            path: [...currentPath, i.toString()],
+            value: item,
+            priority: getPriority(pathStr),
+          });
+        } else if (typeof item === 'object' && item !== null) {
+          strings.push(...collectStrings(item as LocaleObject, [...currentPath, i.toString()]));
+        }
+      });
     } else if (typeof value === 'object' && value !== null) {
-      result[key] = await translateObject(value as LocaleObject, sourceLang, targetLang, currentPath);
+      strings.push(...collectStrings(value as LocaleObject, currentPath));
     }
   }
+
+  return strings;
+}
+
+function setNestedValue(obj: LocaleObject, path: string[], value: string): void {
+  let current = obj;
+  for (let i = 0; i < path.length - 1; i++) {
+    const key = path[i];
+    if (!current[key]) {
+      current[key] = {};
+    }
+    current = current[key] as LocaleObject;
+  }
+  current[path[path.length - 1]] = value;
+}
+
+async function translateLocale(
+  sourceLang: string,
+  targetLang: string,
+  maxCalls: number = 100
+): Promise<LocaleObject> {
+  const sourceFile = path.join(process.cwd(), `src/core/i18n/locales/${sourceLang}.json`);
+
+  if (!fs.existsSync(sourceFile)) {
+    console.error(`Error: Source locale file not found: ${sourceFile}`);
+    process.exit(1);
+  }
+
+  const sourceLocale = JSON.parse(fs.readFileSync(sourceFile, 'utf-8'));
+  console.log(`\n📖 Translating ${sourceLang} → ${targetLang}`);
+  console.log(`📊 API quota: ${maxCalls} calls (free tier)\n`);
+
+  // Collect all strings sorted by priority
+  let strings = collectStrings(sourceLocale);
+  console.log(`📋 Total strings: ${strings.length}`);
+  console.log(`⭐ Prioritizing most critical strings...\n`);
+
+  // Sort by priority (descending) then alphabetically
+  strings.sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    return a.path.join('.').localeCompare(b.path.join('.'));
+  });
+
+  // Take only what fits in the quota
+  const toTranslate = strings.slice(0, maxCalls);
+  const skipped = strings.slice(maxCalls);
+
+  console.log(`✓ Will translate: ${toTranslate.length} strings (${Math.round((toTranslate.length / strings.length) * 100)}%)`);
+  if (skipped.length > 0) {
+    console.log(`⏭ Skipped: ${skipped.length} strings (will fallback to English)\n`);
+  }
+
+  // Create result object
+  const result: LocaleObject = JSON.parse(JSON.stringify(sourceLocale));
+
+  // Translate with delay to respect rate limits
+  for (let i = 0; i < toTranslate.length; i++) {
+    const item = toTranslate[i];
+    const pathStr = item.path.join('.');
+
+    if (i % 20 === 0) {
+      console.log(`🔄 Translating ${i + 1}/${toTranslate.length}...`);
+    }
+
+    const translated = await translateText(item.value, sourceLang, targetLang);
+    setNestedValue(result, item.path, translated);
+
+    // Rate limiting: small delay between calls
+    if (i < toTranslate.length - 1) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  }
+
+  console.log(`\n✅ Translation complete!`);
+  console.log(`📊 Summary:`);
+  console.log(`   ✓ Translated: ${toTranslate.length}`);
+  console.log(`   → Fallback (English): ${skipped.length}`);
 
   return result;
 }
@@ -98,28 +193,12 @@ async function main() {
     process.exit(1);
   }
 
-  const sourceFile = path.join(process.cwd(), `src/core/i18n/locales/${sourceLang}.json`);
   const targetFile = path.join(process.cwd(), `src/core/i18n/locales/${targetLang}.json`);
 
-  if (!fs.existsSync(sourceFile)) {
-    console.error(`Error: Source locale file not found: ${sourceFile}`);
-    process.exit(1);
-  }
-
-  console.log(`\n📖 Translating ${sourceLang} → ${targetLang}`);
-  console.log(`📂 Source: ${sourceFile}`);
-  console.log(`📂 Target: ${targetFile}\n`);
-
   try {
-    const sourceLocale = JSON.parse(fs.readFileSync(sourceFile, 'utf-8'));
-    console.log(`✓ Loaded source locale with ${Object.keys(sourceLocale).length} top-level keys\n`);
-
-    console.log('🔄 Translating strings...\n');
-    const translatedLocale = await translateObject(sourceLocale, sourceLang, targetLang);
-
+    const translatedLocale = await translateLocale(sourceLang, targetLang, 100);
     fs.writeFileSync(targetFile, JSON.stringify(translatedLocale, null, 2));
-    console.log(`\n✅ Translation complete!`);
-    console.log(`📝 Saved to: ${targetFile}`);
+    console.log(`📝 Saved to: ${targetFile}\n`);
   } catch (error) {
     console.error('❌ Translation failed:', error);
     process.exit(1);

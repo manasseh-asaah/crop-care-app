@@ -1,32 +1,32 @@
 {
   "tabs": {
-    "home": "\"Fie\"",
-    "scan": "\"Scan\"",
-    "insights": "\"Nhumu a Wɔde Di Dwuma\"",
-    "history": "\"Abakɔsɛm\""
+    "home": "Fie",
+    "scan": "Scan",
+    "insights": "Nhumu a Wɔde Di Dwuma",
+    "history": "Abakɔsɛm"
   },
   "common": {
-    "seeAll": "\"Hwɛ ne nyinaa\"",
-    "cancel": "\"twa mu\""
+    "seeAll": "Hwɛ ne nyinaa",
+    "cancel": "twa mu"
   },
   "share": {
-    "header": "\"Nnɔbaeɛ a wɔde hwɛ yareɛ yie\"",
-    "footer": "\"Wɔde Nnɔbae a Wɔhwɛ So ahu — nnɔbae mu yare scanner a ɛnyɛ intanɛt so.\""
+    "header": "🌱 Crop Care diagnosis",
+    "footer": "Diagnosed with Crop Care — the offline crop disease scanner."
   },
   "severity": {
-    "high": "\"Ɛkorɔn\"",
-    "moderate": "\"deɛ ɛyɛ mmerɛ\"",
-    "good": "\"Papa\""
+    "high": "High",
+    "moderate": "Moderate",
+    "good": "Good"
   },
   "startup": {
-    "tagline": "\"Wo hokafo a ɔyɛ kuadwuma a nyansa wom\""
+    "tagline": "Your smart farming companion"
   },
   "onboarding": {
-    "skip": "\"Huruhuruw\"",
+    "skip": "Skip",
     "slides": [
       {
-        "title": "\"Hyia Flora\"",
-        "body": "\"Wo hokani a ɔyɛ kuadwuma yiye — ha na ama wo nnɔbae no anya apɔwmuden.\"",
+        "title": "Meet Flora",
+        "body": "Your smart farming companion — here to keep your crops healthy.",
         "cta": "Next",
         "pills": [
           "AI-powered",
@@ -35,7 +35,7 @@
         ]
       },
       {
-        "title": "\"Scan ahaban biara\"",
+        "title": "Scan any leaf",
         "body": "Point your camera at an affected leaf and get a diagnosis in seconds.",
         "cta": "Next",
         "pills": [
@@ -45,7 +45,7 @@
         ]
       },
       {
-        "title": "\"Afotu a ɛma wim tebea yɛ kɛse\"",
+        "title": "Weather-smart advice",
         "body": "Treatment tuned to your local weather and the season you’re in.",
         "cta": "Next",
         "pills": [
@@ -55,7 +55,7 @@
         ]
       },
       {
-        "title": "\"wɔyɛ ma w'afuo\"",
+        "title": "Made for your farm",
         "body": "Clear advice in plain English, with more Ghanaian languages on the way.",
         "cta": "Start growing 🌱",
         "pills": [
@@ -68,29 +68,29 @@
   },
   "home": {
     "greeting": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
-      "evening": "Good evening"
+      "morning": "Mema wo akwaaba",
+      "afternoon": "awia pa",
+      "evening": "ɛyɛ anwummerɛ"
     },
     "stats": {
-      "health": "Health",
-      "scansToday": "Scans today",
-      "alerts": "Alerts"
+      "health": "Akwahosan",
+      "scansToday": "Scan ahorow a ɛwɔ hɔ nnɛ",
+      "alerts": "Kɔkɔbɔ ahorow"
     },
-    "floraTip": "FLORA’S TIP",
+    "floraTip": "FLORA’S TIP na ɛwɔ hɔ",
     "tips": [
-      "Scan leaves in morning light for the clearest photos.",
-      "Remove infected leaves early to slow disease spread.",
-      "Rotate crops each season to keep soil healthy.",
-      "High humidity raises blight risk — check the weather card."
+      "Scan kɔ anɔpa kanea ma mfonini a emu da hɔ sen biara.",
+      "Yi nhaban a ɔyare no wɔ hɔ no fi hɔ ntɛm na ama nyarewa atrɛw brɛoo.",
+      "Sɛ bere biara wobɛdan nnɔbae na ama asase no anya apɔwmuden.",
+      "Ɔhyew kɛse ma asiane a ɛwɔ hɔ sɛ wim yɛ hyew no kɔ soro — hwɛ sɛnea wim tebea te."
     ],
-    "scanLeaf": "Scan a leaf",
-    "diagnoseSeconds": "Diagnose in seconds",
-    "history": "History",
-    "insights": "Insights",
-    "recentDetections": "Recent detections",
-    "recentEmpty": "No scans yet — scan a leaf to begin.",
-    "recentEmptyCrop": "No scans for this crop yet."
+    "scanLeaf": "Scan ahaban",
+    "diagnoseSeconds": "Nhwehwɛmu a wɔyɛ wɔ sikɔne kakraa bi mu",
+    "history": "Abakɔsɛm",
+    "insights": "Nhumu a Wɔde Di Dwuma",
+    "recentDetections": "Nneɛma a wɔahu nnansa yi",
+    "recentEmpty": "Nhwehwɛmu biara nni hɔ a ɛkyerɛ sɛ wubefi ase ahwehwɛ ahaban bi mu.",
+    "recentEmptyCrop": "Nhwehwɛmu biara nni hɔ a wɔde hwehwɛ nnɔbae yi mu de besi nnɛ."
   },
   "crops": {
     "all": "All",
@@ -101,16 +101,16 @@
     "cocoa": "Cocoa"
   },
   "scan": {
-    "permissionTitle": "Camera access",
-    "permissionBody": "Crop Care needs your camera to scan leaves and diagnose disease.",
-    "allowCamera": "Allow camera",
-    "coachGetClose": "Get close — fill the frame with one leaf",
-    "holdSteady": "Hold steady",
-    "lightLens": "Good light · clean lens",
-    "analyzing": "Analyzing leaf…",
-    "failed": "Couldn’t analyze that image. Try again.",
-    "tooDark": "Too dark — turn on the flashlight or move into daylight.",
-    "tooBlurry": "Too blurry — hold steady and make sure the leaf is in focus."
+    "permissionTitle": "Camera kwan a wɔfa so kɔ hɔ",
+    "permissionBody": "Nnɔbae a wobɛhwɛ no hia wo mfoninitwa afiri na ama woatumi ahwehwɛ nhaban mu na woahu yare no.",
+    "allowCamera": "Ma mfoninitwa afiri no kwan",
+    "coachGetClose": "Bɛn — fa ahaban baako hyɛ frame no ma",
+    "holdSteady": "Kura mu pintinn",
+    "lightLens": "Kanea pa · ahwene a ɛho tew",
+    "analyzing": "Nhwehwɛmu ahaban...",
+    "failed": "Entumi nhwehwɛ saa mfonini no mu. Bɔ mmɔden bio.",
+    "tooDark": "Esum kabii dodo — dan kɔ kanea no so anaasɛ kɔ awiabere.",
+    "tooBlurry": "Ɛyɛ kusuu dodo — kura mu pintinn na hwɛ hu sɛ ahaban no de n’adwene asi so."
   },
   "insights": {
     "title": "Insights",
@@ -130,74 +130,74 @@
     "actions": {
       "trendUpTitle": "Check your {{crop}}",
       "trendUpBody": "{{name}} is rising: {{count}} cases in this period.",
-      "monitorTitle": "Keep an eye on {{crop}}",
-      "monitorBody": "{{name}} was your most detected problem: {{count}} cases.",
-      "humidityTitle": "High humidity today",
-      "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely on your next farm walk."
+      "monitorTitle": "Ma w'ani nkɔ {{nnɔbae}} so.",
+      "monitorBody": "{ din}} yɛ wo haw a wɔahu sen biara: {{count} nsɛm.",
+      "humidityTitle": "Ɛnnɛ, ɛhɔ yɛ nwini kɛse",
+      "humidityBody": "Aseresɛm mu nyarewa trɛw ntɛmntɛm wɔ wim tebea a ɛyɛ nwini mu. Hwɛ w'ahaban no yiye wɔ w'afuw mu nantew a edi hɔ no mu."
     }
   },
   "history": {
-    "title": "History",
-    "searchPlaceholder": "Search scans",
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "earlier": "Earlier",
-    "empty": "No scans yet — scan a leaf to get started.",
-    "noResults": "Nothing matches that search."
+    "title": "Abakɔsɛm",
+    "searchPlaceholder": "Hwehwɛ scan ahorow mu",
+    "today": "ɛnnɛ",
+    "yesterday": "Ɛnnora",
+    "earlier": "Nea edi kan",
+    "empty": "Nhwehwɛmu biara nni hɔ a ɛkyerɛ sɛ worefi ahaban no ase.",
+    "noResults": "Biribiara nni hɔ a ɛne saa nhwehwɛmu no hyia."
   },
   "disease": {
-    "confidence": "Confidence",
-    "affected": "Affected",
-    "status": "Status",
-    "healthy": "Healthy",
-    "active": "Active",
-    "leaf": "Leaf",
-    "crop": "Crop",
-    "overview": "Overview",
-    "science": "The science",
-    "symptoms": "Symptoms",
-    "actionsToTake": "Actions to take",
-    "recommendedPlan": "Recommended plan",
-    "prevention": "Prevention",
-    "confidenceHint": "How sure the app is about this result. Below 70%, treat it as a guess and rescan with a clearer photo.",
-    "deleteTitle": "Delete this scan?",
-    "deleteBody": "This removes the scan from your history and backup. It cannot be undone.",
-    "deleteConfirm": "Delete",
-    "rejectedTitle": "Not recognized",
-    "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
-    "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result.",
-    "disclaimer": "Guidance only — always follow product labels and consult your local agricultural extension officer."
+    "confidence": "Ahotosoɔ",
+    "affected": "Ɛka",
+    "status": "Gyinabea",
+    "healthy": "Akwahosan",
+    "active": "deɛ ɛyɛ nnam",
+    "leaf": "Ahaban",
+    "crop": "nnɔbaeɛ",
+    "overview": "Nsɛm a wɔaka abom",
+    "science": "Abɔdeɛ mu nyansapɛ no",
+    "symptoms": "Nsɛnkyerɛnneɛ",
+    "actionsToTake": "Nneyɛe a ɛsɛ sɛ wɔyɛ",
+    "recommendedPlan": "Nhyehyɛe a wɔkamfo kyerɛ",
+    "prevention": "Siw a wosiw ano",
+    "confidenceHint": "Hwɛ sɛnea app no wɔ nea efi mu ba yi ho awerɛhyem. Wɔ 70% ase no, fa no sɛ nsusuiɛ na san hwehwɛ mu denam mfoni a emu da hɔ so.",
+    "deleteTitle": "Popa saa scan yi?",
+    "deleteBody": "Wei yi scan no firi w'abakɔsɛm ne w'akyi. Wontumi nsan nyɛ bio.",
+    "deleteConfirm": "Popa",
+    "rejectedTitle": "wɔnnye ntom",
+    "rejectedBody": "Yɛantumi amfa yɛn ani anhu nnɔbae ahaban bi a wɔboa. Bɔ mmɔden sɛ wobɛbɛn ahaban baako yiye wɔ ɔkwan pa so.",
+    "uncertain": "Fa ahotosoɔ a ɛba fam — bu eyi sɛ adwene. Ɔde mfonini a emu da hɔ na ɛbɛn no hwehwɛ nea efi mu ba no yiye.",
+    "disclaimer": "Akwankyerɛ nkutoo—di nneɛma a wɔde yɛ nneɛma akyi bere nyinaa na bisa wo mpɔtam hɔ kuayɛ ntrɛwmu adwumayɛfo no nkyɛn."
   },
   "auth": {
-    "signInTitle": "Welcome back",
-    "signUpTitle": "Create your account",
-    "signInSubtitle": "Sign in to back up and sync your scans.",
-    "signUpSubtitle": "Sign up to back up and sync your scans across devices.",
-    "email": "Email",
-    "password": "Password",
-    "signIn": "Sign in",
-    "signUp": "Create account",
-    "toggleToSignUp": "New here? Create an account",
-    "toggleToSignIn": "Already have an account? Sign in",
-    "continueGuest": "Continue as guest",
-    "invalidEmail": "Enter a valid email address.",
-    "weakPassword": "Password must be at least 6 characters.",
-    "error": "Something went wrong. Check your details and try again.",
-    "forgot": "Forgot password?",
-    "resetTitle": "Reset your password",
-    "resetSubtitle": "We'll email you a 6-digit code so you can get back in.",
-    "sendCode": "Email me a code",
-    "codeSent": "Code sent — check your inbox (and spam folder).",
-    "code": "6-digit code",
-    "verifyCode": "Verify code",
-    "invalidCode": "That code didn't work. Check it and try again.",
-    "resendCode": "Send a new code",
-    "backToSignIn": "Back to sign in",
-    "newPasswordTitle": "Choose a new password",
-    "newPasswordSubtitle": "You're signed in. Set a new password you'll remember.",
-    "newPassword": "New password",
-    "savePassword": "Save password",
-    "confirmEmailSent": "Almost there — confirm your account from the email we sent, then sign in."
+    "signInTitle": "akwaaba ba akyi",
+    "signUpTitle": "Yɛ wo akontaabuo",
+    "signInSubtitle": "Fa wo nsa hyɛ ase na yɛ wo scan ahorow no pɛpɛɛpɛ.",
+    "signUpSubtitle": "Kyerɛw wo din na fa wo scan ahorow no hyia wɔ mfiri ahorow so.",
+    "email": "Email a wɔde mena",
+    "password": "Asɛmfua a wɔde hyɛ mu",
+    "signIn": "Hyɛ aseɛ wɔ mu",
+    "signUp": "Yɛ akontaabu",
+    "toggleToSignUp": "Foforo wɔ ha? Yɛ akontaabu",
+    "toggleToSignIn": "So akontaabu bi wɔ hɔ dedaw? Hyɛ aseɛ wɔ mu",
+    "continueGuest": "Kɔ so sɛ ɔhɔho",
+    "invalidEmail": "Fa email address a ɛfata hyɛ mu.",
+    "weakPassword": "Anyɛ yiye koraa no, ɛsɛ sɛ asɛmfua a wɔde hyɛ mu no yɛ nkyerɛwde 6.",
+    "error": "Biribi ankɔ yiye. Hwɛ wo nsɛm mu na san bɔ mmɔden bio.",
+    "forgot": "password a wɔn werɛ afi?",
+    "resetTitle": "San fa wo password no si hɔ",
+    "resetSubtitle": "Yɛde 6-digit code bɛmena wo sɛnea ɛbɛyɛ a wubetumi asan akɔ mu.",
+    "sendCode": "Email me koodu",
+    "codeSent": "Mmara a wɔde amena — hwɛ wo inbox (ne spam folda).",
+    "code": "6-digit code a wɔde kyerɛw nsɛm",
+    "verifyCode": "Hwɛ sɛ mmara no yɛ nokware",
+    "invalidCode": "Saa mmara no anyɛ adwuma. Hwɛ na bɔ mmɔden bio.",
+    "resendCode": "Fa koodu foforo mena",
+    "backToSignIn": "San kɔ mu",
+    "newPasswordTitle": "Paw asɛmfua foforo",
+    "newPasswordSubtitle": "Wɔde wo nsa ahyɛ ase. Fa asɛmfua foforo a wobɛkae si hɔ.",
+    "newPassword": "Asɛmfua foforo",
+    "savePassword": "Fa asɛmfua a wɔde hyɛ mu sie",
+    "confirmEmailSent": "Ɛkame ayɛ sɛ ɛhɔ na — si wo akontaabu a efi email a yɛde menae no mu so dua, afei kɔ mu."
   },
   "drawer": {
     "guest": "Guest",
