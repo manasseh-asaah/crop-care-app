@@ -1,13 +1,13 @@
 {
   "tabs": {
-    "home": "Home",
+    "home": "Fie",
     "scan": "Scan",
     "insights": "Nhumu a Wɔde Di Dwuma",
     "history": "Abakɔsɛm"
   },
   "common": {
     "seeAll": "Hwɛ ne nyinaa",
-    "cancel": "Cancel"
+    "cancel": "twa mu"
   },
   "share": {
     "header": "Nnɔbaeɛ a wɔde hwɛ yareɛ yie",
@@ -16,16 +16,16 @@
   "severity": {
     "high": "Ɛkorɔn",
     "moderate": "deɛ ɛyɛ mmerɛ",
-    "good": "Good"
+    "good": "Papa"
   },
   "startup": {
     "tagline": "Wo hokafo a ɔyɛ kuadwuma a nyansa wom"
   },
   "onboarding": {
-    "skip": "Skip",
+    "skip": "Huruhuruw",
     "slides": [
       {
-        "title": "Meet Flora",
+        "title": "Hyia Flora",
         "body": "Wo hokani a ɔyɛ kuadwuma yiye — ha na ama wo nnɔbae no anya apɔwmuden.",
         "cta": "Nea edi hɔ",
         "pills": [
@@ -35,12 +35,12 @@
         ]
       },
       {
-        "title": "Scan any leaf",
+        "title": "Scan ahaban biara",
         "body": "Kyerɛ wo mfoninitwa afiri no wɔ ahaban bi a asɛm no aka no so na nya yare no bi wɔ sikɔne kakraa bi mu.",
         "cta": "Nea edi hɔ",
         "pills": [
           "Nnɔbaeɛ 5",
-          "20+ diseases",
+          "20+ nyarewa",
           "On-device a wɔde ma"
         ]
       },
@@ -50,7 +50,7 @@
         "cta": "Nea edi hɔ",
         "pills": [
           "Mpɔtam hɔ wim tebea",
-          "Seasonal tips",
+          "Bere mu afotu ahorow",
           "Asiane ho kɔkɔbɔ ahorow"
         ]
       },
@@ -60,7 +60,7 @@
         "cta": "Hyɛ aseɛ nyini",
         "pills": [
           "Nsɛmfua a ɛnyɛ den",
-          "Read aloud",
+          "Kenkan no den",
           "Ankyɛ na kasa pii"
         ]
       }
@@ -68,12 +68,12 @@
   },
   "home": {
     "greeting": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
+      "morning": "Mema wo akwaaba",
+      "afternoon": "awia pa",
       "evening": "ɛyɛ anwummerɛ"
     },
     "stats": {
-      "health": "Health",
+      "health": "Akwahosan",
       "scansToday": "Scan ahorow a ɛwɔ hɔ nnɛ",
       "alerts": "Kɔkɔbɔ ahorow"
     },
@@ -84,7 +84,7 @@
       "Sɛ bere biara wobɛdan nnɔbae na ama asase no anya apɔwmuden.",
       "Ɔhyew kɛse ma asiane a ɛwɔ hɔ sɛ wim yɛ hyew no kɔ soro — hwɛ sɛnea wim tebea te."
     ],
-    "scanLeaf": "Scan a leaf",
+    "scanLeaf": "Scan ahaban",
     "diagnoseSeconds": "Nhwehwɛmu a wɔyɛ wɔ sikɔne kakraa bi mu",
     "history": "Abakɔsɛm",
     "insights": "Nhumu a Wɔde Di Dwuma",
@@ -93,19 +93,19 @@
     "recentEmptyCrop": "Nhwehwɛmu biara nni hɔ a wɔde hwehwɛ nnɔbae yi mu de besi nnɛ."
   },
   "crops": {
-    "all": "All",
+    "all": "Ne nyinaa",
     "cashew": "Cashew na ɔkyerɛwee",
     "cassava": "Cassava na ɔkyerɛwee",
     "maize": "Didifudepɛ",
     "tomato": "Tomato a wɔde yɛ nneɛma",
-    "cocoa": "Cocoa"
+    "cocoa": "Kokoa"
   },
   "scan": {
     "permissionTitle": "Camera kwan a wɔfa so kɔ hɔ",
     "permissionBody": "Nnɔbae a wobɛhwɛ no hia wo mfoninitwa afiri na ama woatumi ahwehwɛ nhaban mu na woahu yare no.",
-    "allowCamera": "Allow camera",
+    "allowCamera": "Ma mfoninitwa afiri no kwan",
     "coachGetClose": "Bɛn — fa ahaban baako hyɛ frame no ma",
-    "holdSteady": "Hold steady",
+    "holdSteady": "Kura mu pintinn",
     "lightLens": "Kanea pa · ahwene a ɛho tew",
     "analyzing": "Nhwehwɛmu ahaban...",
     "failed": "Entumi nhwehwɛ saa mfonini no mu. Bɔ mmɔden bio.",
@@ -115,9 +115,9 @@
   "insights": {
     "title": "Nhumu a Wɔde Di Dwuma",
     "periods": [
-      "7 Days",
-      "30 Days",
-      "3 Months"
+      "Nnafua 7",
+      "Nnafua 30",
+      "Asram 3"
     ],
     "healthScore": "Akuafo akwahosan ho nkontaahyɛde",
     "healthyCrops": "Akwahosan ho nhwehwɛmu",
@@ -141,35 +141,35 @@
     "searchPlaceholder": "Hwehwɛ scan ahorow mu",
     "today": "ɛnnɛ",
     "yesterday": "Ɛnnora",
-    "earlier": "Earlier",
+    "earlier": "Nea edi kan",
     "empty": "Nhwehwɛmu biara nni hɔ a ɛkyerɛ sɛ worefi ahaban no ase.",
     "noResults": "Biribiara nni hɔ a ɛne saa nhwehwɛmu no hyia."
   },
   "disease": {
     "confidence": "Ahotosoɔ",
     "affected": "Ɛka",
-    "status": "Status",
-    "healthy": "Healthy",
+    "status": "Gyinabea",
+    "healthy": "Akwahosan",
     "active": "deɛ ɛyɛ nnam",
-    "leaf": "Leaf",
+    "leaf": "Ahaban",
     "crop": "nnɔbaeɛ",
     "overview": "Nsɛm a wɔaka abom",
     "science": "Abɔdeɛ mu nyansapɛ no",
     "symptoms": "Nsɛnkyerɛnneɛ",
     "actionsToTake": "Nneyɛe a ɛsɛ sɛ wɔyɛ",
     "recommendedPlan": "Nhyehyɛe a wɔkamfo kyerɛ",
-    "prevention": "Prevention",
+    "prevention": "Siw a wosiw ano",
     "confidenceHint": "Hwɛ sɛnea app no wɔ nea efi mu ba yi ho awerɛhyem. Wɔ 70% ase no, fa no sɛ nsusuiɛ na san hwehwɛ mu denam mfoni a emu da hɔ so.",
-    "deleteTitle": "Delete this scan?",
+    "deleteTitle": "Popa saa scan yi?",
     "deleteBody": "Wei yi scan no firi w'abakɔsɛm ne w'akyi. Wontumi nsan nyɛ bio.",
-    "deleteConfirm": "Delete",
+    "deleteConfirm": "Popa",
     "rejectedTitle": "wɔnnye ntom",
     "rejectedBody": "Yɛantumi amfa yɛn ani anhu nnɔbae ahaban bi a wɔboa. Bɔ mmɔden sɛ wobɛbɛn ahaban baako yiye wɔ ɔkwan pa so.",
     "uncertain": "Fa ahotosoɔ a ɛba fam — bu eyi sɛ adwene. Ɔde mfonini a emu da hɔ na ɛbɛn no hwehwɛ nea efi mu ba no yiye.",
     "disclaimer": "Akwankyerɛ nkutoo—di nneɛma a wɔde yɛ nneɛma akyi bere nyinaa na bisa wo mpɔtam hɔ kuayɛ ntrɛwmu adwumayɛfo no nkyɛn."
   },
   "auth": {
-    "signInTitle": "Welcome back",
+    "signInTitle": "akwaaba ba akyi",
     "signUpTitle": "Yɛ wo akontaabuo",
     "signInSubtitle": "Fa wo nsa hyɛ ase na yɛ wo scan ahorow no pɛpɛɛpɛ.",
     "signUpSubtitle": "Kyerɛw wo din na fa wo scan ahorow no hyia wɔ mfiri ahorow so.",
@@ -186,12 +186,12 @@
     "forgot": "password a wɔn werɛ afi?",
     "resetTitle": "San fa wo password no si hɔ",
     "resetSubtitle": "Yɛde 6-digit code bɛmena wo sɛnea ɛbɛyɛ a wubetumi asan akɔ mu.",
-    "sendCode": "Email me a code",
+    "sendCode": "Email me koodu",
     "codeSent": "Mmara a wɔde amena — hwɛ wo inbox (ne spam folda).",
     "code": "6-digit code a wɔde kyerɛw nsɛm",
     "verifyCode": "Hwɛ sɛ mmara no yɛ nokware",
     "invalidCode": "Saa mmara no anyɛ adwuma. Hwɛ na bɔ mmɔden bio.",
-    "resendCode": "Send a new code",
+    "resendCode": "Fa koodu foforo mena",
     "backToSignIn": "San kɔ mu",
     "newPasswordTitle": "Paw asɛmfua foforo",
     "newPasswordSubtitle": "Wɔde wo nsa ahyɛ ase. Fa asɛmfua foforo a wobɛkae si hɔ.",
@@ -206,13 +206,13 @@
     "signIn": "Hyɛ aseɛ wɔ mu",
     "appearance": "Mmaeɛ",
     "system": "Nhyehyɛeɛ",
-    "light": "Light",
-    "dark": "Dark",
-    "language": "Language",
-    "more": "More",
-    "help": "Help & support",
+    "light": "Hann",
+    "dark": "Esum",
+    "language": "Kasa",
+    "more": "Pii",
+    "help": "Mmoa & mmoa",
     "about": "Ɛfa nnɔbae a Wɔhwɛ Ho",
-    "signOut": "Sign out",
+    "signOut": "Yi wo ho adi",
     "version": "Nnɔbaeɛ hwɛ v1.0.0"
   },
   "languages": {
@@ -230,38 +230,38 @@
     "retry": "San bɔ mmɔden bio"
   },
   "a11y": {
-    "openMenu": "Open menu",
+    "openMenu": "Bue menu no",
     "notifications": "Amanneɛbɔ ahorow",
-    "closeCamera": "Close camera",
-    "chooseFromGallery": "Choose from gallery",
-    "scanLeaf": "Scan leaf",
+    "closeCamera": "To mfoninitwa afiri mu",
+    "chooseFromGallery": "Paw fi gallery mu",
+    "scanLeaf": "Scan ahaban",
     "goBack": "Kɔ akyire",
     "shareDiagnosis": "Kyɛfa mu yareɛ",
     "filterScans": "Filter scan ahorow a wɔde hwehwɛ nneɛma mu",
     "toggleTorch": "Tow kanea a ɛhyerɛn",
-    "deleteScan": "Delete scan",
-    "readAloud": "Read the result aloud"
+    "deleteScan": "Popa scan",
+    "readAloud": "Kenkan nea efii mu bae no den"
   },
   "feedback": {
     "question": "So eyi yɛ nokware?",
     "correct": "Pɛpɛɛpɛ",
     "incorrect": "ɛnteɛ",
-    "unsure": "Not sure",
+    "unsure": "Akyinnye biara nni ho",
     "thanks": "Meda wo ase — wo nsɛm boa ma nnɔbae hwɛ tu mpɔn."
   },
   "weather": {
     "feelsLike": "Te nka sɛ {{temp}}°",
     "risk": "Nsu a ɛtɔ kɛse — asiane a ɛwɔ hɔ sɛ wim yɛ hyew no kɔ soro. Hwɛ sɛ wubehu nsɛnkyerɛnne a edi kan.",
     "conditions": {
-      "clear": "Clear",
+      "clear": "Popa",
       "partlyCloudy": "Mununkum a ɛwɔ afã horow",
-      "cloudy": "Cloudy",
+      "cloudy": "Mununkum",
       "fog": "Fog",
       "drizzle": "nsuo a ɛyɛ frɔmfrɔm",
-      "rain": "Rain",
+      "rain": "osuo",
       "showers": "Wɔn a wɔkyerɛ",
       "thunderstorm": "ahum a ano yɛ den",
-      "unknown": "—"
+      "unknown": "— ."
     }
   },
   "premium": {
@@ -286,7 +286,7 @@
       },
       "priority": {
         "title": "Nneɛma a ɛho hia ne nea edi kan",
-        "body": "Get new tools first, with priority support."
+        "body": "Di kan nya nnwinnade foforo, denam mmoa a edi kan so."
       }
     }
   },
@@ -299,7 +299,7 @@
     "trendBody": "Nsɛm pii wɔ wo {{crop}} dapɛn yi: {{count} scans a wohuu no."
   },
   "help": {
-    "title": "Help & support",
+    "title": "Mmoa & mmoa",
     "topics": {
       "scanning": {
         "title": "Sɛ wubenya scan pa",
@@ -310,11 +310,11 @@
         "body": "Scanning ne ayaresa ho afotu yɛ adwuma koraa wɔ offline. Intanɛt de wim tebea ne afotu a ɛte ase ka nnɛyi tebea horow ho."
       },
       "languages": {
-        "title": "Languages",
+        "title": "Kasa ahorow",
         "body": "Sesa app no kasa fi menu no so. Ghana kasa pii na ɛrekɔ so."
       },
       "privacy": {
-        "title": "Your data",
+        "title": "Wo data",
         "body": "Wo nsateaa no tra wo fon so. Sɛ wode wo nsa hyɛ ase a, kyerɛw wɔn to hɔ ma ɛne wo akontaabu no hyia. Scan ahorow a wobɛkyɛ de ama app no atu mpɔn no adum gye sɛ wudum."
       }
     },
