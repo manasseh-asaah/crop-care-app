@@ -32,7 +32,7 @@ export default function Alerts() {
           const cached = await getServices().forecast.getAlerts();
           if (active) setAlerts(cached);
         } else {
-          const generated = await getServices().forecast.generateAlerts(location, []);
+          const generated = await getServices().forecast.generateAlerts(location);
           if (active) setAlerts(generated);
         }
       } catch (error) {
