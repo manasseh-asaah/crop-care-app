@@ -25,7 +25,7 @@ interface StringToTranslate {
   value: string;
 }
 
-async function translateText(text: string, sourceLang: string, targetLang: string): Promise<string> {
+async function translateText(text: string, sourceLang: string, targetLang: string, debug = false): Promise<string> {
   if (!text.trim()) return text;
   if (sourceLang === targetLang) return text;
 
@@ -54,6 +54,11 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
 
     const translatedText = await response.text();
     const cleaned = translatedText.replace(/^"(.*)"$/s, '$1');
+
+    if (debug && cleaned !== text) {
+      console.log(`   "${text}" → "${cleaned}"`);
+    }
+
     return cleaned || text;
   } catch (error) {
     console.warn(`⚠ Error: ${error instanceof Error ? error.message : 'unknown'}`);
@@ -61,9 +66,14 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
   }
 }
 
-function isTranslated(text: string): boolean {
-  // Check if string contains Twi characters (Ɔ, Ɛ, ɔ, ɛ, etc.)
-  return /[ƆƐɔɛ]/.test(text);
+function isTranslated(text: string, sourceText: string): boolean {
+  // Check if already translated by comparing to source OR contains Twi characters
+  // If different from source + looks translated (not all ASCII caps), it's translated
+  if (text === sourceText) return false; // Identical = not translated
+  if (/[ƆƐɔɛ]/.test(text)) return true; // Has Twi chars = translated
+  // If significantly different from source, assume it's translated
+  // (heuristic: translation is usually longer or has different structure)
+  return text.length > 0 && text !== sourceText.toUpperCase();
 }
 
 function getNestedValue(obj: LocaleObject, path: string[]): string | undefined {
@@ -83,7 +93,7 @@ function collectStrings(sourceObj: LocaleObject, targetObj: LocaleObject, path: 
 
     if (typeof value === 'string') {
       // Only collect if target is missing or NOT already translated
-      if (!targetValue || !isTranslated(targetValue)) {
+      if (!targetValue || !isTranslated(targetValue, value)) {
         strings.push({ path: currentPath, value });
       }
     } else if (Array.isArray(value)) {
@@ -91,7 +101,7 @@ function collectStrings(sourceObj: LocaleObject, targetObj: LocaleObject, path: 
         const itemPath = [...currentPath, i.toString()];
         const targetItem = getNestedValue(targetObj, itemPath);
         if (typeof item === 'string') {
-          if (!targetItem || !isTranslated(targetItem)) {
+          if (!targetItem || !isTranslated(targetItem, item)) {
             strings.push({ path: itemPath, value: item });
           }
         } else if (typeof item === 'object' && item !== null) {
@@ -166,7 +176,8 @@ async function translateLocale(
       console.log(`🔄 Translating ${i + 1}/${toTranslate.length}...`);
     }
 
-    const translated = await translateText(item.value, sourceLang, targetLang);
+    const debug = i < 3 || i >= toTranslate.length - 3;
+    const translated = await translateText(item.value, sourceLang, targetLang, debug);
     setNestedValue(result, item.path, translated);
 
     // Rate limiting
