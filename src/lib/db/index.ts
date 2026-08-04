@@ -16,27 +16,70 @@ export function setActiveOwner(owner: string): void {
 
 export async function getDb(): Promise<SQLite.SQLiteDatabase> {
   if (_db) return _db;
-  _db = await SQLite.openDatabaseAsync('cropcare.db');
-  await _db.execAsync(`
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS scans (
-      id           TEXT PRIMARY KEY NOT NULL,
-      created_at   TEXT NOT NULL,
-      image_uri    TEXT NOT NULL,
-      result_json  TEXT NOT NULL,
-      feedback     TEXT,
-      context_json TEXT,
-      synced       INTEGER NOT NULL DEFAULT 0,
-      owner        TEXT NOT NULL DEFAULT 'guest'
-    );
-  `);
-  // Add owner to stores created before this column existed.
-  try {
-    await _db.execAsync(`ALTER TABLE scans ADD COLUMN owner TEXT NOT NULL DEFAULT 'guest'`);
-  } catch {
-    // column already exists
-  }
+  const db = await SQLite.openDatabaseAsync('cropcare.db');
+  await db.execAsync('PRAGMA journal_mode = WAL;'); // WAL must be set outside a transaction
+  await runMigrations(db);
+  _db = db;
   return _db;
+}
+
+// --- Versioned migrations (PRAGMA user_version) ---------------------------
+// Append-only and ordered. A migration's `version` is the schema version it
+// brings the DB to; migrations with version > the DB's user_version run in
+// order, each in its own transaction, bumping user_version on success. Never
+// edit or reorder a shipped migration — always add a new one.
+type Migration = { version: number; up: (db: SQLite.SQLiteDatabase) => Promise<void> };
+
+const MIGRATIONS: Migration[] = [
+  {
+    version: 1,
+    // Baseline: the owner-scoped scans table. IF NOT EXISTS + a defensive
+    // owner backfill so installs created before this runner converge to v1
+    // without losing data.
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS scans (
+          id           TEXT PRIMARY KEY NOT NULL,
+          created_at   TEXT NOT NULL,
+          image_uri    TEXT NOT NULL,
+          result_json  TEXT NOT NULL,
+          feedback     TEXT,
+          context_json TEXT,
+          synced       INTEGER NOT NULL DEFAULT 0,
+          owner        TEXT NOT NULL DEFAULT 'guest'
+        );
+      `);
+      await addColumnIfMissing(db, 'scans', 'owner', `owner TEXT NOT NULL DEFAULT 'guest'`);
+    },
+  },
+];
+
+async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  let current = row?.user_version ?? 0;
+  for (const m of MIGRATIONS) {
+    if (m.version <= current) continue;
+    await db.withTransactionAsync(async () => {
+      await m.up(db);
+      // user_version takes a literal (no bound params); the value is our own int.
+      await db.execAsync(`PRAGMA user_version = ${m.version};`);
+    });
+    current = m.version;
+  }
+}
+
+// Add a column only if it isn't already present, so re-running a baseline
+// migration against an existing table is a no-op instead of an error.
+async function addColumnIfMissing(
+  db: SQLite.SQLiteDatabase,
+  table: string,
+  column: string,
+  ddl: string,
+): Promise<void> {
+  const cols = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${table})`);
+  if (!cols.some((c) => c.name === column)) {
+    await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  }
 }
 
 interface ScanRow {

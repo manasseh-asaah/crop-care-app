@@ -17,6 +17,8 @@ import { OnlineLLMAdapter } from './solution/adapters/OnlineLLMAdapter';
 import type { SolutionService } from './solution/SolutionService';
 import { SupabaseSyncAdapter } from './sync/adapters/SupabaseSyncAdapter';
 import type { SyncService } from './sync/SyncService';
+import { KhayaTranslationAdapter } from './translation/adapters/KhayaTranslationAdapter';
+import type { TranslationService } from './translation/TranslationService';
 import { OpenMeteoAdapter } from './weather/adapters/OpenMeteoAdapter';
 import type { WeatherService } from './weather/WeatherService';
 
@@ -29,7 +31,7 @@ export interface Services {
   entitlement: EntitlementService;
   auth: AuthService;
   sync: SyncService;
-  // translation, market: wired in across later phases.
+  translation: TranslationService;
 }
 
 let services: Services | null = null;
@@ -44,6 +46,9 @@ export function initServices(overrides?: Partial<Services>): Services {
     entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
     auth: overrides?.auth ?? new SupabaseAuthAdapter(),
     sync: overrides?.sync ?? new SupabaseSyncAdapter(),
+    translation: overrides?.translation ?? new KhayaTranslationAdapter({
+      apiKey: process.env.EXPO_PUBLIC_KHAYA_API_KEY || '',
+    }),
   };
   return services;
 }

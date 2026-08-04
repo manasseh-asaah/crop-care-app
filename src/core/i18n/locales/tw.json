@@ -1,0 +1,308 @@
+{
+  "tabs": {
+    "home": "Akyi",
+    "scan": "Wɔ hia",
+    "insights": "Nimdeɛ",
+    "history": "Nna so"
+  },
+  "common": {
+    "seeAll": "Hwɛ nyinaa",
+    "cancel": "Gyae"
+  },
+  "share": {
+    "header": "🌱 Crop Care dii",
+    "footer": "Wɔ dii nea Crop Care so — offline crop disease scanner no."
+  },
+  "severity": {
+    "high": "Kɔkɔɔ",
+    "moderate": "Tafo",
+    "good": "Eye"
+  },
+  "startup": {
+    "tagline": "Wo nkosuo a ɔno din de"
+  },
+  "onboarding": {
+    "skip": "Twa so",
+    "slides": [
+      {
+        "title": "Hu Flora",
+        "body": "Wo nkosuo a ɔno din de — ɔko so sɛ wɔbɛma wo nyonko yɛ den.",
+        "cta": "Kɔ ase",
+        "pills": ["AI a ɛyɛ adom", "Ɛyɛ adwuma bere a internet nni", "Ɛbɛ mɔ wɔ mogya mu"]
+      },
+      {
+        "title": "Wɔ dua no dii a nane",
+        "body": "Hyɛ wo kamera kɔ dua a abɔbɔ no so na wubehu ne din wɔ sekɔnda kakraa mu.",
+        "cta": "Kɔ ase",
+        "pills": ["Nyonko 5", "Nnuru 20+", "A wɔyɛ wɔ fone mu"]
+      },
+      {
+        "title": "Ɔsika a ɔte wim",
+        "body": "Hyɛ no so sɛ wim no ne bɔ da a ɛwɔ hɔ no.",
+        "cta": "Kɔ ase",
+        "pills": ["Wim hɔ", "Akye amanneɛbɔ", "Ɔhia a ɛka no"]
+      },
+      {
+        "title": "Wɔayɛ ama wo tuo",
+        "body": "Nimdeɛ a ɔyɛ den wɔ Twi kasa, na Ghanafo kasa bi akɔ ba.",
+        "cta": "Bɔ hwɛ 🌱",
+        "pills": ["Kasa a ɛyɛ fɔ", "Bɔ kyɛ", "Kasa bi akɔ ba"]
+      }
+    ]
+  },
+  "home": {
+    "greeting": {
+      "morning": "Maakɔ",
+      "afternoon": "Maakye",
+      "evening": "Maakora"
+    },
+    "stats": {
+      "health": "Afoforo",
+      "scansToday": "Wɔ hia ɛnnɛ",
+      "alerts": "Ɔhia"
+    },
+    "floraTip": "FLORA NKƆMMO",
+    "tips": [
+      "Wɔ dua hia wɔ anɔpa hann mu sɛ wubefu fɔ ntɛm.",
+      "Gya dua a abɔbɔ no ntɛm sɛ ɔhia no mma se wɔ aseɛ.",
+      "Sesa nyonko a wɔhyɛ de akyi kɔ awoɔ na wubeboa asase no.",
+      "Wim a ɛyɛ sonsɔn no ma ɔhia bi ba ntɛm — hwɛ wim hɔ."
+    ],
+    "scanLeaf": "Wɔ dua hia",
+    "diagnoseSeconds": "Hu ne din wɔ sekɔnda mu",
+    "history": "Nna so",
+    "insights": "Nimdeɛ",
+    "recentDetections": "Dii a wɔahwɛ mede",
+    "recentEmpty": "Nsenkyerɛ nni yet — wɔ dua hia na wobɛkɔ so.",
+    "recentEmptyCrop": "Nsenkyerɛ nni yet wɔ ɔno nyonko so."
+  },
+  "crops": {
+    "all": "Nyinaa",
+    "cashew": "Obsidian",
+    "cassava": "Senkye",
+    "maize": "Ɔbɛyɛ",
+    "tomato": "Matomaa",
+    "cocoa": "Okufo"
+  },
+  "scan": {
+    "permissionTitle": "Kamera admissio",
+    "permissionBody": "Crop Care dɔ wɔ kamera na wɔbɛwɔ dua hia na wubehu nnuru.",
+    "allowCamera": "Kyɛ kamera",
+    "coachGetClose": "Bɔ so — ma dua no fuo wɔ sini no so",
+    "holdSteady": "Dwe so na nwɔ so",
+    "lightLens": "Hann pa · lens a ɛte",
+    "analyzing": "Rehwɛ dua no…",
+    "failed": "Meninkyerɛ ahia. Bɔ bio.",
+    "tooDark": "Wim a ɛyɛ sum — kyɛ lampa no ɔsaa anaa kɔ hann mu.",
+    "tooBlurry": "Ntiri a ɛgyina fɔ — dwe so na ma dua no adɔ ade ne so."
+  },
+  "insights": {
+    "title": "Nimdeɛ",
+    "periods": ["Nnɔnɔ 7", "Nnɔnɔ 30", "Ɔdu 3"],
+    "healthScore": "Tuo sɛhohyɛ",
+    "healthyCrops": "Dua a ɛyɛ den",
+    "atRisk": "Nnuru ahu",
+    "diseaseTrends": "Nnuru akyerɛ",
+    "cases": "{{count}} nsoɔ",
+    "recommendedActions": "Ade a ɛbɛyɛ",
+    "empty": "Wɔ hia nni yet wɔ bɔ nna yi mu. Wɔ hia kakraa na wɔbɛhu nimdeɛ wɔ hɔ.",
+    "noDisease": "Nnuru nni wɔ bɔ nna yi mu 🎉",
+    "actions": {
+      "trendUpTitle": "Hwɛ wo {{crop}} no",
+      "trendUpBody": "{{name}} a ɛkɔ anim: {{count}} nsoɔ wɔ nna yi mu.",
+      "monitorTitle": "Hwɛ wo {{crop}} no so",
+      "monitorBody": "{{name}} ne nɛ a wɔafu pɔ: {{count}} nsoɔ.",
+      "humidityTitle": "Wim a ɛyɛ sonsɔn ɛnnɛ",
+      "humidityBody": "Nnuru a ɛyɛ asade ba ntɛm wɔ wim a ɛyɛ sonsɔn mu. Hwɛ wo dua no yie."
+    }
+  },
+  "history": {
+    "title": "Nna so",
+    "searchPlaceholder": "Hwɛ dii",
+    "today": "Ɛnnɛ",
+    "yesterday": "Nnɛ",
+    "earlier": "Tete",
+    "empty": "Wɔ hia nni yet — wɔ dua hia na wobɛkɔ so.",
+    "noResults": "Biribi nko ara."
+  },
+  "disease": {
+    "confidence": "Gyee a ɛko so",
+    "affected": "Nea abɔ",
+    "status": "Hyɛ no so",
+    "healthy": "Ɛyɛ den",
+    "active": "Ɛwɔ hɔ",
+    "leaf": "Dua",
+    "crop": "Nyonko",
+    "overview": "Nimdeɛ so",
+    "science": "Nimdeɛ",
+    "symptoms": "Nnuru amanneɛ",
+    "actionsToTake": "Ade a wobɛyɛ",
+    "recommendedPlan": "Ade a ɛbɛyɛ no",
+    "prevention": "Sɛ wobɛtwe so",
+    "confidenceHint": "Ade a app no gyee sɛ ade no eye. Sɛ ɛnte 70% so a, bɔ hia bio akɔ nsɛn.",
+    "deleteTitle": "Wɔ hia no a wobɛgya so?",
+    "deleteBody": "Ɔno no befi wɔ nna so no mu. Wobetumi nte se wobɛsane.",
+    "deleteConfirm": "Gya so",
+    "rejectedTitle": "Nsenkyerɛ",
+    "rejectedBody": "Meninkyerɛ se dua pa no gu wɔ ha. Bɔ hia paapa wɔ hann mu na wɔ dua kɔ so.",
+    "uncertain": "Gyee a ɛte teo — bɔ hia bio akɔ nsɛn, paapa na wubehu ade no yie.",
+    "disclaimer": "Nkɔmmo nko ara — di agore no so daase na bisa wo tafo no asɛm."
+  },
+  "auth": {
+    "signInTitle": "Akyi akyi",
+    "signUpTitle": "Yɛ wo akontaa",
+    "signInSubtitle": "Hyɛ so na wɔbɛboa wo dii.",
+    "signUpSubtitle": "Yɛ akontaa sɛ wɔbɛboa wo dii wɔ fone bi so.",
+    "email": "Emɛɪl",
+    "password": "Aseɛ",
+    "signIn": "Hyɛ so",
+    "signUp": "Yɛ akontaa",
+    "toggleToSignUp": "Wohu yi dada? Yɛ akontaa",
+    "toggleToSignIn": "Wɔapo akontaa no? Hyɛ so",
+    "continueGuest": "Kɔ so se onipa",
+    "invalidEmail": "Kyerɛ emɛɪl a ɔyɛ den.",
+    "weakPassword": "Aseɛ no nnidi 6 nkratafa.",
+    "error": "Biribi asɔ no. Hwɛ wo nsɛm na bɔ bio.",
+    "forgot": "Wobʼaseɛ no werɛ?",
+    "resetTitle": "Sesa wo aseɛ no",
+    "resetSubtitle": "Wɔbɛfa koodu 6 a wɔbɛyɛ ma wo na wubesan wɔ hɔ.",
+    "sendCode": "Fa koodu ma mi",
+    "codeSent": "Wofa koodu no — hwɛ wo emɛɪl (ne spam se)",
+    "code": "koodu 6",
+    "verifyCode": "Hu koodu no",
+    "invalidCode": "Koodu no ammoa. Hwɛ se ɛyɛ den na bɔ bio.",
+    "resendCode": "Fa koodu foforɔ",
+    "backToSignIn": "Kɔ hyɛ so",
+    "newPasswordTitle": "Paw aseɛ pa",
+    "newPasswordSubtitle": "Wɔahyɛ wo so. Paw aseɛ a wobɛkae.",
+    "newPassword": "Aseɛ pa",
+    "savePassword": "Gye aseɛ no",
+    "confirmEmailSent": "Wɔ hɔ na — hu se wɔfa emɛɪl no na hyɛ so."
+  },
+  "drawer": {
+    "guest": "Onipa",
+    "signInPrompt": "Hyɛ so na wɔbɛboa wo dii",
+    "synced": "Woboa na wɔasom",
+    "signIn": "Hyɛ so",
+    "appearance": "Su no mmonadeɛ",
+    "system": "Asɛm no so",
+    "light": "Kan",
+    "dark": "Sum",
+    "language": "Kasa",
+    "more": "Nea aka",
+    "help": "Oboa ne mmɔden",
+    "about": "Nka Crop Care no ho",
+    "signOut": "Twa so",
+    "version": "Crop Care v1.0.0"
+  },
+  "languages": {
+    "en": "English",
+    "tw": "Twi",
+    "ee": "Ewe",
+    "gaa": "Ga",
+    "dag": "Dagbani",
+    "ha": "Hausa",
+    "soon": "A bɛba"
+  },
+  "errors": {
+    "title": "Biribi asɔ no",
+    "body": "Biribi a wɔnnim no asɔ. Bɔ bio.",
+    "retry": "Bɔ bio"
+  },
+  "a11y": {
+    "openMenu": "Bue menu no",
+    "notifications": "Ɔkra",
+    "closeCamera": "Dwo kamera no",
+    "chooseFromGallery": "Paw fi ekuaho no mu",
+    "scanLeaf": "Wɔ dua hia",
+    "goBack": "Kɔ ase",
+    "shareDiagnosis": "Kyɛ sɛ nnipa ebehu",
+    "filterScans": "Hwɛ dii",
+    "toggleTorch": "Kyɛ lampa no",
+    "deleteScan": "Gya dii no so",
+    "readAloud": "Bɔ bɔma kɔ"
+  },
+  "feedback": {
+    "question": "Ɛyɛ den?",
+    "correct": "Ɛyɛ den",
+    "incorrect": "Enni den",
+    "unsure": "Mnnim",
+    "thanks": "Medaa ase — wɔ asɛm yi boa Crop Care no."
+  },
+  "weather": {
+    "feelsLike": "Ɛte se {{temp}}°",
+    "risk": "Wim a ɛyɛ sonsɔn — nnuru ba ntɛm. Hwɛ.",
+    "conditions": {
+      "clear": "Kan",
+      "partlyCloudy": "Wim a ɛyɛ kakra",
+      "cloudy": "Wim a ɛyɛ den",
+      "fog": "Wim a ɛyɛ fra",
+      "drizzle": "Asu a ɛti afɔforo",
+      "rain": "Asu",
+      "showers": "Asu nkawa",
+      "thunderstorm": "Akokoduam",
+      "unknown": "—"
+    }
+  },
+  "premium": {
+    "title": "Crop Care Premium",
+    "subtitle": "Ade pa ne ka wɔ wo tuo so, a ɛkɔ ba.",
+    "drawerHint": "Hwɛ ade a ɛbɛba",
+    "comingSoon": "A ɛkɔ ba",
+    "freePromise": "Wɔ hia ne amanneɛ ma yɛ no a ɛbɛtia hɔ w'abusua mu. Premium de ade pa bi sɔ so.",
+    "cta": "Enni yet",
+    "benefits": {
+      "fullPlant": { "title": "Dua koraa no dii", "body": "Hu ne din wɔ dua koraa no so, na se nko ko ara." },
+      "multiDisease": { "title": "Nnuru di akɔ ba wɔ dua kɔ so", "body": "Gya nnuru bi a ɛkɔ ba wɔ dua kɔ so." },
+      "cloudDiagnosis": { "title": "Model a ɔyɛ den wɔ abɔdi so", "body": "Model a ɔyɛ den ma ade a ɛyɛ den." },
+      "priority": { "title": "Priority na ade pa bi kɔ so ntɛm", "body": "Gya ade pa bi ntɛm, a ɔbɛboa wɔ no." }
+    }
+  },
+  "alerts": {
+    "title": "Ɔhia",
+    "empty": "Nnɛ dinn yɛ den. Ɔhia nni wɔ wo tuo so — wɔ hia ka na wɔbɛhu ade no.",
+    "humidityTitle": "Wim a ɛyɛ sonsɔn ({{humidity}}%)",
+    "humidityBody": "Nnuru a ɛyɛ asade ba ntɛm wɔ wim a ɛyɛ sonsɔn mu. Hwɛ wo dua no yie ɛnnɛ.",
+    "trendTitle": "{{name}} a ɛkɔ anim",
+    "trendBody": "Nnuru bi ba wɔ wo {{crop}} so wɔ bɔ nnɔnɔ yi: {{count}} dii ahu no."
+  },
+  "help": {
+    "title": "Oboa ne mmɔden",
+    "topics": {
+      "scanning": {
+        "title": "Wɔ hia a ɛyɛ pa",
+        "body": "Bɔ so ma dua no fuo wɔ sini no so, de hann pa, na dwe so. Bɔ bio sɛ ɔkra no aka sɛ ɛyɛ den."
+      },
+      "offline": {
+        "title": "Ɛyɛ adwuma bere a internet nni",
+        "body": "Wɔ hia ne amanneɛ ma yɛ adwuma wɔ abɔdi biara. Internet de wim hɔ ne nkɔmmo a ɛbɔ afɔforo."
+      },
+      "languages": {
+        "title": "Kasa",
+        "body": "Sesa kasa fi menu no mu. Ghanafo kasa bi akɔ ba."
+      },
+      "privacy": {
+        "title": "Wo nsɛm",
+        "body": "Wɔ hia no gye wɔ fone no so. Hyɛ so na wɔbɛboa wɔ akontaa no. Kyɛ wɔ hia na woboabɔ model no na ɛbɛyɛ den bere a wokyɛ so."
+      }
+    },
+    "contactTitle": "A wɔ hia pa?",
+    "contactEmail": "asaahmanasseh@yahoo.com"
+  },
+  "about": {
+    "appName": "Crop Care",
+    "paragraphs": [
+      "Crop Care boa Ghanafo asubɔfo na wobehu nnuru ntɛm. Hyɛ wo kamera kɔ dua no so na app no behu se biribi asɔ no wɔ segɔnda kakraa mu, internet wɔ ho nti.",
+      "Ɔyɛ asɛm ma obsidian, senkye, okufo, ɔbɛyɛ ne matomaa, na ɔde amanneɛ a wɔahu no ma wɔ wim ne bɔ so sɛ ɛbɛyɛ den.",
+      "Wɔayɛ no wɔ Ghana mu, ama Ghanafo asubɔfo."
+    ],
+    "copyright": "© 2026 Manasseh Asaah"
+  },
+  "consent": {
+    "section": "Ma Crop Care ayɛ den",
+    "title": "Kyɛ wo dii",
+    "body": "Fa wo dua foto ne dii no ma yɛn na yɛbehu se wɔbɛma model no ayɛ den. Ɛte so a ɛho nti, na wubebenya sesa.",
+    "inlineAsk": "Kyɛ wo dii na ma Crop Care ayɛ den wɔ nnuru no so.",
+    "turnOn": "Kyɛ so"
+  }
+}
