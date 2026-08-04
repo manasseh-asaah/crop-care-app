@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, Share2, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, ClipboardCheck, HelpCircle, Share2, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Animated, Easing, Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
@@ -348,6 +348,17 @@ export default function DiseaseDetail() {
                   </View>
                 ))}
               </View>
+              {/* Offered right after the advice, which is when the farmer
+                  actually goes and sprays. */}
+              <PressableScale
+                onPress={() => router.push({ pathname: '/treatments/log', params: { crop: crop.toLowerCase(), scanId: id } })}
+                haptic="medium"
+                accessibilityLabel={tx('treatments.logTitle')}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, paddingVertical: 13, marginTop: 14 }}
+              >
+                <ClipboardCheck size={18} color={c.primary} />
+                <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('treatments.logThis')}</Text>
+              </PressableScale>
             </Section>
           )}
 

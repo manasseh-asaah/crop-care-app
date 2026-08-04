@@ -3,7 +3,7 @@
 import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
 
-import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback } from '../../core/types';
+import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback, Treatment } from '../../core/types';
 
 let _db: SQLite.SQLiteDatabase | null = null;
 
@@ -68,6 +68,30 @@ const MIGRATIONS: Migration[] = [
           created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_risk_valid_to ON risk_snapshots(valid_to);
+      `);
+    },
+  },
+  {
+    version: 3,
+    // Treatments the farmer applied. Owner-scoped like scans, since the
+    // harvest-safety countdown is personal to the farm.
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS treatments (
+          id                TEXT PRIMARY KEY NOT NULL,
+          created_at        TEXT NOT NULL,
+          applied_at        TEXT NOT NULL,
+          crop              TEXT NOT NULL,
+          product           TEXT NOT NULL,
+          pre_harvest_days  INTEGER,
+          re_entry_hours    INTEGER,
+          note              TEXT,
+          scan_id           TEXT,
+          synced            INTEGER NOT NULL DEFAULT 0,
+          owner             TEXT NOT NULL DEFAULT 'guest'
+        );
+        CREATE INDEX IF NOT EXISTS idx_treatments_owner_applied
+          ON treatments(owner, applied_at DESC);
       `);
     },
   },
@@ -186,6 +210,84 @@ export async function unsyncedScans(): Promise<Scan[]> {
 export async function reassignGuestScans(owner: string): Promise<void> {
   const db = await getDb();
   await db.runAsync(`UPDATE scans SET owner = ?, synced = 0 WHERE owner = 'guest'`, owner);
+  await db.runAsync(`UPDATE treatments SET owner = ?, synced = 0 WHERE owner = 'guest'`, owner);
+}
+
+// --- Treatments -----------------------------------------------------------
+
+interface TreatmentRow {
+  id: string;
+  created_at: string;
+  applied_at: string;
+  crop: string;
+  product: string;
+  pre_harvest_days: number | null;
+  re_entry_hours: number | null;
+  note: string | null;
+  scan_id: string | null;
+  synced: number;
+  owner: string;
+}
+
+function rowToTreatment(r: TreatmentRow): Treatment {
+  return {
+    id: r.id,
+    createdAt: r.created_at,
+    appliedAt: r.applied_at,
+    crop: r.crop,
+    product: r.product,
+    preHarvestDays: r.pre_harvest_days ?? undefined,
+    reEntryHours: r.re_entry_hours ?? undefined,
+    note: r.note ?? undefined,
+    scanId: r.scan_id ?? undefined,
+    synced: r.synced === 1,
+  };
+}
+
+export async function insertTreatment(t: Treatment): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT OR REPLACE INTO treatments
+       (id, created_at, applied_at, crop, product, pre_harvest_days, re_entry_hours, note, scan_id, synced, owner)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    t.id,
+    t.createdAt,
+    t.appliedAt,
+    t.crop,
+    t.product,
+    t.preHarvestDays ?? null,
+    t.reEntryHours ?? null,
+    t.note ?? null,
+    t.scanId ?? null,
+    t.synced ? 1 : 0,
+    activeOwner,
+  );
+}
+
+export async function listTreatments(owner = activeOwner): Promise<Treatment[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<TreatmentRow>(
+    `SELECT * FROM treatments WHERE owner = ? ORDER BY applied_at DESC`,
+    owner,
+  );
+  return rows.map(rowToTreatment);
+}
+
+export async function deleteTreatment(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(`DELETE FROM treatments WHERE id = ?`, id);
+}
+
+// Distinct products the farmer has used before, most recent first. Lets the log
+// form offer them again so a label only has to be read once per product.
+export async function recentProducts(limit = 8, owner = activeOwner): Promise<Treatment[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<TreatmentRow>(
+    `SELECT * FROM treatments WHERE owner = ? GROUP BY product ORDER BY applied_at DESC LIMIT ?`,
+    owner,
+    limit,
+  );
+  return rows.map(rowToTreatment);
 }
 
 // Collision-resistant id for a scan; it also becomes the cloud primary key once synced,
