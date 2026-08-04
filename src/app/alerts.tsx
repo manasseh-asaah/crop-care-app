@@ -81,10 +81,10 @@ export default function Alerts() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>
-                      {alert.crop.charAt(0).toUpperCase() + alert.crop.slice(1)} — {alert.disease.replace(/_/g, ' ')}
+                      {tx(`crops.${alert.crop}`)} — {tx(`diseaseNames.${alert.disease}`)}
                     </Text>
                     <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>
-                      {alert.alert}
+                      {tx(`alerts.rules.${alert.messageKey}`)}
                     </Text>
                   </View>
                 </View>

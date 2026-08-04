@@ -28,25 +28,41 @@
         "title": "Meet Flora",
         "body": "Your smart farming companion — here to keep your crops healthy.",
         "cta": "Next",
-        "pills": ["AI-powered", "Works offline", "Free to use"]
+        "pills": [
+          "AI-powered",
+          "Works offline",
+          "Free to use"
+        ]
       },
       {
         "title": "Scan any leaf",
         "body": "Point your camera at an affected leaf and get a diagnosis in seconds.",
         "cta": "Next",
-        "pills": ["5 crops", "20+ diseases", "On-device"]
+        "pills": [
+          "5 crops",
+          "20+ diseases",
+          "On-device"
+        ]
       },
       {
         "title": "Weather-smart advice",
         "body": "Treatment tuned to your local weather and the season you’re in.",
         "cta": "Next",
-        "pills": ["Local weather", "Seasonal tips", "Risk alerts"]
+        "pills": [
+          "Local weather",
+          "Seasonal tips",
+          "Risk alerts"
+        ]
       },
       {
         "title": "Made for your farm",
         "body": "Clear advice in plain English, with more Ghanaian languages on the way.",
         "cta": "Start growing 🌱",
-        "pills": ["Simple words", "Read aloud", "More languages soon"]
+        "pills": [
+          "Simple words",
+          "Read aloud",
+          "More languages soon"
+        ]
       }
     ]
   },
@@ -98,7 +114,11 @@
   },
   "insights": {
     "title": "Insights",
-    "periods": ["7 Days", "30 Days", "3 Months"],
+    "periods": [
+      "7 Days",
+      "30 Days",
+      "3 Months"
+    ],
     "healthScore": "Farm health score",
     "healthyCrops": "Healthy scans",
     "atRisk": "Disease found",
@@ -244,27 +264,28 @@
       "unknown": "—"
     }
   },
-  "premium": {
-    "title": "Crop Care Premium",
-    "subtitle": "More power for your farm, coming soon.",
-    "drawerHint": "See what's coming",
-    "comingSoon": "Coming soon",
-    "freePromise": "The core scan and treatment advice stay free, always. Premium adds extra tools on top.",
-    "cta": "Not available yet",
-    "benefits": {
-      "fullPlant": { "title": "Full-plant scans", "body": "Diagnose the whole plant at once, not just a single leaf." },
-      "multiDisease": { "title": "Multiple diseases per leaf", "body": "Catch more than one problem in the same photo." },
-      "cloudDiagnosis": { "title": "Advanced cloud diagnosis", "body": "A stronger model for tricky or uncertain cases." },
-      "priority": { "title": "Priority and early features", "body": "Get new tools first, with priority support." }
-    }
-  },
   "alerts": {
     "title": "Alerts",
     "empty": "All calm. No risks on your farm right now — keep scanning to stay ahead.",
     "humidityTitle": "High humidity ({{humidity}}%)",
     "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely today.",
     "trendTitle": "{{name}} is rising",
-    "trendBody": "More cases on your {{crop}} this week: {{count}} scans found it."
+    "trendBody": "More cases on your {{crop}} this week: {{count}} scans found it.",
+    "rules": {
+      "cocoa_black_pod": "Spray preventively each week while the weather stays humid.",
+      "cocoa_frosty_pod_rot": "Keep the farm clean and prune the pod canopy.",
+      "cocoa_fungal_diseases": "Open up the canopy for airflow and remove infected pods.",
+      "maize_northern_leaf_blight": "Scout the leaves and strip infected lower leaves.",
+      "maize_southern_leaf_blight": "Spray an approved fungicide once a quarter of the leaf is affected.",
+      "maize_corn_rust": "Watch for rust pustules and spray if it spreads.",
+      "cassava_brown_leaf_spot": "Prune infected lower leaves to improve air circulation.",
+      "cassava_cassava_bacterial_blight": "Plant disease-free cuttings and avoid overhead watering.",
+      "tomato_late_blight": "Spray an approved fungicide weekly and improve drainage.",
+      "tomato_early_blight": "Remove infected leaves and mulch to stop soil splash.",
+      "tomato_powdery_mildew": "Spray sulfur and open the plants up for airflow.",
+      "cashew_anthracnose": "Prune infected branches and spray if the fruit is affected.",
+      "cashew_leaf_spot": "Improve drainage, remove infected leaves and keep airflow up."
+    }
   },
   "help": {
     "title": "Help & support",
@@ -304,5 +325,20 @@
     "body": "Send your leaf photos and diagnoses to help improve the model. Off by default; change it anytime.",
     "inlineAsk": "Share your scans to help Crop Care get better at spotting diseases.",
     "turnOn": "Turn on"
+  },
+  "diseaseNames": {
+    "black_pod": "Black pod",
+    "frosty_pod_rot": "Frosty pod rot",
+    "fungal_diseases": "Fungal disease",
+    "northern_leaf_blight": "Northern leaf blight",
+    "southern_leaf_blight": "Southern leaf blight",
+    "corn_rust": "Corn rust",
+    "brown_leaf_spot": "Brown leaf spot",
+    "cassava_bacterial_blight": "Bacterial blight",
+    "late_blight": "Late blight",
+    "early_blight": "Early blight",
+    "powdery_mildew": "Powdery mildew",
+    "anthracnose": "Anthracnose",
+    "leaf_spot": "Leaf spot"
   }
 }

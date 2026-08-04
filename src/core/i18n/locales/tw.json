@@ -264,32 +264,6 @@
       "unknown": "— ."
     }
   },
-  "premium": {
-    "title": "Nnɔbae a Wɔhwɛ So Premium",
-    "subtitle": "Ɛrenkyɛ na w'afuo no anya tumi pii.",
-    "drawerHint": "hwɛ deɛ ɛreba",
-    "comingSoon": "Ɛrenkyɛ na aba",
-    "freePromise": "Titiriw a wɔde hwehwɛ nneɛma mu ne ayaresa ho afotu no kɔ so yɛ nea wontua hwee, bere nyinaa. Premium de nnwinnade foforo ka ho wɔ soro.",
-    "cta": "Ɛnni hɔ de besi nnɛ",
-    "benefits": {
-      "fullPlant": {
-        "title": "Nneɛma a wɔde hwehwɛ nneɛma a wɔde adua nneɛma nyinaa mu",
-        "body": "Hwehwɛ afifide no nyinaa mu prɛko pɛ, na ɛnyɛ ahaban biako pɛ."
-      },
-      "multiDisease": {
-        "title": "Nyarewa pii wɔ ahaban biara mu",
-        "body": "Kye ɔhaw bɛboro biako wɔ mfonini koro mu."
-      },
-      "cloudDiagnosis": {
-        "title": "Mununkum mu yare a ɛkɔ akyiri",
-        "body": "Nhwɛso a emu yɛ den ma nsɛm a ɛyɛ anifere anaasɛ wontumi nsi pi."
-      },
-      "priority": {
-        "title": "Nneɛma a ɛho hia ne nea edi kan",
-        "body": "Di kan nya nnwinnade foforo, denam mmoa a edi kan so."
-      }
-    }
-  },
   "alerts": {
     "title": "Kɔkɔbɔ ahorow",
     "empty": "Nneɛma a ɛyɛ komm nyinaa. Asiane biara nni w’afuw no mu seesei ara — kɔ so ara hwehwɛ w'anim.",
