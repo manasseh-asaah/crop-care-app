@@ -25,53 +25,39 @@ interface StringToTranslate {
   value: string;
 }
 
-async function translateBatch(texts: string[], sourceLang: string, targetLang: string): Promise<string[]> {
-  if (texts.length === 0) return [];
+async function translateText(text: string, sourceLang: string, targetLang: string): Promise<string> {
+  if (!text.trim()) return text;
+  if (sourceLang === targetLang) return text;
 
   try {
     const langPair = `${sourceLang}-${targetLang}`;
+    const response = await fetch(`${KHAYA_BASE_URL}/translate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Ocp-Apim-Subscription-Key': KHAYA_API_KEY,
+      },
+      body: JSON.stringify({
+        in: text,
+        lang: langPair,
+      }),
+    });
 
-    // Try different payload formats
-    const payloads = [
-      { in: texts, lang: langPair },
-      { texts, lang: langPair },
-      { content: texts, lang: langPair },
-    ];
-
-    for (const payload of payloads) {
-      const response = await fetch(`${KHAYA_BASE_URL}/translate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Ocp-Apim-Subscription-Key': KHAYA_API_KEY,
-        },
-        body: JSON.stringify(payload),
-      });
-
+    if (!response.ok) {
       if (response.status === 403) {
         console.warn(`⚠ Quota exhausted (403)`);
-        return texts;
+      } else {
+        console.warn(`⚠ API error: ${response.status}`);
       }
-
-      if (response.ok) {
-        const result = await response.json();
-        // Handle different response formats
-        if (Array.isArray(result)) {
-          return result;
-        } else if (result.translations && Array.isArray(result.translations)) {
-          return result.translations;
-        } else if (result.results && Array.isArray(result.results)) {
-          return result.results;
-        }
-        return texts;
-      }
+      return text;
     }
 
-    console.warn(`⚠ All payload formats failed`);
-    return texts;
+    const translatedText = await response.text();
+    const cleaned = translatedText.replace(/^"(.*)"$/s, '$1');
+    return cleaned || text;
   } catch (error) {
     console.warn(`⚠ Error: ${error instanceof Error ? error.message : 'unknown'}`);
-    return texts;
+    return text;
   }
 }
 
@@ -169,17 +155,24 @@ async function translateLocale(
   console.log(`📋 Untranslated strings: ${strings.length}`);
   console.log(`⭐ Will translate: ${Math.min(strings.length, maxCalls)}\n`);
 
-  const toTranslate = strings.slice(0, Math.min(strings.length, maxCalls));
+  const toTranslate = strings.slice(0, maxCalls);
   const skipped = strings.slice(maxCalls);
 
-  // Batch translate all at once
-  console.log(`🔄 Translating ${toTranslate.length} strings in 1 batch...`);
-  const textsToTranslate = toTranslate.map(s => s.value);
-  const translated = await translateBatch(textsToTranslate, sourceLang, targetLang);
-
-  // Map results back
+  // Translate individually
   for (let i = 0; i < toTranslate.length; i++) {
-    setNestedValue(result, toTranslate[i].path, translated[i]);
+    const item = toTranslate[i];
+
+    if (i % 10 === 0) {
+      console.log(`🔄 Translating ${i + 1}/${toTranslate.length}...`);
+    }
+
+    const translated = await translateText(item.value, sourceLang, targetLang);
+    setNestedValue(result, item.path, translated);
+
+    // Rate limiting
+    if (i < toTranslate.length - 1) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
   }
 
   console.log(`\n✅ Translation complete!`);
