@@ -289,7 +289,7 @@ export default function DiseaseDetail() {
           {scan.result.status === 'uncertain' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
               <AlertTriangle size={16} color={c.warning} />
-              <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
+              <Text style={{ flex: 1, color: c.warningFg, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
             </View>
           )}
 
@@ -339,11 +339,11 @@ export default function DiseaseDetail() {
               <View style={{ backgroundColor: c.successBg, borderColor: c.successBg, borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckCircle2 size={20} color={c.success} />
-                  <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('disease.recommendedPlan')}</Text>
+                  <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('disease.recommendedPlan')}</Text>
                 </View>
                 {treatment.steps.map((r, i) => (
                   <View key={r} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text style={{ color: c.success, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{i + 1}.</Text>
+                    <Text style={{ color: c.successFg, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{i + 1}.</Text>
                     <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{r}</Text>
                   </View>
                 ))}
@@ -357,7 +357,7 @@ export default function DiseaseDetail() {
                 style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, paddingVertical: 13, marginTop: 14 }}
               >
                 <ClipboardCheck size={18} color={c.primary} />
-                <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('treatments.logThis')}</Text>
+                <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('treatments.logThis')}</Text>
               </PressableScale>
             </Section>
           )}
@@ -367,7 +367,7 @@ export default function DiseaseDetail() {
               <View style={{ gap: 8 }}>
                 {treatment.prevention.map((p) => (
                   <View key={p} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text style={{ color: c.success, fontFamily: 'Inter_700Bold' }}>–</Text>
+                    <Text style={{ color: c.successFg, fontFamily: 'Inter_700Bold' }}>–</Text>
                     <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{p}</Text>
                   </View>
                 ))}
@@ -408,7 +408,7 @@ export default function DiseaseDetail() {
                 >
                   <Sparkles size={18} color={c.primary} />
                   <Text style={{ flex: 1, color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 }}>{tx('consent.inlineAsk')}</Text>
-                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('consent.turnOn')}</Text>
+                  <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('consent.turnOn')}</Text>
                 </PressableScale>
               )}
               <View style={{ flexDirection: 'row', gap: 10 }}>

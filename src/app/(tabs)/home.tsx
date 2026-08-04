@@ -184,7 +184,7 @@ export default function Home() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <FloraMascot size={60} expression="happy" />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>{tx('home.floraTip')}</Text>
+                  <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 13, marginBottom: 3 }}>{tx('home.floraTip')}</Text>
                   <Animated.Text style={{ color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, opacity: tipOpacity }}>
                     {tips[tip]}
                   </Animated.Text>
@@ -196,7 +196,7 @@ export default function Home() {
           <Stagger delay={200}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <PressableScale onPress={() => router.push('/scan')} haptic="medium" style={{ flex: 1 }}>
-                <LinearGradient colors={[c.primary, t.dark ? c.primaryDark : '#15803D']} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
+                <LinearGradient colors={[c.primary, c.primaryDark]} style={{ borderRadius: 18, padding: 18, height: 152, justifyContent: 'space-between' }}>
                   <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
                     <ScanLine size={24} color="#FFFFFF" />
                   </View>
@@ -231,7 +231,7 @@ export default function Home() {
               {highHumidity && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
                   <AlertTriangle size={16} color={c.warning} />
-                  <Text style={{ flex: 1, color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>
+                  <Text style={{ flex: 1, color: c.warningFg, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>
                     {tx('weather.risk')}
                   </Text>
                 </View>
@@ -262,14 +262,19 @@ export default function Home() {
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('home.recentDetections')}</Text>
-                <Pressable onPress={() => router.push('/history')}>
-                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('common.seeAll')}</Text>
+                <Pressable
+                  onPress={() => router.push('/history')}
+                  accessibilityRole="button"
+                  accessibilityLabel={tx('common.seeAll')}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                >
+                  <Text style={{ color: c.infoFg, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('common.seeAll')}</Text>
                 </Pressable>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }}>
                 {CROPS.map((cr) => (
                   <Pressable key={cr} onPress={() => setCrop(cr)}>
-                    <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
+                    <View style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
                       <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx(`crops.${cr}`)}</Text>
                     </View>
                   </Pressable>

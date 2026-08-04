@@ -108,7 +108,7 @@ export default function Alerts() {
                     </View>
                     <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>{body}</Text>
                     {done && (
-                      <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 6 }}>{tx('treatments.treated')}</Text>
+                      <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 6 }}>{tx('treatments.treated')}</Text>
                     )}
                   </View>
                 </View>

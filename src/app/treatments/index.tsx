@@ -109,7 +109,7 @@ export default function Treatments() {
                     {r.preHarvestDays != null ? ` · ${tx('treatments.phiShort', { count: r.preHarvestDays })}` : ''}
                   </Text>
                   {reEntry != null && reEntry > 0 && (
-                    <Text style={{ color: c.warning, fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 6 }}>
+                    <Text style={{ color: c.warningFg, fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 6 }}>
                       {tx('treatments.reEntryWait', { count: reEntry })}
                     </Text>
                   )}
