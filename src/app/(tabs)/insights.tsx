@@ -126,7 +126,7 @@ export default function Insights() {
                     <View key={row.key} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                       <CropIcon crop={row.crop} size={42} />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{row.name}</Text>
+                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(row.nameKey, { defaultValue: row.name })}</Text>
                         <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('insights.cases', { count: row.cases })}</Text>
                       </View>
                       {row.delta !== 0 && (
@@ -153,8 +153,8 @@ export default function Insights() {
                 <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{tx('insights.recommendedActions')}</Text>
                 {actions.map((a) => {
                   const humidity = a.type === 'humidity';
-                  const title = humidity ? tx('insights.actions.humidityTitle') : tx(`insights.actions.${a.type}Title`, { crop: a.crop });
-                  const body = humidity ? tx('insights.actions.humidityBody') : tx(`insights.actions.${a.type}Body`, { name: a.name, count: a.cases });
+                  const title = humidity ? tx('insights.actions.humidityTitle') : tx(`insights.actions.${a.type}Title`, { crop: tx(a.cropKey, { defaultValue: a.crop }) });
+                  const body = humidity ? tx('insights.actions.humidityBody') : tx(`insights.actions.${a.type}Body`, { name: tx(a.nameKey, { defaultValue: a.name }), count: a.cases });
                   return (
                     <View key={title} style={[card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
                       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: humidity ? c.infoBg : c.warningBg, alignItems: 'center', justifyContent: 'center' }}>

@@ -34,9 +34,15 @@ interface RiskRow {
 export class ForecastService {
   constructor(private weatherService: WeatherService) {}
 
-  async generateAlerts(location: { latitude: number; longitude: number }): Promise<RiskAlert[]> {
+  // `context` lets a caller that already has a weather reading pass it in
+  // rather than paying for a second fetch.
+  async generateAlerts(
+    location: { latitude: number; longitude: number },
+    context?: EnvironmentContext,
+  ): Promise<RiskAlert[]> {
     try {
-      const weather = await this.weatherService.getContext(location.latitude, location.longitude);
+      const weather =
+        context ?? (await this.weatherService.getContext(location.latitude, location.longitude));
       const now = new Date();
       const validTo = new Date(now.getTime() + VALID_DAYS * 24 * 60 * 60 * 1000);
 

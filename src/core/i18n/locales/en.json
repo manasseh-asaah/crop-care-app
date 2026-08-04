@@ -340,5 +340,26 @@
     "powdery_mildew": "Powdery mildew",
     "anthracnose": "Anthracnose",
     "leaf_spot": "Leaf spot"
+  },
+  "kbNames": {
+    "healthy": "Healthy",
+    "cashew-anthracnose": "Cashew Anthracnose",
+    "cashew-gumosis": "Cashew Gummosis",
+    "cashew-leaf-miner": "Cashew Leaf Miner",
+    "cashew-red-rust": "Cashew Red Rust",
+    "cassava-bacterial-blight": "Cassava Bacterial Blight",
+    "cassava-brown-spot": "Cassava Brown Leaf Spot",
+    "cassava-green-mite": "Cassava Green Mite",
+    "cassava-mosaic": "Cassava Mosaic Disease",
+    "cocoa-anthracnose": "Cocoa Anthracnose",
+    "cocoa-cssvd": "Cocoa Swollen Shoot Disease",
+    "maize-leaf-spot": "Curvularia Leaf Spot",
+    "maize-northern-leaf-blight": "Northern Leaf Blight",
+    "maize-streak-virus": "Maize Streak Disease",
+    "tomato-early-blight": "Tomato Early Blight",
+    "tomato-late-blight": "Tomato Late Blight",
+    "tomato-leaf-mold": "Tomato Leaf Mold",
+    "tomato-septoria-leaf-spot": "Tomato Septoria Leaf Spot",
+    "tomato-yellow-leaf-curl": "Tomato Yellow Leaf Curl"
   }
 }

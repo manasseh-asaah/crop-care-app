@@ -22,6 +22,9 @@ const KB = knowledge as unknown as Record<string, KbEntry>;
 
 export interface DiseaseContent {
   name: string;
+  // i18n key under `kbNames.*`. The English `name` is the fallback, so an
+  // untranslated locale still reads correctly.
+  nameKey: string;
   scientific: string;
   severity: 'High' | 'Moderate' | 'Good';
   description: string;
@@ -41,18 +44,21 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
   if (diseaseKey === 'healthy') {
     return {
       name: 'Healthy',
+      nameKey: 'kbNames.healthy',
       scientific: '—',
       severity: 'Good',
       description: 'No disease detected — this leaf looks healthy. Keep up the good practices.',
       symptoms: [],
     };
   }
-  const e = KB[`${cropKey}-${diseaseKey}`];
+  const kbKey = `${cropKey}-${diseaseKey}`;
+  const e = KB[kbKey];
   if (e) {
-    return { name: e.name, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms, agronomy: e.agronomy };
+    return { name: e.name, nameKey: `kbNames.${kbKey}`, scientific: e.scientific, severity: e.severity, description: e.description, symptoms: e.symptoms, agronomy: e.agronomy };
   }
   return {
     name: pretty(disease),
+    nameKey: `kbNames.${kbKey}`,
     scientific: '—',
     severity: 'Moderate',
     description: 'Detailed guidance for this diagnosis is coming soon.',
@@ -69,7 +75,9 @@ const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
 export interface ScanSummary {
   id: string;
   crop: string;
+  cropKey: string; // i18n key under `crops.*`
   name: string;
+  nameKey: string; // i18n key under `kbNames.*`
   severity: Severity;
   confidence: number;
   createdAt: string;
@@ -78,11 +86,14 @@ export interface ScanSummary {
 // Compact display fields for a scan list row.
 export function summarize(scan: Scan): ScanSummary {
   const d = scan.result.detections[0];
-  const content = contentFor(d?.crop ?? 'Crop', d?.disease ?? '');
+  const crop = d?.crop ?? 'Crop';
+  const content = contentFor(crop, d?.disease ?? '');
   return {
     id: scan.id,
-    crop: d?.crop ?? 'Crop',
+    crop,
+    cropKey: `crops.${crop.toLowerCase()}`,
     name: content.name,
+    nameKey: content.nameKey,
     severity: SEVERITY_BADGE[content.severity],
     confidence: Math.round((d?.confidence ?? 0) * 100),
     createdAt: scan.createdAt,
