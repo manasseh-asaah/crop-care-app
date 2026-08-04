@@ -52,6 +52,25 @@ const MIGRATIONS: Migration[] = [
       await addColumnIfMissing(db, 'scans', 'owner', `owner TEXT NOT NULL DEFAULT 'guest'`);
     },
   },
+  {
+    version: 2,
+    // Risk snapshots for disease forecasting. Cached weather-based risk alerts.
+    up: async (db) => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS risk_snapshots (
+          id         TEXT PRIMARY KEY NOT NULL,
+          crop       TEXT NOT NULL,
+          disease    TEXT NOT NULL,
+          level      TEXT NOT NULL,
+          alert      TEXT NOT NULL,
+          valid_from TEXT NOT NULL,
+          valid_to   TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_risk_valid_to ON risk_snapshots(valid_to);
+      `);
+    },
+  },
 ];
 
 async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
