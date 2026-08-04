@@ -22,6 +22,8 @@ import { assessImage } from '@/features/scan/quality/assessImage';
 import { useSteadiness } from '@/features/scan/quality/ImageQualityGuard';
 
 const DIAGNOSE_TIMEOUT_MS = 20000;
+// Long enough to read a full sentence in a second language, outdoors.
+const ERROR_VISIBLE_MS = 8000;
 
 const ACCENT = '#22C55E';
 const SCRIM = 'rgba(0,0,0,0.45)';
@@ -58,6 +60,14 @@ export default function Scan() {
   useEffect(() => {
     if (!isFocused) setTorch(false);
   }, [isFocused]);
+
+  // Clear a capture error once it has been read, so a stale warning does not
+  // sit over the viewfinder after the farmer has already moved into the light.
+  useEffect(() => {
+    if (!errorMsg) return;
+    const id = setTimeout(() => setErrorMsg(null), ERROR_VISIBLE_MS);
+    return () => clearTimeout(id);
+  }, [errorMsg]);
 
   useEffect(() => {
     if (reduced || !scanning) return;
@@ -204,9 +214,19 @@ export default function Scan() {
         {scanning && <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} />}
       </View>
 
-      {/* coaching */}
-      {!scanning && !errorMsg && (
-        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 6 }}>
+      {/* error above, coaching below: the farmer needs to know what went wrong
+          and still needs the framing guidance while they fix it. */}
+      {!scanning && (
+        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center', gap: 8 }}>
+          {errorMsg && (
+            <View
+              accessibilityLiveRegion="assertive"
+              accessibilityRole="alert"
+              style={{ backgroundColor: 'rgba(220,38,38,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, maxWidth: W - 48 }}
+            >
+              <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14, textAlign: 'center' }}>{errorMsg}</Text>
+            </View>
+          )}
           <View style={{ backgroundColor: steady ? 'rgba(0,0,0,0.55)' : 'rgba(217,119,6,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
             <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{coach}</Text>
           </View>
@@ -214,18 +234,14 @@ export default function Scan() {
         </View>
       )}
 
-      {/* error */}
-      {!scanning && errorMsg && (
-        <View style={{ position: 'absolute', top: frameBottom + 18, left: 0, right: 0, alignItems: 'center' }}>
-          <View style={{ backgroundColor: 'rgba(220,38,38,0.95)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 }}>
-            <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{errorMsg}</Text>
-          </View>
-        </View>
-      )}
-
       {/* analyzing banner */}
       {scanning && (
-        <View style={{ position: 'absolute', top: insets.top + 20, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(22,163,74,0.95)', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999 }}>
+        <View
+          accessibilityLiveRegion="polite"
+          accessibilityRole="progressbar"
+          accessibilityLabel={tx('scan.analyzing')}
+          style={{ position: 'absolute', top: insets.top + 20, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(22,163,74,0.95)', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 999 }}
+        >
           <ActivityIndicator color="#FFFFFF" />
           <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('scan.analyzing')}</Text>
         </View>
@@ -235,7 +251,7 @@ export default function Scan() {
       <Pressable onPress={() => router.navigate('/home')} accessibilityRole="button" accessibilityLabel={tx('a11y.closeCamera')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, left: 16 }]}>
         <X size={22} color="#FFFFFF" />
       </Pressable>
-      <Pressable onPress={() => setTorch((v) => !v)} accessibilityRole="button" accessibilityLabel={tx('a11y.toggleTorch')} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, right: 16, backgroundColor: torch ? ACCENT : 'rgba(255,255,255,0.15)' }]}>
+      <Pressable onPress={() => setTorch((v) => !v)} accessibilityRole="switch" accessibilityLabel={tx('a11y.toggleTorch')} accessibilityState={{ checked: torch }} style={[styles.iconBtn, { position: 'absolute', top: insets.top + 10, right: 16, backgroundColor: torch ? ACCENT : 'rgba(255,255,255,0.15)' }]}>
         {torch ? <Flashlight size={22} color="#06210F" /> : <FlashlightOff size={22} color="#FFFFFF" />}
       </Pressable>
 
@@ -244,7 +260,13 @@ export default function Scan() {
         <Pressable onPress={pickImage} accessibilityRole="button" accessibilityLabel={tx('a11y.chooseFromGallery')} style={styles.iconBtn}>
           <ImageIcon size={24} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={capture} disabled={scanning} accessibilityRole="button" accessibilityLabel={tx('a11y.scanLeaf')}>
+        <Pressable
+          onPress={capture}
+          disabled={scanning}
+          accessibilityRole="button"
+          accessibilityLabel={tx('a11y.scanLeaf')}
+          accessibilityState={{ disabled: scanning, busy: scanning }}
+        >
           <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: scanning ? ACCENT : '#FFFFFF' }} />
           </View>
