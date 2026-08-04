@@ -177,7 +177,7 @@ export function DrawerContent() {
         {authed && (
           <PressableScale onPress={handleSignOut} accessibilityLabel={tx('drawer.signOut')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.dangerBg, borderRadius: 14, paddingVertical: 14 }}>
             <LogOut size={18} color={c.danger} />
-            <Text style={{ color: c.danger, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signOut')}</Text>
+            <Text style={{ color: c.dangerFg, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signOut')}</Text>
           </PressableScale>
         )}
         <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' }}>{tx('drawer.version')}</Text>

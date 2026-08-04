@@ -108,7 +108,7 @@ export default function History() {
         {CROPS.map((k) => {
           const active = crop === k;
           return (
-            <Pressable key={k} onPress={() => setCrop(k)} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: active ? c.primary : c.surface, borderWidth: 1, borderColor: active ? c.primary : c.border }}>
+            <Pressable key={k} onPress={() => setCrop(k)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: active ? c.primary : c.surface, borderWidth: 1, borderColor: active ? c.primary : c.border }}>
               <Text style={{ color: active ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`crops.${k}`)}</Text>
             </Pressable>
           );

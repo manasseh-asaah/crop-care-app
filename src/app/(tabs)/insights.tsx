@@ -57,7 +57,7 @@ export default function Insights() {
 
         <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 12, padding: 4, borderWidth: 1, borderColor: c.border }}>
           {periods.map((p, i) => (
-            <Pressable key={p} onPress={() => setPeriod(i)} style={{ flex: 1, paddingVertical: 9, borderRadius: 9, backgroundColor: period === i ? c.primary : 'transparent', alignItems: 'center' }}>
+            <Pressable key={p} onPress={() => setPeriod(i)} accessibilityRole="button" accessibilityState={{ selected: period === i }} style={{ flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 9, backgroundColor: period === i ? c.primary : 'transparent', alignItems: 'center' }}>
               <Text style={{ color: period === i ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{p}</Text>
             </Pressable>
           ))}
@@ -73,7 +73,7 @@ export default function Insights() {
             <Stagger delay={60}>
             <View style={[card, { backgroundColor: c.successBg, borderWidth: 1, borderColor: c.successBg }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('insights.healthScore')}</Text>
+                <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('insights.healthScore')}</Text>
                 {data.healthScoreDelta != null && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {data.healthScoreDelta >= 0 ? <TrendingUp size={13} color={c.success} /> : <TrendingDown size={13} color={c.danger} />}
@@ -83,7 +83,7 @@ export default function Insights() {
                   </View>
                 )}
               </View>
-              <Text style={{ color: c.success, fontFamily: 'Inter_700Bold', fontSize: 44, marginTop: 6 }}>
+              <Text style={{ color: c.successFg, fontFamily: 'Inter_700Bold', fontSize: 44, marginTop: 6 }}>
                 {data.healthScore != null ? `${data.healthScore}%` : '—'}
               </Text>
             </View>
@@ -93,7 +93,7 @@ export default function Insights() {
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <View style={[card, { flex: 1, backgroundColor: c.infoBg }]}>
                 {data.healthyDelta != null && (
-                  <Text style={{ color: c.info, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>
+                  <Text style={{ color: c.infoFg, fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>
                     {data.healthyDelta >= 0 ? '+' : ''}{data.healthyDelta}
                   </Text>
                 )}

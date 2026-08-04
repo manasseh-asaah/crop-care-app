@@ -201,8 +201,8 @@ export default function SignIn() {
           )}
         </View>
 
-        {error && <Text style={{ color: c.danger, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{error}</Text>}
-        {notice && <Text style={{ color: c.primary, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{notice}</Text>}
+        {error && <Text style={{ color: c.dangerFg, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{error}</Text>}
+        {notice && <Text style={{ color: c.primaryText, fontFamily: 'Inter_500Medium', fontSize: 13, marginTop: 12 }}>{notice}</Text>}
 
         <PressableScale
           onPress={onPrimary}
@@ -228,13 +228,13 @@ export default function SignIn() {
 
         {(isSignIn || isSignUp) && (
           <Pressable onPress={() => switchMode(isSignIn ? 'signUp' : 'signIn')} disabled={busy} style={{ marginTop: 18, alignItems: 'center' }}>
-            <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx(isSignIn ? 'auth.toggleToSignUp' : 'auth.toggleToSignIn')}</Text>
+            <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx(isSignIn ? 'auth.toggleToSignUp' : 'auth.toggleToSignIn')}</Text>
           </Pressable>
         )}
 
         {(mode === 'resetRequest' || mode === 'resetVerify') && (
           <Pressable onPress={() => switchMode('signIn')} disabled={busy} style={{ marginTop: 18, alignItems: 'center' }}>
-            <Text style={{ color: c.primary, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('auth.backToSignIn')}</Text>
+            <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('auth.backToSignIn')}</Text>
           </Pressable>
         )}
 

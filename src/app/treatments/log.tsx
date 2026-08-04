@@ -109,8 +109,8 @@ export default function LogTreatment() {
             <Text style={label}>{tx('treatments.crop')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {CROPS.map((cr) => (
-                <Pressable key={cr} onPress={() => setCrop(cr)} accessibilityRole="button">
-                  <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
+                <Pressable key={cr} onPress={() => setCrop(cr)} accessibilityRole="button" accessibilityState={{ selected: crop === cr }}>
+                  <View style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
                     <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx(`crops.${cr}`)}</Text>
                   </View>
                 </Pressable>
@@ -133,7 +133,7 @@ export default function LogTreatment() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 10 }}>
                 {recent.map((r) => (
                   <Pressable key={r.id} onPress={() => reuse(r)} accessibilityRole="button">
-                    <View style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: c.surfaceAlt, borderWidth: 1, borderColor: c.border }}>
+                    <View style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: c.surfaceAlt, borderWidth: 1, borderColor: c.border }}>
                       <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>{r.product}</Text>
                     </View>
                   </Pressable>
@@ -146,8 +146,8 @@ export default function LogTreatment() {
             <Text style={label}>{tx('treatments.whenApplied')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {Array.from({ length: MAX_DAYS_AGO + 1 }, (_, i) => i).map((d) => (
-                <Pressable key={d} onPress={() => setDaysAgo(d)} accessibilityRole="button">
-                  <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: daysAgo === d ? c.primary : c.surface, borderWidth: 1, borderColor: daysAgo === d ? c.primary : c.border }}>
+                <Pressable key={d} onPress={() => setDaysAgo(d)} accessibilityRole="button" accessibilityState={{ selected: daysAgo === d }}>
+                  <View style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: daysAgo === d ? c.primary : c.surface, borderWidth: 1, borderColor: daysAgo === d ? c.primary : c.border }}>
                     <Text style={{ color: daysAgo === d ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>
                       {d === 0 ? tx('treatments.today') : d === 1 ? tx('treatments.yesterday') : tx('treatments.daysAgo', { count: d })}
                     </Text>
@@ -160,7 +160,7 @@ export default function LogTreatment() {
           {/* The app never supplies these numbers. They come off the label. */}
           <View style={{ backgroundColor: c.infoBg, borderRadius: 12, padding: 12, flexDirection: 'row', gap: 10 }}>
             <Info size={18} color={c.info} />
-            <Text style={{ flex: 1, color: c.info, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 18 }}>
+            <Text style={{ flex: 1, color: c.infoFg, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 18 }}>
               {tx('treatments.labelHint')}
             </Text>
           </View>
