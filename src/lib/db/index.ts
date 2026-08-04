@@ -5,7 +5,14 @@ import * as SQLite from 'expo-sqlite';
 
 import type { DiagnosisResult, EnvironmentContext, Scan, ScanFeedback, Treatment } from '../../core/types';
 
-let _db: SQLite.SQLiteDatabase | null = null;
+// The in-flight open, not the opened handle. Callers routinely hit the store
+// concurrently (the home screen loads scans and treatments at once), and
+// caching only the resolved handle let every one of those callers open its own
+// connection and run the migrations at the same time. Two runners racing meant
+// one committed the schema transaction and the other tried to roll back a
+// transaction that no longer existed. Sharing the promise makes the open and
+// the migration run happen exactly once, however many callers arrive first.
+let _dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 // Whose scans the local queries read/write. 'guest' until a session is known.
 let activeOwner = 'guest';
@@ -14,13 +21,21 @@ export function setActiveOwner(owner: string): void {
   activeOwner = owner;
 }
 
-export async function getDb(): Promise<SQLite.SQLiteDatabase> {
-  if (_db) return _db;
-  const db = await SQLite.openDatabaseAsync('cropcare.db');
-  await db.execAsync('PRAGMA journal_mode = WAL;'); // WAL must be set outside a transaction
-  await runMigrations(db);
-  _db = db;
-  return _db;
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!_dbPromise) {
+    _dbPromise = (async () => {
+      const db = await SQLite.openDatabaseAsync('cropcare.db');
+      await db.execAsync('PRAGMA journal_mode = WAL;'); // WAL must be set outside a transaction
+      await runMigrations(db);
+      return db;
+    })().catch((err) => {
+      // Do not cache a failed open, or one transient error would leave the app
+      // with no local store until it is restarted.
+      _dbPromise = null;
+      throw err;
+    });
+  }
+  return _dbPromise;
 }
 
 // --- Versioned migrations (PRAGMA user_version) ---------------------------
