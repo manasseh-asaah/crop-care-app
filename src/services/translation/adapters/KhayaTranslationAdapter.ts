@@ -5,7 +5,7 @@ interface KhayaConfig {
   baseUrl?: string;
 }
 
-const SUPPORTED_LANGUAGES = ['en', 'tw', 'ee', 'gaa', 'dag', 'ha'];
+const SUPPORTED_LANGUAGES = ['en', 'tw', 'ee', 'gaa', 'dag', 'ha', 'fat', 'yo', 'ki', 'gur', 'luo', 'mer', 'kus'];
 
 export class KhayaTranslationAdapter implements TranslationService {
   private apiKey: string;
@@ -17,7 +17,7 @@ export class KhayaTranslationAdapter implements TranslationService {
 
   constructor(config: KhayaConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = config.baseUrl || 'https://translation.ghananlp.org/api/v1';
+    this.baseUrl = config.baseUrl || 'https://translation-api.ghananlp.org/v1';
   }
 
   async translate(
@@ -29,16 +29,16 @@ export class KhayaTranslationAdapter implements TranslationService {
     if (sourceLanguage === targetLanguage) return text;
 
     try {
+      const langPair = `${sourceLanguage}-${targetLanguage}`;
       const response = await fetch(`${this.baseUrl}/translate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.apiKey}`,
+          'Ocp-Apim-Subscription-Key': this.apiKey,
         },
         body: JSON.stringify({
-          text,
-          source_language: sourceLanguage,
-          target_language: targetLanguage,
+          in: text,
+          lang: langPair,
         }),
       });
 
@@ -47,8 +47,10 @@ export class KhayaTranslationAdapter implements TranslationService {
         throw new Error(`Khaya API error: ${response.status} ${JSON.stringify(error)}`);
       }
 
-      const data = await response.json();
-      return data.translated_text || text;
+      const translatedText = await response.text();
+      // API returns JSON string, remove outer quotes if present
+      const cleaned = translatedText.replace(/^"(.*)"$/s, '$1');
+      return cleaned || text;
     } catch (error) {
       console.error('Translation failed:', error);
       // Fail gracefully - return original text

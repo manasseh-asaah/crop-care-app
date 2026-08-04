@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 
 const KHAYA_API_KEY = process.env.KHAYA_API_KEY || '';
-const KHAYA_BASE_URL = 'https://translation.ghananlp.org/api/v1';
+const KHAYA_BASE_URL = 'https://translation-api.ghananlp.org/v1';
 
 if (!KHAYA_API_KEY) {
   console.error('Error: KHAYA_API_KEY environment variable not set');
@@ -24,16 +24,16 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
   if (sourceLang === targetLang) return text;
 
   try {
+    const langPair = `${sourceLang}-${targetLang}`;
     const response = await fetch(`${KHAYA_BASE_URL}/translate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${KHAYA_API_KEY}`,
+        'Ocp-Apim-Subscription-Key': KHAYA_API_KEY,
       },
       body: JSON.stringify({
-        text,
-        source_language: sourceLang,
-        target_language: targetLang,
+        in: text,
+        lang: langPair,
       }),
     });
 
@@ -42,8 +42,10 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
       return text;
     }
 
-    const data = await response.json();
-    return data.translated_text || text;
+    const translatedText = await response.text();
+    // API returns JSON string, remove outer quotes if present
+    const cleaned = translatedText.replace(/^"(.*)"$/s, '$1');
+    return cleaned || text;
   } catch (error) {
     console.warn(`⚠ Translation error: ${error instanceof Error ? error.message : 'unknown'}`);
     return text;

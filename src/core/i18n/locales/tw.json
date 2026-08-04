@@ -1,198 +1,218 @@
 {
   "tabs": {
-    "home": "Akyi",
-    "scan": "Wɔ hia",
-    "insights": "Nimdeɛ",
-    "history": "Nna so"
+    "home": "\"Fie\"",
+    "scan": "\"Scan\"",
+    "insights": "\"Nhumu a Wɔde Di Dwuma\"",
+    "history": "\"Abakɔsɛm\""
   },
   "common": {
-    "seeAll": "Hwɛ nyinaa",
-    "cancel": "Gyae"
+    "seeAll": "\"Hwɛ ne nyinaa\"",
+    "cancel": "\"twa mu\""
   },
   "share": {
-    "header": "🌱 Crop Care dii",
-    "footer": "Wɔ dii nea Crop Care so — offline crop disease scanner no."
+    "header": "\"Nnɔbaeɛ a wɔde hwɛ yareɛ yie\"",
+    "footer": "\"Wɔde Nnɔbae a Wɔhwɛ So ahu — nnɔbae mu yare scanner a ɛnyɛ intanɛt so.\""
   },
   "severity": {
-    "high": "Kɔkɔɔ",
-    "moderate": "Tafo",
-    "good": "Eye"
+    "high": "\"Ɛkorɔn\"",
+    "moderate": "\"deɛ ɛyɛ mmerɛ\"",
+    "good": "\"Papa\""
   },
   "startup": {
-    "tagline": "Wo nkosuo a ɔno din de"
+    "tagline": "\"Wo hokafo a ɔyɛ kuadwuma a nyansa wom\""
   },
   "onboarding": {
-    "skip": "Twa so",
+    "skip": "\"Huruhuruw\"",
     "slides": [
       {
-        "title": "Hu Flora",
-        "body": "Wo nkosuo a ɔno din de — ɔko so sɛ wɔbɛma wo nyonko yɛ den.",
-        "cta": "Kɔ ase",
-        "pills": ["AI a ɛyɛ adom", "Ɛyɛ adwuma bere a internet nni", "Ɛbɛ mɔ wɔ mogya mu"]
+        "title": "\"Hyia Flora\"",
+        "body": "\"Wo hokani a ɔyɛ kuadwuma yiye — ha na ama wo nnɔbae no anya apɔwmuden.\"",
+        "cta": "Next",
+        "pills": [
+          "AI-powered",
+          "Works offline",
+          "Free to use"
+        ]
       },
       {
-        "title": "Wɔ dua no dii a nane",
-        "body": "Hyɛ wo kamera kɔ dua a abɔbɔ no so na wubehu ne din wɔ sekɔnda kakraa mu.",
-        "cta": "Kɔ ase",
-        "pills": ["Nyonko 5", "Nnuru 20+", "A wɔyɛ wɔ fone mu"]
+        "title": "\"Scan ahaban biara\"",
+        "body": "Point your camera at an affected leaf and get a diagnosis in seconds.",
+        "cta": "Next",
+        "pills": [
+          "5 crops",
+          "20+ diseases",
+          "On-device"
+        ]
       },
       {
-        "title": "Ɔsika a ɔte wim",
-        "body": "Hyɛ no so sɛ wim no ne bɔ da a ɛwɔ hɔ no.",
-        "cta": "Kɔ ase",
-        "pills": ["Wim hɔ", "Akye amanneɛbɔ", "Ɔhia a ɛka no"]
+        "title": "\"Afotu a ɛma wim tebea yɛ kɛse\"",
+        "body": "Treatment tuned to your local weather and the season you’re in.",
+        "cta": "Next",
+        "pills": [
+          "Local weather",
+          "Seasonal tips",
+          "Risk alerts"
+        ]
       },
       {
-        "title": "Wɔayɛ ama wo tuo",
-        "body": "Nimdeɛ a ɔyɛ den wɔ Twi kasa, na Ghanafo kasa bi akɔ ba.",
-        "cta": "Bɔ hwɛ 🌱",
-        "pills": ["Kasa a ɛyɛ fɔ", "Bɔ kyɛ", "Kasa bi akɔ ba"]
+        "title": "\"wɔyɛ ma w'afuo\"",
+        "body": "Clear advice in plain English, with more Ghanaian languages on the way.",
+        "cta": "Start growing 🌱",
+        "pills": [
+          "Simple words",
+          "Read aloud",
+          "More languages soon"
+        ]
       }
     ]
   },
   "home": {
     "greeting": {
-      "morning": "Maakɔ",
-      "afternoon": "Maakye",
-      "evening": "Maakora"
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
     },
     "stats": {
-      "health": "Afoforo",
-      "scansToday": "Wɔ hia ɛnnɛ",
-      "alerts": "Ɔhia"
+      "health": "Health",
+      "scansToday": "Scans today",
+      "alerts": "Alerts"
     },
-    "floraTip": "FLORA NKƆMMO",
+    "floraTip": "FLORA’S TIP",
     "tips": [
-      "Wɔ dua hia wɔ anɔpa hann mu sɛ wubefu fɔ ntɛm.",
-      "Gya dua a abɔbɔ no ntɛm sɛ ɔhia no mma se wɔ aseɛ.",
-      "Sesa nyonko a wɔhyɛ de akyi kɔ awoɔ na wubeboa asase no.",
-      "Wim a ɛyɛ sonsɔn no ma ɔhia bi ba ntɛm — hwɛ wim hɔ."
+      "Scan leaves in morning light for the clearest photos.",
+      "Remove infected leaves early to slow disease spread.",
+      "Rotate crops each season to keep soil healthy.",
+      "High humidity raises blight risk — check the weather card."
     ],
-    "scanLeaf": "Wɔ dua hia",
-    "diagnoseSeconds": "Hu ne din wɔ sekɔnda mu",
-    "history": "Nna so",
-    "insights": "Nimdeɛ",
-    "recentDetections": "Dii a wɔahwɛ mede",
-    "recentEmpty": "Nsenkyerɛ nni yet — wɔ dua hia na wobɛkɔ so.",
-    "recentEmptyCrop": "Nsenkyerɛ nni yet wɔ ɔno nyonko so."
+    "scanLeaf": "Scan a leaf",
+    "diagnoseSeconds": "Diagnose in seconds",
+    "history": "History",
+    "insights": "Insights",
+    "recentDetections": "Recent detections",
+    "recentEmpty": "No scans yet — scan a leaf to begin.",
+    "recentEmptyCrop": "No scans for this crop yet."
   },
   "crops": {
-    "all": "Nyinaa",
-    "cashew": "Obsidian",
-    "cassava": "Senkye",
-    "maize": "Ɔbɛyɛ",
-    "tomato": "Matomaa",
-    "cocoa": "Okufo"
+    "all": "All",
+    "cashew": "Cashew",
+    "cassava": "Cassava",
+    "maize": "Maize",
+    "tomato": "Tomato",
+    "cocoa": "Cocoa"
   },
   "scan": {
-    "permissionTitle": "Kamera admissio",
-    "permissionBody": "Crop Care dɔ wɔ kamera na wɔbɛwɔ dua hia na wubehu nnuru.",
-    "allowCamera": "Kyɛ kamera",
-    "coachGetClose": "Bɔ so — ma dua no fuo wɔ sini no so",
-    "holdSteady": "Dwe so na nwɔ so",
-    "lightLens": "Hann pa · lens a ɛte",
-    "analyzing": "Rehwɛ dua no…",
-    "failed": "Meninkyerɛ ahia. Bɔ bio.",
-    "tooDark": "Wim a ɛyɛ sum — kyɛ lampa no ɔsaa anaa kɔ hann mu.",
-    "tooBlurry": "Ntiri a ɛgyina fɔ — dwe so na ma dua no adɔ ade ne so."
+    "permissionTitle": "Camera access",
+    "permissionBody": "Crop Care needs your camera to scan leaves and diagnose disease.",
+    "allowCamera": "Allow camera",
+    "coachGetClose": "Get close — fill the frame with one leaf",
+    "holdSteady": "Hold steady",
+    "lightLens": "Good light · clean lens",
+    "analyzing": "Analyzing leaf…",
+    "failed": "Couldn’t analyze that image. Try again.",
+    "tooDark": "Too dark — turn on the flashlight or move into daylight.",
+    "tooBlurry": "Too blurry — hold steady and make sure the leaf is in focus."
   },
   "insights": {
-    "title": "Nimdeɛ",
-    "periods": ["Nnɔnɔ 7", "Nnɔnɔ 30", "Ɔdu 3"],
-    "healthScore": "Tuo sɛhohyɛ",
-    "healthyCrops": "Dua a ɛyɛ den",
-    "atRisk": "Nnuru ahu",
-    "diseaseTrends": "Nnuru akyerɛ",
-    "cases": "{{count}} nsoɔ",
-    "recommendedActions": "Ade a ɛbɛyɛ",
-    "empty": "Wɔ hia nni yet wɔ bɔ nna yi mu. Wɔ hia kakraa na wɔbɛhu nimdeɛ wɔ hɔ.",
-    "noDisease": "Nnuru nni wɔ bɔ nna yi mu 🎉",
+    "title": "Insights",
+    "periods": [
+      "7 Days",
+      "30 Days",
+      "3 Months"
+    ],
+    "healthScore": "Farm health score",
+    "healthyCrops": "Healthy scans",
+    "atRisk": "Disease found",
+    "diseaseTrends": "Disease trends",
+    "cases": "{{count}} cases",
+    "recommendedActions": "Recommended actions",
+    "empty": "No scans in this period yet. Scan a few leaves and your farm insights will build up here.",
+    "noDisease": "No disease detected in this period 🎉",
     "actions": {
-      "trendUpTitle": "Hwɛ wo {{crop}} no",
-      "trendUpBody": "{{name}} a ɛkɔ anim: {{count}} nsoɔ wɔ nna yi mu.",
-      "monitorTitle": "Hwɛ wo {{crop}} no so",
-      "monitorBody": "{{name}} ne nɛ a wɔafu pɔ: {{count}} nsoɔ.",
-      "humidityTitle": "Wim a ɛyɛ sonsɔn ɛnnɛ",
-      "humidityBody": "Nnuru a ɛyɛ asade ba ntɛm wɔ wim a ɛyɛ sonsɔn mu. Hwɛ wo dua no yie."
+      "trendUpTitle": "Check your {{crop}}",
+      "trendUpBody": "{{name}} is rising: {{count}} cases in this period.",
+      "monitorTitle": "Keep an eye on {{crop}}",
+      "monitorBody": "{{name}} was your most detected problem: {{count}} cases.",
+      "humidityTitle": "High humidity today",
+      "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely on your next farm walk."
     }
   },
   "history": {
-    "title": "Nna so",
-    "searchPlaceholder": "Hwɛ dii",
-    "today": "Ɛnnɛ",
-    "yesterday": "Nnɛ",
-    "earlier": "Tete",
-    "empty": "Wɔ hia nni yet — wɔ dua hia na wobɛkɔ so.",
-    "noResults": "Biribi nko ara."
+    "title": "History",
+    "searchPlaceholder": "Search scans",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "earlier": "Earlier",
+    "empty": "No scans yet — scan a leaf to get started.",
+    "noResults": "Nothing matches that search."
   },
   "disease": {
-    "confidence": "Gyee a ɛko so",
-    "affected": "Nea abɔ",
-    "status": "Hyɛ no so",
-    "healthy": "Ɛyɛ den",
-    "active": "Ɛwɔ hɔ",
-    "leaf": "Dua",
-    "crop": "Nyonko",
-    "overview": "Nimdeɛ so",
-    "science": "Nimdeɛ",
-    "symptoms": "Nnuru amanneɛ",
-    "actionsToTake": "Ade a wobɛyɛ",
-    "recommendedPlan": "Ade a ɛbɛyɛ no",
-    "prevention": "Sɛ wobɛtwe so",
-    "confidenceHint": "Ade a app no gyee sɛ ade no eye. Sɛ ɛnte 70% so a, bɔ hia bio akɔ nsɛn.",
-    "deleteTitle": "Wɔ hia no a wobɛgya so?",
-    "deleteBody": "Ɔno no befi wɔ nna so no mu. Wobetumi nte se wobɛsane.",
-    "deleteConfirm": "Gya so",
-    "rejectedTitle": "Nsenkyerɛ",
-    "rejectedBody": "Meninkyerɛ se dua pa no gu wɔ ha. Bɔ hia paapa wɔ hann mu na wɔ dua kɔ so.",
-    "uncertain": "Gyee a ɛte teo — bɔ hia bio akɔ nsɛn, paapa na wubehu ade no yie.",
-    "disclaimer": "Nkɔmmo nko ara — di agore no so daase na bisa wo tafo no asɛm."
+    "confidence": "Confidence",
+    "affected": "Affected",
+    "status": "Status",
+    "healthy": "Healthy",
+    "active": "Active",
+    "leaf": "Leaf",
+    "crop": "Crop",
+    "overview": "Overview",
+    "science": "The science",
+    "symptoms": "Symptoms",
+    "actionsToTake": "Actions to take",
+    "recommendedPlan": "Recommended plan",
+    "prevention": "Prevention",
+    "confidenceHint": "How sure the app is about this result. Below 70%, treat it as a guess and rescan with a clearer photo.",
+    "deleteTitle": "Delete this scan?",
+    "deleteBody": "This removes the scan from your history and backup. It cannot be undone.",
+    "deleteConfirm": "Delete",
+    "rejectedTitle": "Not recognized",
+    "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
+    "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result.",
+    "disclaimer": "Guidance only — always follow product labels and consult your local agricultural extension officer."
   },
   "auth": {
-    "signInTitle": "Akyi akyi",
-    "signUpTitle": "Yɛ wo akontaa",
-    "signInSubtitle": "Hyɛ so na wɔbɛboa wo dii.",
-    "signUpSubtitle": "Yɛ akontaa sɛ wɔbɛboa wo dii wɔ fone bi so.",
-    "email": "Emɛɪl",
-    "password": "Aseɛ",
-    "signIn": "Hyɛ so",
-    "signUp": "Yɛ akontaa",
-    "toggleToSignUp": "Wohu yi dada? Yɛ akontaa",
-    "toggleToSignIn": "Wɔapo akontaa no? Hyɛ so",
-    "continueGuest": "Kɔ so se onipa",
-    "invalidEmail": "Kyerɛ emɛɪl a ɔyɛ den.",
-    "weakPassword": "Aseɛ no nnidi 6 nkratafa.",
-    "error": "Biribi asɔ no. Hwɛ wo nsɛm na bɔ bio.",
-    "forgot": "Wobʼaseɛ no werɛ?",
-    "resetTitle": "Sesa wo aseɛ no",
-    "resetSubtitle": "Wɔbɛfa koodu 6 a wɔbɛyɛ ma wo na wubesan wɔ hɔ.",
-    "sendCode": "Fa koodu ma mi",
-    "codeSent": "Wofa koodu no — hwɛ wo emɛɪl (ne spam se)",
-    "code": "koodu 6",
-    "verifyCode": "Hu koodu no",
-    "invalidCode": "Koodu no ammoa. Hwɛ se ɛyɛ den na bɔ bio.",
-    "resendCode": "Fa koodu foforɔ",
-    "backToSignIn": "Kɔ hyɛ so",
-    "newPasswordTitle": "Paw aseɛ pa",
-    "newPasswordSubtitle": "Wɔahyɛ wo so. Paw aseɛ a wobɛkae.",
-    "newPassword": "Aseɛ pa",
-    "savePassword": "Gye aseɛ no",
-    "confirmEmailSent": "Wɔ hɔ na — hu se wɔfa emɛɪl no na hyɛ so."
+    "signInTitle": "Welcome back",
+    "signUpTitle": "Create your account",
+    "signInSubtitle": "Sign in to back up and sync your scans.",
+    "signUpSubtitle": "Sign up to back up and sync your scans across devices.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "toggleToSignUp": "New here? Create an account",
+    "toggleToSignIn": "Already have an account? Sign in",
+    "continueGuest": "Continue as guest",
+    "invalidEmail": "Enter a valid email address.",
+    "weakPassword": "Password must be at least 6 characters.",
+    "error": "Something went wrong. Check your details and try again.",
+    "forgot": "Forgot password?",
+    "resetTitle": "Reset your password",
+    "resetSubtitle": "We'll email you a 6-digit code so you can get back in.",
+    "sendCode": "Email me a code",
+    "codeSent": "Code sent — check your inbox (and spam folder).",
+    "code": "6-digit code",
+    "verifyCode": "Verify code",
+    "invalidCode": "That code didn't work. Check it and try again.",
+    "resendCode": "Send a new code",
+    "backToSignIn": "Back to sign in",
+    "newPasswordTitle": "Choose a new password",
+    "newPasswordSubtitle": "You're signed in. Set a new password you'll remember.",
+    "newPassword": "New password",
+    "savePassword": "Save password",
+    "confirmEmailSent": "Almost there — confirm your account from the email we sent, then sign in."
   },
   "drawer": {
-    "guest": "Onipa",
-    "signInPrompt": "Hyɛ so na wɔbɛboa wo dii",
-    "synced": "Woboa na wɔasom",
-    "signIn": "Hyɛ so",
-    "appearance": "Su no mmonadeɛ",
-    "system": "Asɛm no so",
-    "light": "Kan",
-    "dark": "Sum",
-    "language": "Kasa",
-    "more": "Nea aka",
-    "help": "Oboa ne mmɔden",
-    "about": "Nka Crop Care no ho",
-    "signOut": "Twa so",
+    "guest": "Guest",
+    "signInPrompt": "Sign in to sync your scans",
+    "synced": "Backed up & synced",
+    "signIn": "Sign in",
+    "appearance": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "more": "More",
+    "help": "Help & support",
+    "about": "About Crop Care",
+    "signOut": "Sign out",
     "version": "Crop Care v1.0.0"
   },
   "languages": {
@@ -202,107 +222,119 @@
     "gaa": "Ga",
     "dag": "Dagbani",
     "ha": "Hausa",
-    "soon": "A bɛba"
+    "soon": "Soon"
   },
   "errors": {
-    "title": "Biribi asɔ no",
-    "body": "Biribi a wɔnnim no asɔ. Bɔ bio.",
-    "retry": "Bɔ bio"
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
   },
   "a11y": {
-    "openMenu": "Bue menu no",
-    "notifications": "Ɔkra",
-    "closeCamera": "Dwo kamera no",
-    "chooseFromGallery": "Paw fi ekuaho no mu",
-    "scanLeaf": "Wɔ dua hia",
-    "goBack": "Kɔ ase",
-    "shareDiagnosis": "Kyɛ sɛ nnipa ebehu",
-    "filterScans": "Hwɛ dii",
-    "toggleTorch": "Kyɛ lampa no",
-    "deleteScan": "Gya dii no so",
-    "readAloud": "Bɔ bɔma kɔ"
+    "openMenu": "Open menu",
+    "notifications": "Notifications",
+    "closeCamera": "Close camera",
+    "chooseFromGallery": "Choose from gallery",
+    "scanLeaf": "Scan leaf",
+    "goBack": "Go back",
+    "shareDiagnosis": "Share diagnosis",
+    "filterScans": "Filter scans",
+    "toggleTorch": "Toggle flashlight",
+    "deleteScan": "Delete scan",
+    "readAloud": "Read the result aloud"
   },
   "feedback": {
-    "question": "Ɛyɛ den?",
-    "correct": "Ɛyɛ den",
-    "incorrect": "Enni den",
-    "unsure": "Mnnim",
-    "thanks": "Medaa ase — wɔ asɛm yi boa Crop Care no."
+    "question": "Was this correct?",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "unsure": "Not sure",
+    "thanks": "Thanks — your feedback helps improve Crop Care."
   },
   "weather": {
-    "feelsLike": "Ɛte se {{temp}}°",
-    "risk": "Wim a ɛyɛ sonsɔn — nnuru ba ntɛm. Hwɛ.",
+    "feelsLike": "feels {{temp}}°",
+    "risk": "High humidity — blight risk is elevated. Watch for early signs.",
     "conditions": {
-      "clear": "Kan",
-      "partlyCloudy": "Wim a ɛyɛ kakra",
-      "cloudy": "Wim a ɛyɛ den",
-      "fog": "Wim a ɛyɛ fra",
-      "drizzle": "Asu a ɛti afɔforo",
-      "rain": "Asu",
-      "showers": "Asu nkawa",
-      "thunderstorm": "Akokoduam",
+      "clear": "Clear",
+      "partlyCloudy": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "showers": "Showers",
+      "thunderstorm": "Thunderstorm",
       "unknown": "—"
     }
   },
   "premium": {
     "title": "Crop Care Premium",
-    "subtitle": "Ade pa ne ka wɔ wo tuo so, a ɛkɔ ba.",
-    "drawerHint": "Hwɛ ade a ɛbɛba",
-    "comingSoon": "A ɛkɔ ba",
-    "freePromise": "Wɔ hia ne amanneɛ ma yɛ no a ɛbɛtia hɔ w'abusua mu. Premium de ade pa bi sɔ so.",
-    "cta": "Enni yet",
+    "subtitle": "More power for your farm, coming soon.",
+    "drawerHint": "See what's coming",
+    "comingSoon": "Coming soon",
+    "freePromise": "The core scan and treatment advice stay free, always. Premium adds extra tools on top.",
+    "cta": "Not available yet",
     "benefits": {
-      "fullPlant": { "title": "Dua koraa no dii", "body": "Hu ne din wɔ dua koraa no so, na se nko ko ara." },
-      "multiDisease": { "title": "Nnuru di akɔ ba wɔ dua kɔ so", "body": "Gya nnuru bi a ɛkɔ ba wɔ dua kɔ so." },
-      "cloudDiagnosis": { "title": "Model a ɔyɛ den wɔ abɔdi so", "body": "Model a ɔyɛ den ma ade a ɛyɛ den." },
-      "priority": { "title": "Priority na ade pa bi kɔ so ntɛm", "body": "Gya ade pa bi ntɛm, a ɔbɛboa wɔ no." }
+      "fullPlant": {
+        "title": "Full-plant scans",
+        "body": "Diagnose the whole plant at once, not just a single leaf."
+      },
+      "multiDisease": {
+        "title": "Multiple diseases per leaf",
+        "body": "Catch more than one problem in the same photo."
+      },
+      "cloudDiagnosis": {
+        "title": "Advanced cloud diagnosis",
+        "body": "A stronger model for tricky or uncertain cases."
+      },
+      "priority": {
+        "title": "Priority and early features",
+        "body": "Get new tools first, with priority support."
+      }
     }
   },
   "alerts": {
-    "title": "Ɔhia",
-    "empty": "Nnɛ dinn yɛ den. Ɔhia nni wɔ wo tuo so — wɔ hia ka na wɔbɛhu ade no.",
-    "humidityTitle": "Wim a ɛyɛ sonsɔn ({{humidity}}%)",
-    "humidityBody": "Nnuru a ɛyɛ asade ba ntɛm wɔ wim a ɛyɛ sonsɔn mu. Hwɛ wo dua no yie ɛnnɛ.",
-    "trendTitle": "{{name}} a ɛkɔ anim",
-    "trendBody": "Nnuru bi ba wɔ wo {{crop}} so wɔ bɔ nnɔnɔ yi: {{count}} dii ahu no."
+    "title": "Alerts",
+    "empty": "All calm. No risks on your farm right now — keep scanning to stay ahead.",
+    "humidityTitle": "High humidity ({{humidity}}%)",
+    "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely today.",
+    "trendTitle": "{{name}} is rising",
+    "trendBody": "More cases on your {{crop}} this week: {{count}} scans found it."
   },
   "help": {
-    "title": "Oboa ne mmɔden",
+    "title": "Help & support",
     "topics": {
       "scanning": {
-        "title": "Wɔ hia a ɛyɛ pa",
-        "body": "Bɔ so ma dua no fuo wɔ sini no so, de hann pa, na dwe so. Bɔ bio sɛ ɔkra no aka sɛ ɛyɛ den."
+        "title": "Getting a good scan",
+        "body": "Get close so one leaf fills the frame, use good daylight, and hold the phone steady. Rescan with a clearer photo if the result says it is unsure."
       },
       "offline": {
-        "title": "Ɛyɛ adwuma bere a internet nni",
-        "body": "Wɔ hia ne amanneɛ ma yɛ adwuma wɔ abɔdi biara. Internet de wim hɔ ne nkɔmmo a ɛbɔ afɔforo."
+        "title": "Works without internet",
+        "body": "Scanning and treatment advice work fully offline. Internet adds live weather and advice tuned to today's conditions."
       },
       "languages": {
-        "title": "Kasa",
-        "body": "Sesa kasa fi menu no mu. Ghanafo kasa bi akɔ ba."
+        "title": "Languages",
+        "body": "Change the app language from the menu. More Ghanaian languages are on the way."
       },
       "privacy": {
-        "title": "Wo nsɛm",
-        "body": "Wɔ hia no gye wɔ fone no so. Hyɛ so na wɔbɛboa wɔ akontaa no. Kyɛ wɔ hia na woboabɔ model no na ɛbɛyɛ den bere a wokyɛ so."
+        "title": "Your data",
+        "body": "Your scans stay on your phone. Signing in backs them up to your account. Sharing scans to improve the app is off unless you turn it on."
       }
     },
-    "contactTitle": "A wɔ hia pa?",
+    "contactTitle": "Still stuck?",
     "contactEmail": "asaahmanasseh@yahoo.com"
   },
   "about": {
     "appName": "Crop Care",
     "paragraphs": [
-      "Crop Care boa Ghanafo asubɔfo na wobehu nnuru ntɛm. Hyɛ wo kamera kɔ dua no so na app no behu se biribi asɔ no wɔ segɔnda kakraa mu, internet wɔ ho nti.",
-      "Ɔyɛ asɛm ma obsidian, senkye, okufo, ɔbɛyɛ ne matomaa, na ɔde amanneɛ a wɔahu no ma wɔ wim ne bɔ so sɛ ɛbɛyɛ den.",
-      "Wɔayɛ no wɔ Ghana mu, ama Ghanafo asubɔfo."
+      "Crop Care helps Ghanaian farmers spot crop diseases early. Point your camera at a leaf and the app diagnoses it in seconds, right on your phone, no internet needed.",
+      "It covers cashew, cassava, cocoa, maize and tomato, and gives treatment steps grounded in an agronomic knowledge base, tuned to your local weather and season when you are online.",
+      "Built in Ghana, for Ghanaian farms."
     ],
     "copyright": "© 2026 Manasseh Asaah"
   },
   "consent": {
-    "section": "Ma Crop Care ayɛ den",
-    "title": "Kyɛ wo dii",
-    "body": "Fa wo dua foto ne dii no ma yɛn na yɛbehu se wɔbɛma model no ayɛ den. Ɛte so a ɛho nti, na wubebenya sesa.",
-    "inlineAsk": "Kyɛ wo dii na ma Crop Care ayɛ den wɔ nnuru no so.",
-    "turnOn": "Kyɛ so"
+    "section": "Improve Crop Care",
+    "title": "Share my scans",
+    "body": "Send your leaf photos and diagnoses to help improve the model. Off by default; change it anytime.",
+    "inlineAsk": "Share your scans to help Crop Care get better at spotting diseases.",
+    "turnOn": "Turn on"
   }
 }
