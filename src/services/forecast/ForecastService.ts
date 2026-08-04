@@ -1,6 +1,13 @@
-import { openDatabaseAsync } from 'expo-sqlite';
+// Weather-driven disease risk. Evaluates RISK_RULES against the current
+// environment context and caches the result so the alerts screen still has
+// something to show offline.
+
+import type { EnvironmentContext } from '../../core/types';
+import { getDb } from '../../lib/db';
 import type { WeatherService } from '../weather/WeatherService';
-import { RISK_RULES } from './riskRules';
+import { RISK_RULES, type RiskThreshold } from './riskRules';
+
+const VALID_DAYS = 7;
 
 export interface RiskAlert {
   id: string;
@@ -12,126 +19,113 @@ export interface RiskAlert {
   validTo: Date;
 }
 
-interface RecentScan {
+interface RiskRow {
+  id: string;
   crop: string;
   disease: string;
-  date: Date;
+  riskLevel: RiskAlert['riskLevel'];
+  alert: string;
+  validFrom: string;
+  validTo: string;
 }
 
 export class ForecastService {
   constructor(private weatherService: WeatherService) {}
 
-  async generateAlerts(
-    location: { latitude: number; longitude: number },
-    recentScans: RecentScan[]
-  ): Promise<RiskAlert[]> {
+  async generateAlerts(location: { latitude: number; longitude: number }): Promise<RiskAlert[]> {
     try {
-      const weather = await this.weatherService.getWeather(location.latitude, location.longitude);
-      const season = this.getSeason(location.latitude);
+      const weather = await this.weatherService.getContext(location.latitude, location.longitude);
+      const now = new Date();
+      const validTo = new Date(now.getTime() + VALID_DAYS * 24 * 60 * 60 * 1000);
 
-      const alerts = RISK_RULES
-        .filter(rule => this.ruleMatches(rule, weather, season))
-        .map(rule => ({
-          id: `${rule.crop}-${rule.disease}-${Date.now()}`,
-          crop: rule.crop,
-          disease: rule.disease,
-          riskLevel: rule.riskLevel,
-          alert: rule.alert,
-          validFrom: new Date(),
-          validTo: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        }));
+      const alerts = RISK_RULES.filter((rule) => this.ruleMatches(rule, weather)).map((rule) => ({
+        // Stable id so re-generating replaces the row instead of piling up.
+        id: `${rule.crop}-${rule.disease}`,
+        crop: rule.crop,
+        disease: rule.disease,
+        riskLevel: rule.riskLevel,
+        alert: rule.alert,
+        validFrom: now,
+        validTo,
+      }));
 
-      // Cache alerts for offline
       await this.cacheAlerts(alerts);
-
       return alerts;
     } catch (error) {
-      console.error('Error generating alerts:', error);
-      // Return cached alerts if generation fails
+      console.error('forecast: generate failed', error);
+      // Offline or the weather call failed — fall back to the last good run.
       return this.getCachedAlerts();
     }
   }
 
-  private ruleMatches(rule: typeof RISK_RULES[0], weather: any, season: string): boolean {
-    if (rule.conditions.humidityMin !== undefined) {
-      if (!weather.humidity || weather.humidity < rule.conditions.humidityMin) {
-        return false;
-      }
-    }
+  // A rule fires only when every condition it declares is satisfied. A missing
+  // reading fails the check rather than silently passing it.
+  private ruleMatches(rule: RiskThreshold, weather: EnvironmentContext): boolean {
+    const { humidityMin, humidityMax, tempMin, tempMax, season } = rule.conditions;
+    const { humidity, temperatureC } = weather;
 
-    if (rule.conditions.humidityMax !== undefined) {
-      if (!weather.humidity || weather.humidity > rule.conditions.humidityMax) {
-        return false;
-      }
-    }
-
-    if (rule.conditions.tempMin !== undefined) {
-      if (weather.temperature < rule.conditions.tempMin) {
-        return false;
-      }
-    }
-
-    if (rule.conditions.tempMax !== undefined) {
-      if (weather.temperature > rule.conditions.tempMax) {
-        return false;
-      }
-    }
-
-    if (rule.conditions.season && rule.conditions.season !== season) {
-      return false;
-    }
+    if (humidityMin !== undefined && (humidity === undefined || humidity < humidityMin)) return false;
+    if (humidityMax !== undefined && (humidity === undefined || humidity > humidityMax)) return false;
+    if (tempMin !== undefined && (temperatureC === undefined || temperatureC < tempMin)) return false;
+    if (tempMax !== undefined && (temperatureC === undefined || temperatureC > tempMax)) return false;
+    if (season !== undefined && weather.season !== season) return false;
 
     return true;
   }
 
-  private getSeason(latitude: number): string {
-    const month = new Date().getMonth();
-    // Ghana: rainy Mar-Oct (months 2-9), dry Nov-Feb (months 10-1)
-    return month >= 2 && month <= 9 ? 'rainy' : 'dry';
-  }
-
   private async cacheAlerts(alerts: RiskAlert[]): Promise<void> {
     try {
-      const db = await openDatabaseAsync('cropcare.db');
+      const db = await getDb();
+      await db.runAsync(`DELETE FROM risk_snapshots WHERE valid_to < ?`, new Date().toISOString());
 
-      // Clear old alerts
-      await db.execAsync(`DELETE FROM risk_snapshots WHERE valid_to < datetime('now')`);
-
-      // Insert new alerts
-      for (const alert of alerts) {
-        await db.execAsync(`
-          INSERT OR REPLACE INTO risk_snapshots (id, crop, disease, level, alert, valid_from, valid_to, created_at)
-          VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now', '+7 days'), datetime('now'))
-        `, [alert.id, alert.crop, alert.disease, alert.riskLevel, alert.alert]);
+      for (const a of alerts) {
+        await db.runAsync(
+          `INSERT OR REPLACE INTO risk_snapshots
+             (id, crop, disease, level, alert, valid_from, valid_to, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          a.id,
+          a.crop,
+          a.disease,
+          a.riskLevel,
+          a.alert,
+          a.validFrom.toISOString(),
+          a.validTo.toISOString(),
+          new Date().toISOString(),
+        );
       }
     } catch (error) {
-      console.error('Error caching alerts:', error);
+      console.error('forecast: cache write failed', error);
     }
   }
 
   private async getCachedAlerts(): Promise<RiskAlert[]> {
     try {
-      const db = await openDatabaseAsync('cropcare.db');
-      const results = await db.getAllAsync(`
-        SELECT id, crop, disease, level as riskLevel, alert, valid_from as validFrom, valid_to as validTo
-        FROM risk_snapshots
-        WHERE valid_to > datetime('now')
-        ORDER BY
-          CASE WHEN level = 'high' THEN 0 WHEN level = 'medium' THEN 1 ELSE 2 END,
-          crop ASC
-      `);
+      const db = await getDb();
+      const rows = await db.getAllAsync<RiskRow>(
+        `SELECT id, crop, disease, level AS riskLevel, alert,
+                valid_from AS validFrom, valid_to AS validTo
+           FROM risk_snapshots
+          WHERE valid_to > ?
+          ORDER BY CASE level WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, crop ASC`,
+        new Date().toISOString(),
+      );
 
-      return results.map((row: any) => ({
-        ...row,
-        validFrom: new Date(row.validFrom),
-        validTo: new Date(row.validTo),
+      return rows.map((r) => ({
+        id: r.id,
+        crop: r.crop,
+        disease: r.disease,
+        riskLevel: r.riskLevel,
+        alert: r.alert,
+        validFrom: new Date(r.validFrom),
+        validTo: new Date(r.validTo),
       }));
     } catch (error) {
-      console.error('Error fetching cached alerts:', error);
+      console.error('forecast: cache read failed', error);
       return [];
     }
   }
 
+  // Cached-only read, for when there is no location fix yet.
   async getAlerts(): Promise<RiskAlert[]> {
     return this.getCachedAlerts();
   }

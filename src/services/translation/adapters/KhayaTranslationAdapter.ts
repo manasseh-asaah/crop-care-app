@@ -20,10 +20,14 @@ export class KhayaTranslationAdapter implements TranslationService {
     this.baseUrl = config.baseUrl || 'https://translation-api.ghananlp.org/v1';
   }
 
+  async supportedLocales(): Promise<string[]> {
+    return SUPPORTED_LANGUAGES;
+  }
+
   async translate(
     text: string,
-    sourceLanguage: string,
-    targetLanguage: string
+    targetLanguage: string,
+    sourceLanguage = 'en'
   ): Promise<string> {
     if (!text.trim()) return text;
     if (sourceLanguage === targetLanguage) return text;
@@ -60,8 +64,8 @@ export class KhayaTranslationAdapter implements TranslationService {
 
   async batchTranslate(
     texts: string[],
-    sourceLanguage: string,
-    targetLanguage: string
+    targetLanguage: string,
+    sourceLanguage = 'en'
   ): Promise<string[]> {
     // Translate multiple strings, with batching to respect rate limits
     const results: string[] = [];
@@ -70,7 +74,7 @@ export class KhayaTranslationAdapter implements TranslationService {
     for (let i = 0; i < texts.length; i += batchSize) {
       const batch = texts.slice(i, i + batchSize);
       const batchResults = await Promise.all(
-        batch.map(text => this.translate(text, sourceLanguage, targetLanguage))
+        batch.map(text => this.translate(text, targetLanguage, sourceLanguage))
       );
       results.push(...batchResults);
       // Small delay between batches to avoid rate limiting
