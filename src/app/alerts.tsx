@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { severityColors, type Severity } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
@@ -21,20 +22,29 @@ export default function Alerts() {
   const alerts = data ?? [];
   const loading = isPending;
 
+  // Risk level maps onto the shared severity words, so the level is always
+  // spelled out and never carried by colour alone. Colour is unreadable in
+  // sunlight and invisible to a red/green colourblind farmer.
+  const LEVEL_SEVERITY: Record<'low' | 'medium' | 'high', Severity> = {
+    high: 'high',
+    medium: 'moderate',
+    low: 'good',
+  };
+
   // Title, body and severity for each kind of alert.
-  function present(a: FarmAlertItem): { title: string; body: string; high: boolean } {
+  function present(a: FarmAlertItem): { title: string; body: string; severity: Severity } {
     if (a.kind === 'risk') {
       return {
         title: `${tx(`crops.${a.crop}`)} — ${tx(`diseaseNames.${a.disease}`)}`,
         body: tx(`alerts.rules.${a.messageKey}`),
-        high: a.riskLevel === 'high',
+        severity: LEVEL_SEVERITY[a.riskLevel],
       };
     }
     if (a.kind === 'humidity') {
       return {
         title: tx('alerts.humidityTitle', { humidity: a.humidity }),
         body: tx('alerts.humidityBody'),
-        high: false,
+        severity: 'moderate',
       };
     }
     return {
@@ -43,7 +53,7 @@ export default function Alerts() {
         crop: tx(a.cropKey, { defaultValue: a.crop }),
         count: a.cases,
       }),
-      high: false,
+      severity: 'moderate',
     };
   }
 
@@ -75,10 +85,11 @@ export default function Alerts() {
           </View>
         ) : (
           alerts.map((alert, i) => {
-            const { title, body, high } = present(alert);
+            const { title, body, severity } = present(alert);
             const done = isTreated(alert);
-            const bgColor = done ? c.successBg : high ? c.dangerBg : c.warningBg;
-            const iconColor = done ? c.success : high ? c.danger : c.warning;
+            const sc = severityColors(severity, c);
+            const bgColor = done ? c.successBg : sc.bg;
+            const iconColor = done ? c.success : sc.fg;
 
             return (
               <Stagger key={alert.id} delay={i * 70}>
@@ -87,7 +98,14 @@ export default function Alerts() {
                     {done ? <CheckCircle2 size={21} color={iconColor} /> : iconFor(alert.kind, iconColor)}
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+                      {!done && (
+                        <View style={{ backgroundColor: sc.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
+                          <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${severity}`)}</Text>
+                        </View>
+                      )}
+                    </View>
                     <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>{body}</Text>
                     {done && (
                       <Text style={{ color: c.success, fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 6 }}>{tx('treatments.treated')}</Text>
