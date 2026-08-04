@@ -14,7 +14,9 @@ export interface RiskAlert {
   crop: string;
   disease: string;
   riskLevel: 'low' | 'medium' | 'high';
-  alert: string;
+  // i18n key under `alerts.rules.*`, resolved at render time so a language
+  // switch does not require regenerating the cache.
+  messageKey: string;
   validFrom: Date;
   validTo: Date;
 }
@@ -24,7 +26,7 @@ interface RiskRow {
   crop: string;
   disease: string;
   riskLevel: RiskAlert['riskLevel'];
-  alert: string;
+  messageKey: string;
   validFrom: string;
   validTo: string;
 }
@@ -44,7 +46,7 @@ export class ForecastService {
         crop: rule.crop,
         disease: rule.disease,
         riskLevel: rule.riskLevel,
-        alert: rule.alert,
+        messageKey: `${rule.crop}_${rule.disease}`,
         validFrom: now,
         validTo,
       }));
@@ -87,7 +89,7 @@ export class ForecastService {
           a.crop,
           a.disease,
           a.riskLevel,
-          a.alert,
+          a.messageKey,
           a.validFrom.toISOString(),
           a.validTo.toISOString(),
           new Date().toISOString(),
@@ -102,7 +104,7 @@ export class ForecastService {
     try {
       const db = await getDb();
       const rows = await db.getAllAsync<RiskRow>(
-        `SELECT id, crop, disease, level AS riskLevel, alert,
+        `SELECT id, crop, disease, level AS riskLevel, alert AS messageKey,
                 valid_from AS validFrom, valid_to AS validTo
            FROM risk_snapshots
           WHERE valid_to > ?
@@ -115,7 +117,7 @@ export class ForecastService {
         crop: r.crop,
         disease: r.disease,
         riskLevel: r.riskLevel,
-        alert: r.alert,
+        messageKey: r.messageKey,
         validFrom: new Date(r.validFrom),
         validTo: new Date(r.validTo),
       }));
