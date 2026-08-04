@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, Wind } from 'lucide-react-native';
+import { AlertTriangle, Bell, ChevronRight, Cloud, Droplets, Menu, ScanLine, ShieldAlert, Wind } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
@@ -10,18 +10,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { gradients, severityColors } from '@/core/theme/tokens';
 import { useCard, useTheme } from '@/core/theme/useTheme';
-import type { Scan } from '@/core/types';
+import type { Scan, Treatment } from '@/core/types';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { ScanThumb } from '@/core/ui/ScanThumb';
 import { Stagger } from '@/core/ui/Stagger';
-import { useFarmAlerts } from '@/features/alerts/useFarmAlerts';
+import { unhandledCount, useFarmAlerts } from '@/features/alerts/useFarmAlerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { computeInsights } from '@/features/insights/stats';
-import { listScans } from '@/lib/db';
+import { waitingCrops } from '@/features/treatments/safety';
+import { listScans, listTreatments } from '@/lib/db';
 
 function displayName(email: string | undefined): string | null {
   if (!email) return null;
@@ -61,6 +62,7 @@ export default function Home() {
   const [crop, setCrop] = useState('all');
   const [tip, setTip] = useState(0);
   const [scans, setScans] = useState<Scan[]>([]);
+  const [treatments, setTreatments] = useState<Treatment[]>([]);
   const weather = useWeather();
   const alerts = useFarmAlerts();
   const { session } = useAuth();
@@ -86,6 +88,9 @@ export default function Home() {
       let active = true;
       listScans(owner).then((s) => {
         if (active) setScans(s);
+      });
+      listTreatments(owner).then((r) => {
+        if (active) setTreatments(r);
       });
       return () => {
         active = false;
@@ -123,12 +128,14 @@ export default function Home() {
   const items = scans.map((s) => ({ scan: s, sum: summarize(s) }));
   const scansToday = items.filter((x) => new Date(x.scan.createdAt) >= startOfToday).length;
   // Same source the alerts screen reads, so the badge always matches the list.
-  const alertCount = alerts.data?.length ?? 0;
+  // Warnings already acted on do not count against the farmer.
+  const alertCount = unhandledCount(alerts.data);
   // Scored over the last 7 days. An all-time score never moves once a farmer
   // has any history, so it stops reflecting whether things are improving.
   const health = computeInsights(scans, HEALTH_WINDOW_DAYS).healthScore;
   const healthLabel = health == null ? '—' : `${health}%`;
   const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
+  const waiting = waitingCrops(treatments);
 
   const greetingText = tx(`home.greeting.${greetingKey()}`);
   const name = displayName(session.email);
@@ -231,6 +238,25 @@ export default function Home() {
               )}
             </View>
           </Stagger>
+
+          {/* Only shown while something is actually inside its interval, so it
+              never becomes furniture the farmer stops reading. */}
+          {waiting.length > 0 && (
+            <Stagger delay={350}>
+              <PressableScale onPress={() => router.push('/treatments')} style={{ ...card, borderColor: c.warning, gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <ShieldAlert size={20} color={c.warning} />
+                  <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('treatments.harvestSafety')}</Text>
+                  <ChevronRight size={18} color={c.textFaint} />
+                </View>
+                {waiting.slice(0, 3).map((s) => (
+                  <Text key={s.crop} style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>
+                    {tx(`crops.${s.crop}`, { defaultValue: s.crop })} · {tx('treatments.waitDays', { count: s.daysToHarvest })}
+                  </Text>
+                ))}
+              </PressableScale>
+            </Stagger>
+          )}
 
           <Stagger delay={400}>
             <View style={{ gap: 12 }}>

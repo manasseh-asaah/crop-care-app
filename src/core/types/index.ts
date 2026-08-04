@@ -59,6 +59,24 @@ export interface EnvironmentContext {
   conditionKey?: WeatherCondition;
 }
 
+// A spray or other treatment the farmer actually applied. The waiting periods
+// come off the product's own label, which is the legal source of truth; the app
+// never guesses them. It only counts the days down and warns.
+export interface Treatment {
+  id: string;
+  createdAt: string;
+  appliedAt: string;
+  crop: string;
+  product: string;
+  // Days after application before the crop is safe to harvest, per the label.
+  preHarvestDays?: number;
+  // Hours after application before it is safe to re-enter the field, per the label.
+  reEntryHours?: number;
+  note?: string;
+  scanId?: string; // the diagnosis this was applied for, when there was one
+  synced: boolean;
+}
+
 export interface TreatmentPlan {
   disease: string;
   crop: string;

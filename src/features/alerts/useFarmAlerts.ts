@@ -9,11 +9,16 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useWeather } from '@/features/enrichment/useWeather';
+import { treatedRecently } from '@/features/treatments/safety';
 import { getCoords } from '@/lib/location';
-import { listScans } from '@/lib/db';
+import { listScans, listTreatments } from '@/lib/db';
 import { getServices } from '@/services/registry';
 
 import { deriveAlerts } from './alerts';
+
+// A crop sprayed inside this window counts as handled, so the matching risk
+// warning is shown as done rather than repeating advice already acted on.
+const TREATED_WINDOW_DAYS = 7;
 
 export type FarmAlertItem =
   | {
@@ -23,6 +28,9 @@ export type FarmAlertItem =
       disease: string;
       riskLevel: 'low' | 'medium' | 'high';
       messageKey: string;
+      // Already sprayed for this crop recently, so the advice is not repeated
+      // as though nothing had been done.
+      treated: boolean;
     }
   | { id: string; kind: 'humidity'; humidity: number }
   | { id: string; kind: 'trend'; crop: string; cropKey: string; name: string; nameKey: string; cases: number };
@@ -40,7 +48,7 @@ export function useFarmAlerts() {
     enabled: !weather.isLoading,
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      const scans = await listScans(owner);
+      const [scans, treatments] = await Promise.all([listScans(owner), listTreatments(owner)]);
 
       const coords =
         ctx?.latitude != null && ctx?.longitude != null
@@ -59,6 +67,7 @@ export function useFarmAlerts() {
         disease: r.disease,
         riskLevel: r.riskLevel,
         messageKey: r.messageKey,
+        treated: treatedRecently(treatments, r.crop, TREATED_WINDOW_DAYS),
       }));
 
       for (const a of deriveAlerts(scans, ctx)) {
@@ -77,7 +86,18 @@ export function useFarmAlerts() {
         }
       }
 
-      return items;
+      // Handled warnings sink to the bottom; they stay visible as a record,
+      // but they no longer sit above things that still need doing.
+      return items.sort((a, b) => Number(isTreated(a)) - Number(isTreated(b)));
     },
   });
+}
+
+export function isTreated(a: FarmAlertItem): boolean {
+  return a.kind === 'risk' && a.treated;
+}
+
+// What the bell badge counts: only alerts still needing action.
+export function unhandledCount(alerts: FarmAlertItem[] | undefined): number {
+  return (alerts ?? []).filter((a) => !isTreated(a)).length;
 }

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Globe, HelpCircle, Info, LogOut, Sparkles, User } from 'lucide-react-native';
+import { ChevronRight, ClipboardCheck, Globe, HelpCircle, Info, LogOut, Sparkles, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch, Text, useWindowDimensions, View } from 'react-native';
@@ -51,7 +51,7 @@ export function DrawerContent() {
     signOut();
   }
 
-  function openRoute(path: '/help' | '/about') {
+  function openRoute(path: '/help' | '/about' | '/treatments') {
     drawer.close();
     router.push(path);
   }
@@ -144,6 +144,13 @@ export function DrawerContent() {
         <View>
           <Text style={sectionLabel}>{tx('drawer.more')}</Text>
           <View style={card}>
+            <PressableScale scaleTo={0.99} onPress={() => openRoute('/treatments')} accessibilityLabel={tx('treatments.title')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: c.border }}>
+                <ClipboardCheck size={20} color={c.textMuted} />
+                <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_500Medium', fontSize: 15 }}>{tx('treatments.title')}</Text>
+                <ChevronRight size={18} color={c.textFaint} />
+              </View>
+            </PressableScale>
             <PressableScale scaleTo={0.99} onPress={() => openRoute('/help')} accessibilityLabel={tx('drawer.help')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: c.border }}>
                 <HelpCircle size={20} color={c.textMuted} />
