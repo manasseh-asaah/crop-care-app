@@ -15,11 +15,12 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { ScanThumb } from '@/core/ui/ScanThumb';
 import { Stagger } from '@/core/ui/Stagger';
-import { deriveAlerts } from '@/features/alerts/alerts';
+import { useFarmAlerts } from '@/features/alerts/useFarmAlerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
 import { useWeather } from '@/features/enrichment/useWeather';
+import { computeInsights } from '@/features/insights/stats';
 import { listScans } from '@/lib/db';
 
 function displayName(email: string | undefined): string | null {
@@ -29,6 +30,13 @@ function displayName(email: string | undefined): string | null {
 }
 
 const CROPS = ['all', 'cashew', 'cassava', 'maize', 'tomato', 'cocoa'];
+
+// Health is scored over a rolling window rather than all time.
+const HEALTH_WINDOW_DAYS = 7;
+
+// How long a tip stays up before the next one. Long enough to finish reading
+// a full sentence in a second language, outdoors.
+const TIP_INTERVAL_MS = 12000;
 
 function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -54,6 +62,7 @@ export default function Home() {
   const [tip, setTip] = useState(0);
   const [scans, setScans] = useState<Scan[]>([]);
   const weather = useWeather();
+  const alerts = useFarmAlerts();
   const { session } = useAuth();
   const owner = session.userId ?? 'guest';
   const reduced = useReducedMotion();
@@ -85,14 +94,17 @@ export default function Home() {
   );
 
   useEffect(() => {
+    // Reduced motion means no cross-fade, and no self-advancing text either:
+    // motion sensitivity aside, content that moves on its own is the problem.
+    if (reduced) return;
     const id = setInterval(() => {
       Animated.timing(tipOpacity, { toValue: 0, duration: 300, useNativeDriver: true }).start(() => {
         setTip((p) => (p + 1) % tips.length);
         Animated.timing(tipOpacity, { toValue: 1, duration: 300, useNativeDriver: true }).start();
       });
-    }, 5000);
+    }, TIP_INTERVAL_MS);
     return () => clearInterval(id);
-  }, [tipOpacity, tips.length]);
+  }, [tipOpacity, tips.length, reduced]);
 
   const card = useCard();
 
@@ -110,9 +122,12 @@ export default function Home() {
   startOfToday.setHours(0, 0, 0, 0);
   const items = scans.map((s) => ({ scan: s, sum: summarize(s) }));
   const scansToday = items.filter((x) => new Date(x.scan.createdAt) >= startOfToday).length;
-  const alertCount = deriveAlerts(scans, weather.data).length;
-  const healthyCount = items.filter((x) => x.sum.severity === 'good').length;
-  const healthLabel = items.length === 0 ? '—' : `${Math.round((healthyCount / items.length) * 100)}%`;
+  // Same source the alerts screen reads, so the badge always matches the list.
+  const alertCount = alerts.data?.length ?? 0;
+  // Scored over the last 7 days. An all-time score never moves once a farmer
+  // has any history, so it stops reflecting whether things are improving.
+  const health = computeInsights(scans, HEALTH_WINDOW_DAYS).healthScore;
+  const healthLabel = health == null ? '—' : `${health}%`;
   const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
 
   const greetingText = tx(`home.greeting.${greetingKey()}`);
@@ -245,8 +260,8 @@ export default function Home() {
                     <PressableScale key={scan.id} onPress={() => router.push(`/disease/${scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
                       <ScanThumb uri={scan.imageUri} crop={sum.crop} size={46} />
                       <View style={{ flex: 1 }}>
-                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{sum.name}</Text>
-                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{sum.crop} · {timeLabel(scan.createdAt)}</Text>
+                        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(sum.nameKey, { defaultValue: sum.name })}</Text>
+                        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx(sum.cropKey, { defaultValue: sum.crop })} · {timeLabel(scan.createdAt)}</Text>
                       </View>
                       <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                         <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${sum.severity}`)}</Text>

@@ -155,8 +155,8 @@ export default function History() {
             <PressableScale onPress={() => router.push(`/disease/${item.scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
               <ScanThumb uri={item.scan.imageUri} crop={item.sum.crop} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{item.sum.name}</Text>
-                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{item.sum.crop} · {timeLabel(item.scan.createdAt)}</Text>
+                <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(item.sum.nameKey, { defaultValue: item.sum.name })}</Text>
+                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx(item.sum.cropKey, { defaultValue: item.sum.crop })} · {timeLabel(item.scan.createdAt)}</Text>
               </View>
               <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
                 <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${item.sum.severity}`)}</Text>

@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { AlertTriangle, Droplets, TrendingUp, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,9 +9,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { Stagger } from '@/core/ui/Stagger';
-import { useLocation } from '@/features/enrichment/useLocation';
-import { getServices } from '@/services/registry';
-import type { RiskAlert } from '@/services/forecast/ForecastService';
+import { useFarmAlerts, type FarmAlertItem } from '@/features/alerts/useFarmAlerts';
 
 export default function Alerts() {
   const insets = useSafeAreaInsets();
@@ -20,33 +17,41 @@ export default function Alerts() {
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
-  const location = useLocation();
-  const [alerts, setAlerts] = useState<RiskAlert[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isPending } = useFarmAlerts();
+  const alerts = data ?? [];
+  const loading = isPending;
 
-  useEffect(() => {
-    let active = true;
-    async function loadAlerts() {
-      try {
-        if (!location) {
-          const cached = await getServices().forecast.getAlerts();
-          if (active) setAlerts(cached);
-        } else {
-          const generated = await getServices().forecast.generateAlerts(location);
-          if (active) setAlerts(generated);
-        }
-      } catch (error) {
-        console.error('Error loading alerts:', error);
-      } finally {
-        if (active) setLoading(false);
-      }
+  // Title, body and severity for each kind of alert.
+  function present(a: FarmAlertItem): { title: string; body: string; high: boolean } {
+    if (a.kind === 'risk') {
+      return {
+        title: `${tx(`crops.${a.crop}`)} — ${tx(`diseaseNames.${a.disease}`)}`,
+        body: tx(`alerts.rules.${a.messageKey}`),
+        high: a.riskLevel === 'high',
+      };
     }
-
-    loadAlerts();
-    return () => {
-      active = false;
+    if (a.kind === 'humidity') {
+      return {
+        title: tx('alerts.humidityTitle', { humidity: a.humidity }),
+        body: tx('alerts.humidityBody'),
+        high: false,
+      };
+    }
+    return {
+      title: tx('alerts.trendTitle', { name: tx(a.nameKey, { defaultValue: a.name }) }),
+      body: tx('alerts.trendBody', {
+        crop: tx(a.cropKey, { defaultValue: a.crop }),
+        count: a.cases,
+      }),
+      high: false,
     };
-  }, [location]);
+  }
+
+  function iconFor(kind: FarmAlertItem['kind'], color: string) {
+    if (kind === 'humidity') return <Droplets size={21} color={color} />;
+    if (kind === 'trend') return <TrendingUp size={21} color={color} />;
+    return <AlertTriangle size={21} color={color} />;
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -70,22 +75,19 @@ export default function Alerts() {
           </View>
         ) : (
           alerts.map((alert, i) => {
-            const bgColor = alert.riskLevel === 'high' ? c.dangerBg : c.warningBg;
-            const iconColor = alert.riskLevel === 'high' ? c.danger : c.warning;
+            const { title, body, high } = present(alert);
+            const bgColor = high ? c.dangerBg : c.warningBg;
+            const iconColor = high ? c.danger : c.warning;
 
             return (
               <Stagger key={alert.id} delay={i * 70}>
                 <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 16, flexDirection: 'row', gap: 14 }}>
                   <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bgColor, alignItems: 'center', justifyContent: 'center' }}>
-                    <AlertTriangle size={21} color={iconColor} />
+                    {iconFor(alert.kind, iconColor)}
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>
-                      {tx(`crops.${alert.crop}`)} — {tx(`diseaseNames.${alert.disease}`)}
-                    </Text>
-                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>
-                      {tx(`alerts.rules.${alert.messageKey}`)}
-                    </Text>
+                    <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>{body}</Text>
                   </View>
                 </View>
               </Stagger>
