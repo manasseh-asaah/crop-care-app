@@ -19,6 +19,7 @@ import { SupabaseSyncAdapter } from './sync/adapters/SupabaseSyncAdapter';
 import type { SyncService } from './sync/SyncService';
 import { KhayaTranslationAdapter } from './translation/adapters/KhayaTranslationAdapter';
 import type { TranslationService } from './translation/TranslationService';
+import { ForecastService } from './forecast/ForecastService';
 import { OpenMeteoAdapter } from './weather/adapters/OpenMeteoAdapter';
 import type { WeatherService } from './weather/WeatherService';
 
@@ -32,15 +33,18 @@ export interface Services {
   auth: AuthService;
   sync: SyncService;
   translation: TranslationService;
+  forecast: ForecastService;
 }
 
 let services: Services | null = null;
 
 export function initServices(overrides?: Partial<Services>): Services {
+  const weatherService = overrides?.weather ?? new OpenMeteoAdapter();
+
   services = {
     diagnosis: overrides?.diagnosis ?? new OnDeviceTFLiteAdapter(),
     feedback: overrides?.feedback ?? new CloudFeedbackAdapter(),
-    weather: overrides?.weather ?? new OpenMeteoAdapter(),
+    weather: weatherService,
     solution: overrides?.solution ?? new HybridSolutionAdapter(new OnlineLLMAdapter(), new OfflineKBAdapter()),
     analytics: overrides?.analytics ?? new LocalAnalyticsAdapter(),
     entitlement: overrides?.entitlement ?? new LocalFreeTierAdapter(),
@@ -49,6 +53,7 @@ export function initServices(overrides?: Partial<Services>): Services {
     translation: overrides?.translation ?? new KhayaTranslationAdapter({
       apiKey: process.env.EXPO_PUBLIC_KHAYA_API_KEY || '',
     }),
+    forecast: overrides?.forecast ?? new ForecastService(weatherService),
   };
   return services;
 }

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Crown, Globe, HelpCircle, Info, LogOut, Sparkles, User } from 'lucide-react-native';
+import { ChevronRight, Globe, HelpCircle, Info, LogOut, Sparkles, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch, Text, useWindowDimensions, View } from 'react-native';
@@ -18,7 +18,7 @@ const NATIVE: Record<string, string> = { en: 'English', ee: 'Eʋegbe', gaa: 'Gã
 const LANG_CODES = ['en', 'tw', 'ee', 'gaa', 'dag', 'ha'];
 // Locales with a real translation bundle. Others show as "coming soon" until the
 // Khaya-translated bundles land.
-const AVAILABLE = new Set(['en']);
+const AVAILABLE = new Set(['en', 'tw']);
 
 const MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
@@ -51,7 +51,7 @@ export function DrawerContent() {
     signOut();
   }
 
-  function openRoute(path: '/premium' | '/help' | '/about') {
+  function openRoute(path: '/help' | '/about') {
     drawer.close();
     router.push(path);
   }
@@ -91,16 +91,6 @@ export function DrawerContent() {
             <Text style={{ color: c.onPrimary, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('drawer.signIn')}</Text>
           </PressableScale>
         )}
-
-        {/* premium upsell */}
-        <PressableScale onPress={() => openRoute('/premium')} accessibilityLabel={tx('premium.title')} scaleTo={0.98} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.successBg, borderRadius: 14, borderWidth: 1, borderColor: c.primary, paddingVertical: 13, paddingHorizontal: 14 }}>
-          <Crown size={22} color={c.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{tx('premium.title')}</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12 }}>{tx('premium.drawerHint')}</Text>
-          </View>
-          <ChevronRight size={18} color={c.primary} />
-        </PressableScale>
 
         {/* appearance */}
         <View>
