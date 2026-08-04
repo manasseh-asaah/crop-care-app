@@ -1,5 +1,5 @@
 // On-device diagnosis using the TFLite cascade driven by calibration.json.
-// Confidence is the raw-softmax max, an approximation of the calibrated value.
+// Confidence is temperature-calibrated (logit/T then re-softmax) per calibration.json.
 
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 
@@ -17,7 +17,7 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
   readonly capabilities: DiagnosisCapabilities = {
     offline: true,
     fullOOD: false, // Mahalanobis gate is cloud-only
-    calibratedConfidence: false, // raw softmax; logit/temperature calibration is later
+    calibratedConfidence: true, // temperature scaling applied on every path (see math.calibrate)
   };
 
   private readonly loaded = new Map<string, TfliteModel>();

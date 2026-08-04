@@ -5,9 +5,11 @@ import { initReactI18next } from 'react-i18next';
 import { getLocales } from 'expo-localization';
 
 import en from './locales/en.json';
+import tw from './locales/tw.json';
 
 export const resources = {
   en: { translation: en },
+  tw: { translation: tw },
 } as const;
 
 export type AppLocale = keyof typeof resources;
