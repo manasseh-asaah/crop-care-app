@@ -7,6 +7,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import type { Severity } from '@/core/theme/tokens';
+
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { treatedRecently } from '@/features/treatments/safety';
@@ -100,4 +102,24 @@ export function isTreated(a: FarmAlertItem): boolean {
 // What the bell badge counts: only alerts still needing action.
 export function unhandledCount(alerts: FarmAlertItem[] | undefined): number {
   return (alerts ?? []).filter((a) => !isTreated(a)).length;
+}
+
+// Risk level in the shared severity vocabulary, so the level is always spelled
+// out rather than carried by colour. Defined here so the home summary and the
+// alerts screen cannot drift apart.
+export const RISK_SEVERITY: Record<'low' | 'medium' | 'high', Severity> = {
+  high: 'high',
+  medium: 'moderate',
+  low: 'good',
+};
+
+type RiskAlert = Extract<FarmAlertItem, { kind: 'risk' }>;
+
+// Weather risk still needing action, worst first. The home summary uses this to
+// surface forecasting without the farmer having to go looking for it.
+export function unhandledRisks(alerts: FarmAlertItem[] | undefined): RiskAlert[] {
+  const order = { high: 0, medium: 1, low: 2 };
+  return (alerts ?? [])
+    .filter((a): a is RiskAlert => a.kind === 'risk' && !a.treated)
+    .sort((a, b) => order[a.riskLevel] - order[b.riskLevel]);
 }

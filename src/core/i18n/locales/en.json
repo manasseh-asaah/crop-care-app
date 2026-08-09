@@ -285,7 +285,9 @@
       "tomato_powdery_mildew": "Spray sulfur and open the plants up for airflow.",
       "cashew_anthracnose": "Prune infected branches and spray if the fruit is affected.",
       "cashew_leaf_spot": "Improve drainage, remove infected leaves and keep airflow up."
-    }
+    },
+    "homeTitle": "Watch your farm this week",
+    "homeMore": "{{count}} more warnings"
   },
   "help": {
     "title": "Help & support",
