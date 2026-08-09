@@ -15,7 +15,7 @@ import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { ScanThumb } from '@/core/ui/ScanThumb';
 import { Stagger } from '@/core/ui/Stagger';
-import { unhandledCount, useFarmAlerts } from '@/features/alerts/useFarmAlerts';
+import { RISK_SEVERITY, unhandledCount, unhandledRisks, useFarmAlerts } from '@/features/alerts/useFarmAlerts';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { summarize } from '@/features/diagnosis/content';
 import { useDrawer } from '@/features/drawer/DrawerContext';
@@ -136,6 +136,7 @@ export default function Home() {
   const healthLabel = health == null ? '—' : `${health}%`;
   const recent = (crop === 'all' ? items : items.filter((x) => x.sum.crop.toLowerCase() === crop)).slice(0, 4);
   const waiting = waitingCrops(treatments);
+  const risks = unhandledRisks(alerts.data);
 
   const greetingText = tx(`home.greeting.${greetingKey()}`);
   const name = displayName(session.email);
@@ -238,6 +239,45 @@ export default function Home() {
               )}
             </View>
           </Stagger>
+
+          {/* Forecasting, surfaced. Behind the bell it was a feature a farmer
+              had to already know about; the whole point is arriving unasked.
+              Only rendered when something is actually at risk. */}
+          {risks.length > 0 && (
+            <Stagger delay={330}>
+              <PressableScale onPress={() => router.push('/alerts')} accessibilityLabel={tx('alerts.homeTitle')} style={{ ...card, borderColor: severityColors(RISK_SEVERITY[risks[0].riskLevel], c).fg, gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <AlertTriangle size={20} color={severityColors(RISK_SEVERITY[risks[0].riskLevel], c).fg} />
+                  <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('alerts.homeTitle')}</Text>
+                  <ChevronRight size={18} color={c.textFaint} />
+                </View>
+                {risks.slice(0, 2).map((r) => {
+                  const sev = RISK_SEVERITY[r.riskLevel];
+                  const sc = severityColors(sev, c);
+                  return (
+                    <View key={r.id} style={{ gap: 3 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_500Medium', fontSize: 14 }} numberOfLines={1}>
+                          {tx(`crops.${r.crop}`)} — {tx(`diseaseNames.${r.disease}`)}
+                        </Text>
+                        <View style={{ backgroundColor: sc.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
+                          <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${sev}`)}</Text>
+                        </View>
+                      </View>
+                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19 }} numberOfLines={2}>
+                        {tx(`alerts.rules.${r.messageKey}`)}
+                      </Text>
+                    </View>
+                  );
+                })}
+                {risks.length > 2 && (
+                  <Text style={{ color: c.infoFg, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>
+                    {tx('alerts.homeMore', { count: risks.length - 2 })}
+                  </Text>
+                )}
+              </PressableScale>
+            </Stagger>
+          )}
 
           {/* Only shown while something is actually inside its interval, so it
               never becomes furniture the farmer stops reading. */}

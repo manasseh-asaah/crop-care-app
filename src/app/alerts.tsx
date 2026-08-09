@@ -10,7 +10,7 @@ import { useTheme } from '@/core/theme/useTheme';
 import { FloraMascot } from '@/core/ui/FloraMascot';
 import { PressableScale } from '@/core/ui/PressableScale';
 import { Stagger } from '@/core/ui/Stagger';
-import { isTreated, useFarmAlerts, type FarmAlertItem } from '@/features/alerts/useFarmAlerts';
+import { isTreated, RISK_SEVERITY, useFarmAlerts, type FarmAlertItem } from '@/features/alerts/useFarmAlerts';
 
 export default function Alerts() {
   const insets = useSafeAreaInsets();
@@ -22,22 +22,13 @@ export default function Alerts() {
   const alerts = data ?? [];
   const loading = isPending;
 
-  // Risk level maps onto the shared severity words, so the level is always
-  // spelled out and never carried by colour alone. Colour is unreadable in
-  // sunlight and invisible to a red/green colourblind farmer.
-  const LEVEL_SEVERITY: Record<'low' | 'medium' | 'high', Severity> = {
-    high: 'high',
-    medium: 'moderate',
-    low: 'good',
-  };
-
   // Title, body and severity for each kind of alert.
   function present(a: FarmAlertItem): { title: string; body: string; severity: Severity } {
     if (a.kind === 'risk') {
       return {
         title: `${tx(`crops.${a.crop}`)} — ${tx(`diseaseNames.${a.disease}`)}`,
         body: tx(`alerts.rules.${a.messageKey}`),
-        severity: LEVEL_SEVERITY[a.riskLevel],
+        severity: RISK_SEVERITY[a.riskLevel],
       };
     }
     if (a.kind === 'humidity') {
