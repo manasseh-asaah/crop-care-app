@@ -30,6 +30,8 @@ Every model is temperature-calibrated so the confidence number actually means so
 - Local-first: a SQLite database on the phone is the source of truth, so the whole thing works offline and with no account. You can use it as a guest for as long as you want.
 - An account (Supabase) is optional and just backs up and syncs your scans. Your data is locked to you with row level security, and tokens are encrypted on the device.
 - Treatment advice comes from a cited knowledge base (CABI, CRIG, COCOBOD, IITA, CSIR-CRI, EPPO), tuned for Ghana, and it's nudged by your local weather.
+- Disease forecasting warns you before anything shows up on a leaf. Thirteen rules match today's humidity, temperature and season against the conditions each disease needs, so you get told to spray for black pod while the pods still look fine.
+- Spray records keep track of what you applied and count down the waiting days before it's safe to harvest. The app never invents those waiting periods, you read them off the product label and it does the counting, because guessing them could put unsafe food in a market or get a load of beans rejected on residue. A crop you sprayed in the last week stops nagging you about it.
 
 Everything external (the model, the database, auth, weather) sits behind an interface in `src/services` and is wired up in `src/services/registry.ts`. Screens never touch a provider directly, so any piece can be swapped without rewriting the app.
 
@@ -57,9 +59,20 @@ Two things you'll need that aren't in the repo:
 
 ## where it's at
 
-Works end to end on Android: take a photo, get a real on-device diagnosis offline, and see the symptoms, treatment, and prevention. Accounts, sync, and weather all work.
+Works end to end on Android: take a photo, get a real on-device diagnosis offline, and see the symptoms, treatment, and prevention. Accounts, sync, weather, forecasting, and spray records all work. Everything is free, there's no paywall.
 
-Still to do: translating the app into Ghanaian languages (the framework is there, the text isn't), getting an agronomist to sign off on the treatment doses, and proper field testing with farmers. iOS shares the same code but I've only tested on Android so far.
+Twi covers the interface. The 19 disease names and 26 forecast warnings still read in English though, and those are the words a farmer actually sees on a result screen, so treat the coverage figure with that in mind. Finishing them needs one more Khaya API key, the script skips whatever is already done.
+
+Colour contrast meets WCAG AA on every text pair in both themes, which matters more than usual for a phone held in the sun, and there's a test that fails the build if a future palette edit breaks it.
+
+Still to do, and none of it is small:
+
+- **An agronomist has to sign off on the treatment doses.** The knowledge base is cited but nobody qualified has checked it.
+- **No farmer has used this yet.** Every design decision in here is an assumption until one does.
+- **iOS has never been run.** Same codebase, but that's not the same as working.
+- **Google sign-in isn't implemented**, it's a stub that throws.
+
+The 87 tests, the typecheck and the contrast check all pass, but that only means the code is internally consistent. Three real bugs shipped past a green suite while it was being built, including one that made forecasting silently return nothing and one that crashed the database on a cold start. Static checks don't catch those. Running it on a real phone does.
 
 ## who
 

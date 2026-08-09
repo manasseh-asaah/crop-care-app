@@ -55,9 +55,26 @@ npx tsx scripts/translate-locale.ts en ha
 
 ## Current Status
 
-**Twi Translation:** ✅ **INCLUDED** (manually curated in `src/core/i18n/locales/tw.json`)
+**Twi:** the interface is translated in `src/core/i18n/locales/tw.json`, machine-translated through Khaya and spot-corrected by hand.
 
-The app currently ships with a hand-translated Twi locale. When you run the translation script with your API key, it will refine and improve these translations based on Khaya AI's models.
+Two blocks are still English and they are the ones that matter most, because they are what appears on a result screen rather than on a button:
+
+- `kbNames` — 19 disease names from the knowledge base
+- `alerts.rules` — 26 forecast warnings, plus `diseaseNames`
+
+That is roughly 45 strings, so one API key covers it. The script skips anything already translated, so running it again only spends calls on what is missing.
+
+Missing keys fall back to English automatically (`fallbackLng: 'en'`), so a partial locale never renders blank.
+
+### A note on the free tier
+
+The free tier is 100 calls per month per key and the script spends one call per string. Several keys were burned early on by re-translating strings that were already done. The script detects existing translations now, but it is worth checking what it plans to do before letting it run:
+
+```bash
+npx tsx scripts/translate-locale.ts en tw
+```
+
+It prints the untranslated count before spending anything.
 
 ## How It Works in the App
 
