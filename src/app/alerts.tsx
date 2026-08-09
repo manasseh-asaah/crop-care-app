@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, CheckCircle2, Droplets, TrendingUp, X } from 'lucide-react-native';
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, TrendingUp, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -100,6 +100,20 @@ export default function Alerts() {
                     <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>{body}</Text>
                     {done && (
                       <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 6 }}>{tx('treatments.treated')}</Text>
+                    )}
+                    {/* Acting on this advice means spraying, and that spray has
+                        no scan attached, so the disease screen cannot catch it.
+                        Offered here, with the crop already known. */}
+                    {alert.kind === 'risk' && !done && (
+                      <PressableScale
+                        onPress={() => router.push({ pathname: '/treatments/log', params: { crop: alert.crop } })}
+                        haptic="medium"
+                        accessibilityLabel={tx('treatments.logThis')}
+                        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceAlt }}
+                      >
+                        <ClipboardCheck size={16} color={c.primaryText} />
+                        <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('treatments.logThis')}</Text>
+                      </PressableScale>
                     )}
                   </View>
                 </View>
