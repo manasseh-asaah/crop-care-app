@@ -10,6 +10,14 @@ import { useTheme } from '@/core/theme/useTheme';
 import { DrawerProvider } from '@/features/drawer/DrawerContext';
 import { FoldDrawer } from '@/features/drawer/FoldDrawer';
 
+// A tab is a quarter of the screen. Rather than let a long label wrap into the
+// icon or be clipped mid-word, keep the first word, which in both English and
+// Twi is the part that identifies the tab.
+function label(full: string) {
+  const first = full.trim().split(/\s+/)[0];
+  return first.length > 12 ? `${first.slice(0, 11)}…` : first;
+}
+
 function TabIcon({ Icon, color, focused }: { Icon: LucideIcon; color: string; focused: boolean }) {
   const reduced = useReducedMotion();
   const v = useRef(new Animated.Value(focused ? 1 : 0)).current;
@@ -51,13 +59,18 @@ export default function TabsLayout() {
               paddingTop: 8,
               paddingBottom: insets.bottom + 6,
             },
+            // Twi tab labels run long ("Insights" becomes "Nhumu a Wɔde Di
+            // Dwuma"), so a label is allowed one line and is clipped rather
+            // than wrapping into the icon above it.
             tabBarLabelStyle: { fontSize: 11, fontFamily: 'Inter_500Medium' },
+            tabBarLabelPosition: 'below-icon',
+            tabBarItemStyle: { paddingHorizontal: 2 },
           }}
         >
-          <Tabs.Screen name="home" options={{ title: tr('tabs.home'), tabBarIcon: ({ color, focused }) => <TabIcon Icon={House} color={color} focused={focused} /> }} />
-          <Tabs.Screen name="scan" options={{ title: tr('tabs.scan'), tabBarStyle: { display: 'none' }, tabBarIcon: ({ color, focused }) => <TabIcon Icon={ScanLine} color={color} focused={focused} /> }} />
-          <Tabs.Screen name="insights" options={{ title: tr('tabs.insights'), tabBarIcon: ({ color, focused }) => <TabIcon Icon={BarChart3} color={color} focused={focused} /> }} />
-          <Tabs.Screen name="history" options={{ title: tr('tabs.history'), tabBarIcon: ({ color, focused }) => <TabIcon Icon={Clock} color={color} focused={focused} /> }} />
+          <Tabs.Screen name="home" options={{ title: tr('tabs.home'), tabBarLabel: label(tr('tabs.home')), tabBarIcon: ({ color, focused }) => <TabIcon Icon={House} color={color} focused={focused} /> }} />
+          <Tabs.Screen name="scan" options={{ title: tr('tabs.scan'), tabBarLabel: label(tr('tabs.scan')), tabBarStyle: { display: 'none' }, tabBarIcon: ({ color, focused }) => <TabIcon Icon={ScanLine} color={color} focused={focused} /> }} />
+          <Tabs.Screen name="insights" options={{ title: tr('tabs.insights'), tabBarLabel: label(tr('tabs.insights')), tabBarIcon: ({ color, focused }) => <TabIcon Icon={BarChart3} color={color} focused={focused} /> }} />
+          <Tabs.Screen name="history" options={{ title: tr('tabs.history'), tabBarLabel: label(tr('tabs.history')), tabBarIcon: ({ color, focused }) => <TabIcon Icon={Clock} color={color} focused={focused} /> }} />
         </Tabs>
       </FoldDrawer>
     </DrawerProvider>

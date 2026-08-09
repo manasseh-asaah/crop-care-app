@@ -202,8 +202,10 @@ export default function Home() {
                     <ScanLine size={24} color="#FFFFFF" />
                   </View>
                   <View>
-                    <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 18 }}>{tx('home.scanLeaf')}</Text>
-                    <Text style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>{tx('home.diagnoseSeconds')}</Text>
+                    <Text numberOfLines={2} style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 18 }}>{tx('home.scanLeaf')}</Text>
+                    {/* "Diagnose in seconds" is 39 characters in Twi, so this
+                        clips rather than pushing the card out of shape. */}
+                    <Text numberOfLines={2} style={{ color: 'rgba(255,255,255,0.85)', fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 2 }}>{tx('home.diagnoseSeconds')}</Text>
                   </View>
                 </LinearGradient>
               </PressableScale>
@@ -349,11 +351,21 @@ export default function Home() {
     </View>
   );
 
+  // Twi labels run two to three times longer than the English ("Scans today"
+  // becomes "Scan ahorow a ɛwɔ hɔ nnɛ"), so the label wraps to two lines and
+  // shrinks rather than overflowing its third of the row.
   function Stat({ label, value }: { label: string; value: string }) {
     return (
-      <View style={{ flex: 1, alignItems: 'center' }}>
+      <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
         <Text style={{ color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20 }}>{value}</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{label}</Text>
+        <Text
+          numberOfLines={2}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={{ color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2, textAlign: 'center' }}
+        >
+          {label}
+        </Text>
       </View>
     );
   }
@@ -373,8 +385,8 @@ export default function Home() {
 
   function MiniAction({ title, onPress }: { title: string; onPress: () => void }) {
     return (
-      <PressableScale onPress={onPress} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', minHeight: 70 }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
+      <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={{ flex: 1, backgroundColor: c.surface, borderRadius: 18, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', minHeight: 70, paddingHorizontal: 10, paddingVertical: 8 }}>
+        <Text numberOfLines={2} style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15, textAlign: 'center' }}>{title}</Text>
       </PressableScale>
     );
   }
