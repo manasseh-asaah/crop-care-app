@@ -2,7 +2,7 @@
   "tabs": {
     "home": "Fie",
     "scan": "Scan",
-    "insights": "Nhumu a Wɔde Di Dwuma",
+    "insights": "Nhumu ahorow",
     "history": "Abakɔsɛm"
   },
   "common": {
@@ -15,7 +15,7 @@
   },
   "severity": {
     "high": "Ɛkorɔn",
-    "moderate": "deɛ ɛyɛ mmerɛ",
+    "moderate": "Kakra",
     "good": "Papa"
   },
   "startup": {
@@ -74,7 +74,7 @@
     },
     "stats": {
       "health": "Akwahosan",
-      "scansToday": "Scan ahorow a ɛwɔ hɔ nnɛ",
+      "scansToday": "Scan ahorow nnɛ",
       "alerts": "Kɔkɔbɔ ahorow"
     },
     "floraTip": "FLORA’S TIP na ɛwɔ hɔ",
@@ -87,18 +87,18 @@
     "scanLeaf": "Scan ahaban",
     "diagnoseSeconds": "Nhwehwɛmu a wɔyɛ wɔ sikɔne kakraa bi mu",
     "history": "Abakɔsɛm",
-    "insights": "Nhumu a Wɔde Di Dwuma",
+    "insights": "Nhumu ahorow",
     "recentDetections": "Nneɛma a wɔahu nnansa yi",
     "recentEmpty": "Nhwehwɛmu biara nni hɔ a ɛkyerɛ sɛ wubefi ase ahwehwɛ ahaban bi mu.",
     "recentEmptyCrop": "Nhwehwɛmu biara nni hɔ a wɔde hwehwɛ nnɔbae yi mu de besi nnɛ."
   },
   "crops": {
     "all": "Ne nyinaa",
-    "cashew": "Cashew na ɔkyerɛwee",
-    "cassava": "Cassava na ɔkyerɛwee",
-    "maize": "Didifudepɛ",
-    "tomato": "Tomato a wɔde yɛ nneɛma",
-    "cocoa": "Kokoa"
+    "cashew": "Cashew",
+    "cassava": "Cassava",
+    "maize": "Atoko",
+    "tomato": "Ntoosi",
+    "cocoa": "Kokoo"
   },
   "scan": {
     "permissionTitle": "Camera kwan a wɔfa so kɔ hɔ",
@@ -123,15 +123,15 @@
     "healthyCrops": "Akwahosan ho nhwehwɛmu",
     "atRisk": "Yareɛ a yɛahunu",
     "diseaseTrends": "Nneɛma a ɛrekɔ so wɔ nyarewa mu",
-    "cases": "{{count} nsɛm a ɛfa ho",
+    "cases": "{{count}} nsɛm a ɛfa ho",
     "recommendedActions": "Nneyɛe a wɔkamfo kyerɛ",
     "empty": "Ɛnnya mmaa scan biara wɔ saa bere yi mu. hwɛ nhahan kakraa bi na w'afuw mu nhumu bɛkyekyere wɔ ha",
     "noDisease": "Yadeɛ biara nni hɔ a wɔhunuu no saa berɛ yi mu",
     "actions": {
-      "trendUpTitle": "Hwɛ wo {{nnɔbae}} .",
-      "trendUpBody": "{din}} rekɔ soro: {{count} nsɛm a ɛkɔ so wɔ saa bere yi mu.",
-      "monitorTitle": "Ma w'ani nkɔ {{nnɔbae}} so.",
-      "monitorBody": "{ din}} yɛ wo haw a wɔahu sen biara: {{count} nsɛm.",
+      "trendUpTitle": "Hwɛ wo {{crop}}",
+      "trendUpBody": "{{name}} rekɔ soro: {{count}} nsɛm a ɛkɔ so wɔ saa bere yi mu.",
+      "monitorTitle": "Ma w'ani nkɔ {{crop}} so.",
+      "monitorBody": "{{name}} yɛ wo haw a wɔahu sen biara: {{count}} nsɛm.",
       "humidityTitle": "Ɛnnɛ, ɛhɔ yɛ nwini kɛse",
       "humidityBody": "Aseresɛm mu nyarewa trɛw ntɛmntɛm wɔ wim tebea a ɛyɛ nwini mu. Hwɛ w'ahaban no yiye wɔ w'afuw mu nantew a edi hɔ no mu."
     }
@@ -267,10 +267,10 @@
   "alerts": {
     "title": "Kɔkɔbɔ ahorow",
     "empty": "Nneɛma a ɛyɛ komm nyinaa. Asiane biara nni w’afuw no mu seesei ara — kɔ so ara hwehwɛ w'anim.",
-    "humidityTitle": "Nwini a ɛyɛ nwini kɛse ({{aseresɛm}}%)",
+    "humidityTitle": "Nwini kɛse ({{humidity}}%)",
     "humidityBody": "Aseresɛm mu nyarewa trɛw ntɛmntɛm wɔ wim tebea a ɛyɛ nwini mu. Hwɛ w'ahaban no yiye nnɛ.",
-    "trendTitle": "{ din}} resɔre",
-    "trendBody": "Nsɛm pii wɔ wo {{crop}} dapɛn yi: {{count} scans a wohuu no."
+    "trendTitle": "{{name}} resɔre",
+    "trendBody": "Nsɛm pii wɔ wo {{crop}} dapɛn yi: {{count}} scans a wohuu no."
   },
   "help": {
     "title": "Mmoa & mmoa",
