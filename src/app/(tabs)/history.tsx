@@ -182,8 +182,16 @@ export default function History() {
               <ListRow
                 leading={<ScanThumb uri={item.scan.imageUri} crop={item.sum.crop} size={44} />}
                 label={tx(item.sum.nameKey, { defaultValue: item.sum.name })}
-                subtitle={`${tx(item.sum.cropKey, { defaultValue: item.sum.crop })} · ${timeLabel(item.scan.createdAt)}`}
-                trailing={<Pill label={tx(`severity.${item.sum.severity}`)} tone={item.sum.severity} />}
+                subtitle={
+                  item.sum.identified
+                    ? `${tx(item.sum.cropKey, { defaultValue: item.sum.crop })} · ${timeLabel(item.scan.createdAt)}`
+                    : timeLabel(item.scan.createdAt)
+                }
+                trailing={
+                  item.sum.identified ? (
+                    <Pill label={tx(`severity.${item.sum.severity}`)} tone={item.sum.severity} />
+                  ) : undefined
+                }
                 onPress={() => router.push(`/disease/${item.scan.id}`)}
               />
             </View>

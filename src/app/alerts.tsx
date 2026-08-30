@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, TrendingUp } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppStore } from '@/core/store/appStore';
 import { severityColors, type Severity } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import { Button, Card, EmptyState, Pill, StackHeader, Stagger, Text } from '@/core/ui';
@@ -18,6 +20,15 @@ export default function Alerts() {
   const { t: tx } = useTranslation();
   const { data, isPending } = useFarmAlerts();
   const alerts = data ?? [];
+  const markAlertsSeen = useAppStore((s) => s.markAlertsSeen);
+
+  // Opening the list is reading it. Storing exactly what is on screen also
+  // forgets ids that have since expired, so a risk that lifts and returns
+  // later counts as new again.
+  useEffect(() => {
+    if (!data) return;
+    markAlertsSeen(data.map((a) => a.id));
+  }, [data, markAlertsSeen]);
 
   // Title, body and severity for each kind of alert.
   function present(a: FarmAlertItem): { title: string; body: string; severity: Severity } {

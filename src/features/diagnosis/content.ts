@@ -81,13 +81,36 @@ export interface ScanSummary {
   severity: Severity;
   confidence: number;
   createdAt: string;
+  /**
+   * False when the model returned nothing to name — a rejected photo or a
+   * failed run. `crop`, `severity` and `confidence` say nothing in that case
+   * and must not be rendered: a failed scan is not a moderate diagnosis.
+   */
+  identified: boolean;
 }
 
 // Compact display fields for a scan list row.
 export function summarize(scan: Scan): ScanSummary {
   const d = scan.result.detections[0];
-  const crop = d?.crop ?? 'Crop';
-  const content = contentFor(crop, d?.disease ?? '');
+  if (!d) {
+    // A rejected or errored scan is still a row in the farmer's history, and it
+    // has to say what it is. Left to the KB lookup it came back with an empty
+    // name and a "Moderate" badge, which read as a diagnosis that had simply
+    // lost its title.
+    return {
+      id: scan.id,
+      crop: '',
+      cropKey: '',
+      name: 'Not recognized',
+      nameKey: 'disease.rejectedTitle',
+      severity: 'moderate',
+      confidence: 0,
+      createdAt: scan.createdAt,
+      identified: false,
+    };
+  }
+  const crop = d.crop;
+  const content = contentFor(crop, d.disease);
   return {
     id: scan.id,
     crop,
@@ -95,7 +118,8 @@ export function summarize(scan: Scan): ScanSummary {
     name: content.name,
     nameKey: content.nameKey,
     severity: SEVERITY_BADGE[content.severity],
-    confidence: Math.round((d?.confidence ?? 0) * 100),
+    confidence: Math.round((d.confidence ?? 0) * 100),
     createdAt: scan.createdAt,
+    identified: true,
   };
 }

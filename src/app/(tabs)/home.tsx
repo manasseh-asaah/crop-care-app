@@ -272,8 +272,16 @@ export default function Home() {
                     key={scan.id}
                     leading={<ScanThumb uri={scan.imageUri} crop={sum.crop} size={44} />}
                     label={tx(sum.nameKey, { defaultValue: sum.name })}
-                    subtitle={`${tx(sum.cropKey, { defaultValue: sum.crop })} · ${timeLabel(scan.createdAt)}`}
-                    trailing={<Pill label={tx(`severity.${sum.severity}`)} tone={sum.severity} />}
+                    subtitle={
+                      sum.identified
+                        ? `${tx(sum.cropKey, { defaultValue: sum.crop })} · ${timeLabel(scan.createdAt)}`
+                        : timeLabel(scan.createdAt)
+                    }
+                    trailing={
+                      sum.identified ? (
+                        <Pill label={tx(`severity.${sum.severity}`)} tone={sum.severity} />
+                      ) : undefined
+                    }
                     onPress={() => router.push(`/disease/${scan.id}`)}
                   />
                 ))}
