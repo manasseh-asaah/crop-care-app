@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme/useTheme';
 import { isAuthError, type AuthErrorCode } from '@/services/auth/AuthError';
+import { passwordMessageKeys } from '@/services/auth/passwordMessage';
 import { Button, FloraMascot, PressableScale, StackHeader, Text, TextField } from '@/core/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 
@@ -76,7 +77,13 @@ export default function SignIn() {
       if (isAuthError(e) && e.code === 'confirm-email') {
         setNotice(tx('auth.confirmEmailSent'));
       } else if (isAuthError(e)) {
-        setError(tx(ERROR_KEY[e.code]));
+        setError(
+          e.code === 'weak-password'
+            ? passwordMessageKeys(e)
+                .map((p) => tx(p.key, p.params))
+                .join(' ')
+            : tx(ERROR_KEY[e.code]),
+        );
         setTakenEmail(e.code === 'email-taken' && mode === 'signUp');
       } else {
         setError(tx(mode === 'resetVerify' ? 'auth.invalidCode' : 'auth.error'));
@@ -98,8 +105,8 @@ export default function SignIn() {
   async function submit() {
     const mail = requireEmail();
     if (!mail) return;
-    if (password.length < 6) {
-      setError(tx('auth.weakPassword'));
+    if (password.length === 0) {
+      setError(tx('auth.passwordEmpty'));
       return;
     }
     await run(async () => {
@@ -131,8 +138,8 @@ export default function SignIn() {
   }
 
   async function submitNewPassword() {
-    if (password.length < 6) {
-      setError(tx('auth.weakPassword'));
+    if (password.length === 0) {
+      setError(tx('auth.passwordEmpty'));
       return;
     }
     await run(async () => {

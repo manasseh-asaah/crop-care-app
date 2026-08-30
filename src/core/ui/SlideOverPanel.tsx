@@ -22,7 +22,7 @@ import Animated, {
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../theme/useTheme';
 
-const WIDTH_FRACTION = 0.78;
+const WIDTH_FRACTION = 0.9;
 const OPEN_MS = 220;
 const CLOSE_MS = 180;
 // Past this much of the panel, or fast enough, the swipe means "go away".

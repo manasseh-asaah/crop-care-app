@@ -194,7 +194,7 @@
     "toggleToSignIn": "Already have an account? Sign in",
     "continueGuest": "Continue as guest",
     "invalidEmail": "Enter a valid email address.",
-    "weakPassword": "Password must be at least 6 characters.",
+    "weakPassword": "That password does not meet the requirements.",
     "error": "Something went wrong. Check your details and try again.",
     "forgot": "Forgot password?",
     "resetTitle": "Reset your password",
@@ -216,7 +216,12 @@
     "signupsDisabled": "New accounts are turned off right now. You can keep using the app as a guest.",
     "tooMany": "Too many tries. Wait a few minutes and try again.",
     "offline": "No connection. Your scans are safe on this phone — sign up when you are back online.",
-    "notConfigured": "Accounts are not set up in this build. You can keep using the app as a guest."
+    "notConfigured": "Accounts are not set up in this build. You can keep using the app as a guest.",
+    "passwordEmpty": "Enter a password.",
+    "passwordTooShort": "Use at least {{count}} characters.",
+    "passwordTooShortUnknown": "That password is too short.",
+    "passwordNeedsVariety": "Add a mix of upper and lower case letters, a number and a symbol.",
+    "passwordBreached": "That password has turned up in a data breach. Pick a different one."
   },
   "languages": {
     "en": "English",

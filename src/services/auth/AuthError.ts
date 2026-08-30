@@ -18,16 +18,34 @@ export type AuthErrorCode =
   | 'offline'
   | 'unknown';
 
+/**
+ * Why a password was rejected. The rules live in the project's settings, not in
+ * this app, so the app must never state one of its own: a minimum length is not
+ * the same requirement as needing a symbol, and telling someone to lengthen a
+ * password that was already long enough sends them in circles.
+ */
+export type WeakPasswordReason = 'length' | 'characters' | 'pwned';
+
 export class AuthError extends Error {
   readonly code: AuthErrorCode;
   /** The provider's own wording, kept for crash reports — never shown as-is. */
   readonly detail?: string;
+  /** Set for 'weak-password': which rules the password actually broke. */
+  readonly reasons?: WeakPasswordReason[];
+  /** The minimum the server asked for, when it says so in the message. */
+  readonly minLength?: number;
 
-  constructor(code: AuthErrorCode, detail?: string) {
+  constructor(
+    code: AuthErrorCode,
+    detail?: string,
+    extra?: { reasons?: WeakPasswordReason[]; minLength?: number },
+  ) {
     super(code);
     this.name = 'AuthError';
     this.code = code;
     this.detail = detail;
+    this.reasons = extra?.reasons;
+    this.minLength = extra?.minLength;
   }
 }
 

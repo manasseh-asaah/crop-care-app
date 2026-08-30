@@ -5,13 +5,26 @@
 // changed between releases, and falling back to 'unknown' would put the app
 // right back to a single unhelpful message.
 
-import { AuthError, type AuthErrorCode } from '../AuthError';
+import { AuthError, type AuthErrorCode, type WeakPasswordReason } from '../AuthError';
 
 interface SupabaseAuthErrorish {
   code?: string;
   status?: number;
   message?: string;
   name?: string;
+  // Set on AuthWeakPasswordError: which rules the password broke.
+  reasons?: WeakPasswordReason[];
+}
+
+// Supabase states the configured minimum in its own wording ("Password should
+// be at least 8 characters"). Reading it back beats this app inventing a number
+// that belongs to the project's settings.
+function weakPassword(err: SupabaseAuthErrorish): AuthError {
+  const min = err.message?.match(/at least (\d+)/);
+  return new AuthError('weak-password', err.message, {
+    reasons: err.reasons?.length ? err.reasons : undefined,
+    minLength: min ? Number(min[1]) : undefined,
+  });
 }
 
 const BY_CODE: Record<string, AuthErrorCode> = {
@@ -34,6 +47,7 @@ export function toAuthError(e: unknown): AuthError {
   const detail = err.message;
   const text = (detail ?? '').toLowerCase();
 
+  if (err.code === 'weak_password' || err.reasons?.length) return weakPassword(err);
   if (err.code && BY_CODE[err.code]) return new AuthError(BY_CODE[err.code], detail);
 
   // No connection at all. supabase-js surfaces this as a retryable fetch error.
@@ -47,7 +61,7 @@ export function toAuthError(e: unknown): AuthError {
     return new AuthError('email-taken', detail);
   }
   if (text.includes('password') && (text.includes('short') || text.includes('least') || text.includes('weak'))) {
-    return new AuthError('weak-password', detail);
+    return weakPassword(err);
   }
   if (text.includes('invalid login') || text.includes('invalid credentials')) {
     return new AuthError('invalid-credentials', detail);

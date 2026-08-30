@@ -46,3 +46,32 @@ describe('toAuthError', () => {
     expect(toAuthError(undefined).code).toBe('unknown');
   });
 });
+
+describe('weak passwords', () => {
+  it('keeps the reasons the server gave', () => {
+    const e = toAuthError({ code: 'weak_password', message: 'Password is too weak', reasons: ['characters'] });
+    expect(e.code).toBe('weak-password');
+    expect(e.reasons).toEqual(['characters']);
+  });
+
+  it('reads the minimum out of the server wording rather than inventing one', () => {
+    // The rule lives in the project's settings; six is not this app's to assert.
+    const e = toAuthError({ code: 'weak_password', message: 'Password should be at least 10 characters' });
+    expect(e.minLength).toBe(10);
+  });
+
+  it('leaves the minimum unset when the server does not name one', () => {
+    const e = toAuthError({ code: 'weak_password', message: 'Password is too weak', reasons: ['characters'] });
+    expect(e.minLength).toBeUndefined();
+  });
+
+  it('still maps a weak password reported only as text', () => {
+    const e = toAuthError({ message: 'Password should be at least 8 characters' });
+    expect(e.code).toBe('weak-password');
+    expect(e.minLength).toBe(8);
+  });
+
+  it('treats reasons alone as a weak password, whatever the code says', () => {
+    expect(toAuthError({ reasons: ['pwned'] }).code).toBe('weak-password');
+  });
+});
