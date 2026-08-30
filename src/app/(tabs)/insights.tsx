@@ -52,8 +52,9 @@ export default function Insights() {
   const data = useMemo(() => computeInsights(scans, PERIOD_DAYS[period]), [scans, period]);
   const highHumidity = (weather.data?.humidity ?? 0) >= 80;
   const actions = useMemo(() => deriveActions(data, highHumidity), [data, highHumidity]);
-  // Screen gutters on both sides, then the card's own padding on both sides.
-  const chartWidth = width - t.spacing.gutter * 2 - t.spacing.lg * 2;
+  // The plot runs edge to edge inside its card, so it is only the screen
+  // gutters that come off.
+  const chartWidth = width - t.spacing.gutter * 2;
 
   function delta(value: number, goodWhenNegative = false) {
     const good = goodWhenNegative ? value <= 0 : value >= 0;
@@ -101,18 +102,18 @@ export default function Insights() {
                 score answers "how am I doing", the shape under it answers
                 "and which way is it going". */}
             <Stagger delay={0}>
-              <Card style={{ gap: t.spacing.sm }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text variant="label" tone="muted">
-                    {tx('insights.healthScore')}
-                  </Text>
-                  {data.healthScoreDelta != null && delta(data.healthScoreDelta)}
+              <Card style={{ paddingHorizontal: 0, paddingBottom: t.spacing.md, gap: t.spacing.sm }}>
+                <View style={{ paddingHorizontal: t.spacing.lg, gap: t.spacing.xs }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text variant="label" tone="muted">
+                      {tx('insights.healthScore')}
+                    </Text>
+                    {data.healthScoreDelta != null && delta(data.healthScoreDelta)}
+                  </View>
+                  {/* The one display-size number in the app: this is the figure
+                      the whole screen exists to answer. */}
+                  <Text variant="display">{data.healthScore != null ? `${data.healthScore}%` : '—'}</Text>
                 </View>
-                {/* The one display-size number in the app: this is the figure
-                    the whole screen exists to answer. */}
-                <Text variant="display">
-                  {data.healthScore != null ? `${data.healthScore}%` : '—'}
-                </Text>
                 <HealthTrendChart series={data.series} width={chartWidth} />
               </Card>
             </Stagger>

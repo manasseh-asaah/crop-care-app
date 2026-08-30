@@ -1,18 +1,21 @@
 // Where to walk this morning: the share of each crop's scans that found a
 // problem, worst first.
 //
-// One chromatic fill on a neutral track — the same reason the trend chart uses
-// one hue. The count beside every bar carries the value in words as well as
-// length, so an empty bar reads as "nothing found" rather than "no data".
+// One chromatic fill on a track that is a lighter step of the same colour, for
+// the same reason the trend chart uses one hue — healthy-green against
+// diseased-red is unreadable for roughly one man in twelve. The count sits
+// beside every bar, so an empty track reads as "nothing found" rather than as
+// missing data, and the glyph gives a farmer who reads little something to
+// recognise the row by.
 
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme/useTheme';
-import { Text } from '@/core/ui';
+import { CropIcon, Text } from '@/core/ui';
 import type { CropRow } from '@/features/insights/stats';
 
-const TRACK_H = 10;
+const TRACK_H = 12;
 
 export function CropHealthBars({ rows }: { rows: CropRow[] }) {
   const t = useTheme();
@@ -20,7 +23,7 @@ export function CropHealthBars({ rows }: { rows: CropRow[] }) {
   const { t: tx } = useTranslation();
 
   return (
-    <View style={{ gap: t.spacing.md }}>
+    <View style={{ gap: t.spacing.lg }}>
       {rows.map((r) => {
         const label = tx(r.cropKey, { defaultValue: r.crop });
         const clean = r.diseased === 0;
@@ -33,45 +36,51 @@ export function CropHealthBars({ rows }: { rows: CropRow[] }) {
               diseased: r.diseased,
               assessed: r.assessed,
             })}
-            style={{ gap: t.spacing.xs }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: t.spacing.sm }}>
-              <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
-                {label}
-              </Text>
-              <Text variant="caption" tone="muted" tabular>
-                {tx('insights.cropFound', { diseased: r.diseased, assessed: r.assessed })}
-              </Text>
-            </View>
+            <CropIcon crop={r.crop} size={40} />
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+            <View style={{ flex: 1, gap: t.spacing.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: t.spacing.sm }}>
+                <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+                  {label}
+                </Text>
+                <Text variant="caption" tone="muted" tabular>
+                  {tx('insights.cropFound', { diseased: r.diseased, assessed: r.assessed })}
+                </Text>
+              </View>
+
+              {/* The track is a lighter step of the fill's own colour, so the
+                  whole bar reads as one scale rather than a fill sitting on
+                  unrelated grey. */}
               <View
                 style={{
-                  flex: 1,
                   height: TRACK_H,
-                  borderRadius: t.radius.pill,
-                  backgroundColor: c.surfaceAlt,
+                  borderRadius: t.radius.control,
+                  backgroundColor: clean ? c.successBg : c.dangerBg,
                   overflow: 'hidden',
                 }}
               >
                 {!clean && (
                   <View
                     style={{
-                      // A single diseased scan still has to be visible, so the
-                      // fill never rounds below a readable stub.
-                      width: `${Math.max(6, r.share)}%`,
+                      // Square where it grows from, rounded at the data end: the
+                      // bar reads as a measurement off the axis, not a pill.
+                      width: `${Math.max(4, r.share)}%`,
                       height: TRACK_H,
-                      borderRadius: t.radius.pill,
+                      borderTopRightRadius: t.radius.control,
+                      borderBottomRightRadius: t.radius.control,
                       backgroundColor: c.danger,
                     }}
                   />
                 )}
               </View>
-              <View style={{ width: 44, alignItems: 'flex-end' }}>
-                <Text variant="caption" color={clean ? c.successFg : c.dangerFg} tabular>
-                  {clean ? tx('insights.cropClean') : `${r.share}%`}
-                </Text>
-              </View>
+            </View>
+
+            <View style={{ width: 46, alignItems: 'flex-end' }}>
+              <Text variant="label" color={clean ? c.successFg : c.dangerFg} tabular>
+                {clean ? tx('insights.cropClean') : `${r.share}%`}
+              </Text>
             </View>
           </View>
         );

@@ -4,19 +4,30 @@
 // separates by ΔE 5 under deuteranopia, well under the ΔE 8 needed to tell two
 // marks apart, so roughly one man in twelve would read the chart as one colour.
 // Health is a share, so it plots as a share and colour carries nothing.
+//
+// Under the curve is a band of how many leaves were actually looked at in each
+// period. It is the same farm's data in a separate band, not a second scale on
+// the same axis — and it answers the question the score alone cannot: whether
+// 100% came from twenty scans or from one lucky leaf.
 
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/core/theme/useTheme';
 import { Text } from '@/core/ui';
+import { closedPath, smoothPath, type Pt } from '@/features/insights/smoothPath';
 import type { SeriesPoint } from '@/features/insights/stats';
 
-const HEIGHT = 132;
-const PAD_TOP = 12;
-const PAD_BOTTOM = 10;
-const DOT = 4.5;
+const PLOT_H = 116;
+const BAND_H = 26;
+const BAND_GAP = 10;
+const PAD_TOP = 14;
+// Room for the endpoint's halo and for half a volume column at either end,
+// so the first and last marks are not sliced off by the edge of the plot.
+const PAD_X = 12;
+const HEIGHT = PAD_TOP + PLOT_H + BAND_GAP + BAND_H;
+const BASELINE = PAD_TOP + PLOT_H;
 
 interface Props {
   series: SeriesPoint[];
@@ -33,31 +44,38 @@ export function HealthTrendChart({ series, width }: Props) {
   const c = t.colors;
   const { t: tx } = useTranslation();
 
-  const plotH = HEIGHT - PAD_TOP - PAD_BOTTOM;
   // Buckets keep their real position on the axis even when they scored nothing,
   // so a fortnight's silence looks like a gap rather than a steady week.
-  const step = series.length > 1 ? width / (series.length - 1) : 0;
-  const points = series
-    .map((p, i) => ({ ...p, x: i * step, y: PAD_TOP + plotH * (1 - (p.score ?? 0) / 100) }))
+  const plotW = Math.max(0, width - PAD_X * 2);
+  const step = series.length > 1 ? plotW / (series.length - 1) : 0;
+  const xAt = (i: number) => PAD_X + i * step;
+  const scored: (SeriesPoint & Pt)[] = series
+    .map((p, i) => ({ ...p, x: xAt(i), y: PAD_TOP + PLOT_H * (1 - (p.score ?? 0) / 100) }))
     .filter((p) => p.score != null);
 
-  const scored = series.filter((p) => p.score != null);
   const assessed = series.reduce((n, p) => n + p.assessed, 0);
 
   if (scored.length === 0) {
     return (
-      <Text variant="label" tone="muted" center style={{ paddingVertical: t.spacing.xl }}>
+      <Text
+        variant="label"
+        tone="muted"
+        center
+        style={{ paddingVertical: t.spacing.xl, paddingHorizontal: t.spacing.lg }}
+      >
         {tx('insights.notEnoughData')}
       </Text>
     );
   }
 
-  const last = points[points.length - 1];
-  const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const area =
-    points.length > 1
-      ? `${line} L${last.x.toFixed(1)},${HEIGHT - PAD_BOTTOM} L${points[0].x.toFixed(1)},${HEIGHT - PAD_BOTTOM} Z`
-      : null;
+  const last = scored[scored.length - 1];
+  const line = smoothPath(scored);
+  const area = closedPath(scored, BASELINE);
+
+  // Columns are read against the busiest period, so the shape shows effort
+  // rather than an absolute count nobody has a reference for.
+  const busiest = Math.max(...series.map((p) => p.assessed), 1);
+  const colW = Math.max(3, Math.min(14, step * 0.42));
 
   const summary = tx('insights.a11yTrend', {
     count: assessed,
@@ -68,29 +86,66 @@ export function HealthTrendChart({ series, width }: Props) {
   return (
     <View accessible accessibilityLabel={summary}>
       <Svg width={width} height={HEIGHT}>
-        {/* Recessive scale anchors: the top is a perfect score, the base is zero. */}
-        <Line x1={0} y1={PAD_TOP} x2={width} y2={PAD_TOP} stroke={c.border} strokeWidth={1} />
-        <Line x1={0} y1={HEIGHT - PAD_BOTTOM} x2={width} y2={HEIGHT - PAD_BOTTOM} stroke={c.border} strokeWidth={1} />
+        <Defs>
+          {/* A wash that fades out before the baseline, so the curve carries the
+              weight and the fill only gives it a body. */}
+          <LinearGradient id="healthFade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={c.primary} stopOpacity={0.26} />
+            <Stop offset="1" stopColor={c.primary} stopOpacity={0.02} />
+          </LinearGradient>
+        </Defs>
 
-        {area && <Path d={area} fill={c.primary} opacity={0.12} />}
-        {points.length > 1 && (
-          <Path d={line} stroke={c.primary} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        )}
-        {points.map((p) => (
-          <Circle
-            key={p.startsAt}
-            cx={p.x}
-            cy={p.y}
-            r={DOT}
-            fill={c.primary}
-            // A ring in the card's own colour keeps touching marks apart.
-            stroke={c.surface}
-            strokeWidth={2}
-          />
+        {/* One recessive anchor at the halfway mark: enough to read height
+            against, without ruling the chart into a grid. */}
+        <Line
+          x1={0}
+          y1={PAD_TOP + PLOT_H / 2}
+          x2={width}
+          y2={PAD_TOP + PLOT_H / 2}
+          stroke={c.border}
+          strokeWidth={1}
+        />
+        <Line x1={0} y1={BASELINE} x2={width} y2={BASELINE} stroke={c.border} strokeWidth={1} />
+
+        {area && <Path d={area} fill="url(#healthFade)" />}
+        <Path d={line} stroke={c.primary} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Every reading is a dot; the latest one is the reading that matters,
+            so it gets a halo and a bigger mark. */}
+        {scored.slice(0, -1).map((p) => (
+          <Circle key={p.startsAt} cx={p.x} cy={p.y} r={4} fill={c.primary} stroke={c.surface} strokeWidth={2} />
         ))}
+        <Circle cx={last.x} cy={last.y} r={11} fill={c.primary} opacity={0.16} />
+        <Circle cx={last.x} cy={last.y} r={5.5} fill={c.primary} stroke={c.surface} strokeWidth={2} />
+
+        {/* How much was looked at, period by period. */}
+        {series.map((p, i) => {
+          const h = p.assessed === 0 ? 0 : Math.max(3, (p.assessed / busiest) * BAND_H);
+          if (h === 0) return null;
+          return (
+            <Rect
+              key={p.startsAt}
+              x={xAt(i) - colW / 2}
+              y={BASELINE + BAND_GAP + (BAND_H - h)}
+              width={colW}
+              height={h}
+              rx={2}
+              fill={c.primary}
+              opacity={0.22}
+            />
+          );
+        })}
       </Svg>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingHorizontal: t.spacing.lg,
+          paddingTop: t.spacing.xs,
+        }}
+      >
         <Text variant="caption" tone="faint">
           {shortDate(series[0].startsAt)}
         </Text>
