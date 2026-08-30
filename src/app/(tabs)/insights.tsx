@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, Droplets, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme/useTheme';
@@ -11,6 +11,8 @@ import type { Scan } from '@/core/types';
 import { Card, CropIcon, EmptyState, ListGroup, ListRow, Pill, Segmented, Stagger, Text } from '@/core/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useWeather } from '@/features/enrichment/useWeather';
+import { CropHealthBars } from '@/features/insights/CropHealthBars';
+import { HealthTrendChart } from '@/features/insights/HealthTrendChart';
 import { computeInsights, deriveActions } from '@/features/insights/stats';
 import { TabScreenHeader } from '@/features/navigation/TabScreenHeader';
 import { listScans } from '@/lib/db';
@@ -19,6 +21,7 @@ const PERIOD_DAYS = [7, 30, 90];
 
 export default function Insights() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const t = useTheme();
   const c = t.colors;
   const { t: tx } = useTranslation();
@@ -44,6 +47,8 @@ export default function Insights() {
   const data = useMemo(() => computeInsights(scans, PERIOD_DAYS[period]), [scans, period]);
   const highHumidity = (weather.data?.humidity ?? 0) >= 80;
   const actions = useMemo(() => deriveActions(data, highHumidity), [data, highHumidity]);
+  // Screen gutters on both sides, then the card's own padding on both sides.
+  const chartWidth = width - t.spacing.gutter * 2 - t.spacing.lg * 2;
 
   function delta(value: number, goodWhenNegative = false) {
     const good = goodWhenNegative ? value <= 0 : value >= 0;
@@ -83,19 +88,23 @@ export default function Insights() {
           <EmptyState body={tx('insights.empty')} expression="sleepy" />
         ) : (
           <>
+            {/* One number and its history are one thing, not two cards: the
+                score answers "how am I doing", the shape under it answers
+                "and which way is it going". */}
             <Stagger delay={0}>
-              <Card tone="success">
+              <Card style={{ gap: t.spacing.sm }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text variant="label" color={c.successFg}>
+                  <Text variant="label" tone="muted">
                     {tx('insights.healthScore')}
                   </Text>
                   {data.healthScoreDelta != null && delta(data.healthScoreDelta)}
                 </View>
                 {/* The one display-size number in the app: this is the figure
                     the whole screen exists to answer. */}
-                <Text variant="display" color={c.successFg} tabular style={{ marginTop: t.spacing.xs }}>
+                <Text variant="display">
                   {data.healthScore != null ? `${data.healthScore}%` : '—'}
                 </Text>
+                <HealthTrendChart series={data.series} width={chartWidth} />
               </Card>
             </Stagger>
 
@@ -103,7 +112,7 @@ export default function Insights() {
               <View style={{ flexDirection: 'row', gap: t.spacing.md }}>
                 <Card style={{ flex: 1 }}>
                   {data.healthyDelta != null && delta(data.healthyDelta)}
-                  <Text variant="title" tabular style={{ marginTop: t.spacing.xs }}>
+                  <Text variant="title" style={{ marginTop: t.spacing.xs }}>
                     {data.healthyCount}
                   </Text>
                   <Text variant="caption" tone="muted">
@@ -112,7 +121,7 @@ export default function Insights() {
                 </Card>
                 <Card style={{ flex: 1 }}>
                   {data.atRiskDelta != null && delta(data.atRiskDelta, true)}
-                  <Text variant="title" tabular style={{ marginTop: t.spacing.xs }}>
+                  <Text variant="title" style={{ marginTop: t.spacing.xs }}>
                     {data.atRiskCount}
                   </Text>
                   <Text variant="caption" tone="muted">
@@ -122,7 +131,14 @@ export default function Insights() {
               </View>
             </Stagger>
 
-            <Stagger delay={180}>
+            {data.byCrop.length > 0 && (
+              <Card style={{ gap: t.spacing.lg }}>
+                <Text variant="heading">{tx('insights.byCrop')}</Text>
+                <CropHealthBars rows={data.byCrop} />
+              </Card>
+            )}
+
+            <Stagger delay={250}>
               <View style={{ gap: t.spacing.md }}>
                 <Text variant="heading">{tx('insights.diseaseTrends')}</Text>
                 {data.trends.length === 0 ? (

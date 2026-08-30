@@ -22,6 +22,25 @@ export type InsightAction =
   | { type: 'trendUp'; crop: string; cropKey: string; name: string; nameKey: string; cases: number }
   | { type: 'monitor'; crop: string; cropKey: string; name: string; nameKey: string; cases: number };
 
+/** One point on the health trend: a time bucket and how it scored. */
+export interface SeriesPoint {
+  /** Bucket start, ISO. The screen formats it; the math stays locale-free. */
+  startsAt: string;
+  /** Healthy share of assessed scans in the bucket, or null when nothing was assessed. */
+  score: number | null;
+  assessed: number;
+}
+
+/** How one crop fared over the period. Sorted worst-first: that is where to act. */
+export interface CropRow {
+  crop: string;
+  cropKey: string; // i18n key under `crops.*`
+  assessed: number;
+  diseased: number;
+  /** Diseased share of assessed scans, 0-100. */
+  share: number;
+}
+
 export interface InsightsData {
   total: number; // scans in the period, incl. rejected
   healthScore: number | null; // 0-100, share of assessed scans that were healthy
@@ -31,6 +50,9 @@ export interface InsightsData {
   atRiskCount: number;
   atRiskDelta: number | null;
   trends: TrendRow[];
+  /** Oldest bucket first, so a chart can plot it left to right unmodified. */
+  series: SeriesPoint[];
+  byCrop: CropRow[];
 }
 
 interface DiseaseTally {
@@ -40,6 +62,14 @@ interface DiseaseTally {
   cropKey: string;
   cases: number;
   severity: Severity;
+}
+
+// Six to seven buckets across any period: enough shape to read a direction,
+// few enough to stay legible on a 360dp screen held at arm's length.
+export function bucketDaysFor(periodDays: number): number {
+  if (periodDays <= 7) return 1;
+  if (periodDays <= 30) return 5;
+  return 15;
 }
 
 interface WindowStats {
@@ -84,6 +114,43 @@ export function computeInsights(scans: Scan[], periodDays: number, now: Date = n
   const cur = statsFor(current);
   const prev = statsFor(previous);
 
+  // Health over time. A bucket nobody scanned in scores null rather than zero:
+  // "you did not look" and "you looked and found disease" are different facts,
+  // and drawing the first as the second would invent a bad week.
+  const bucketDays = bucketDaysFor(periodDays);
+  const bucketMs = bucketDays * 86400000;
+  const bucketCount = Math.ceil(periodDays / bucketDays);
+  const series: SeriesPoint[] = [];
+  for (let i = bucketCount - 1; i >= 0; i--) {
+    const end = now.getTime() - i * bucketMs;
+    const start = end - bucketMs;
+    const inBucket = current.filter((s) => {
+      const at = new Date(s.createdAt).getTime();
+      return at >= start && at < end;
+    });
+    const b = statsFor(inBucket);
+    series.push({
+      startsAt: new Date(start).toISOString(),
+      score: b.assessed > 0 ? Math.round((b.healthy / b.assessed) * 100) : null,
+      assessed: b.assessed,
+    });
+  }
+
+  // Per crop, worst first. This is the one view that says where to walk.
+  const cropMap = new Map<string, CropRow>();
+  for (const s of current) {
+    if (s.result.detections.length === 0) continue;
+    const sum = summarize(s);
+    const key = sum.crop.toLowerCase();
+    const row = cropMap.get(key) ?? { crop: sum.crop, cropKey: sum.cropKey, assessed: 0, diseased: 0, share: 0 };
+    row.assessed += 1;
+    if (sum.severity !== 'good') row.diseased += 1;
+    cropMap.set(key, row);
+  }
+  const byCrop = [...cropMap.values()]
+    .map((r) => ({ ...r, share: Math.round((r.diseased / r.assessed) * 100) }))
+    .sort((a, b) => b.share - a.share || b.assessed - a.assessed);
+
   const score = cur.assessed > 0 ? Math.round((cur.healthy / cur.assessed) * 100) : null;
   const prevScore = prev.assessed > 0 ? Math.round((prev.healthy / prev.assessed) * 100) : null;
 
@@ -110,6 +177,8 @@ export function computeInsights(scans: Scan[], periodDays: number, now: Date = n
     atRiskCount: cur.diseased,
     atRiskDelta: prev.assessed > 0 ? cur.diseased - prev.diseased : null,
     trends,
+    series,
+    byCrop,
   };
 }
 

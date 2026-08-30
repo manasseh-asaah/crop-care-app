@@ -136,7 +136,16 @@
       "monitorBody": "{{name}} was your most detected problem: {{count}} cases.",
       "humidityTitle": "High humidity today",
       "humidityBody": "Fungal diseases spread faster in humid weather. Check your leaves closely on your next farm walk."
-    }
+    },
+    "healthTrend": "Farm health over time",
+    "trendFrom": "From {{count}} scan",
+    "trendFrom_other": "From {{count}} scans",
+    "notEnoughData": "Scan a few leaves and your farm health will show up here.",
+    "byCrop": "Which crop needs you",
+    "cropFound": "{{diseased}} of {{assessed}} scans",
+    "cropClean": "Clear",
+    "a11yTrend": "Farm health since {{from}}, from {{count}} scans. Latest score {{score}} percent.",
+    "a11yCrop": "{{crop}}: disease found in {{diseased}} of {{assessed}} scans."
   },
   "history": {
     "title": "History",
