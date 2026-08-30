@@ -1,6 +1,7 @@
 // On-device diagnosis using the TFLite cascade driven by calibration.json.
 // Confidence is temperature-calibrated (logit/T then re-softmax) per calibration.json.
 
+import { Asset } from 'expo-asset';
 import { loadTensorflowModel, type TfliteModel } from 'react-native-fast-tflite';
 
 import type { DiagnosisResult, Detection } from '../../../core/types';
@@ -12,6 +13,39 @@ import { MODEL_REQUIRES, type Calibration } from '../models';
 import type { DiagnosisCapabilities, DiagnosisInput, DiagnosisService } from '../DiagnosisService';
 
 const calibration = calibrationRaw as unknown as Calibration;
+
+/**
+ * Resolve a bundled model to a URI the loader can actually read.
+ *
+ * react-native-fast-tflite hands whatever `Image.resolveAssetSource` returns
+ * straight to `java.net.URL(path).readBytes()`. In development that is Metro's
+ * http:// address and it works. In a release build the same call returns an
+ * Android resource name — the models are packaged as resources, with their
+ * names shortened to things like `res/1n.tflite` — and `URL("1n")` throws, so
+ * every model load fails and every scan reports that it could not read the
+ * photo. The photo was never the problem.
+ *
+ * expo-asset knows how to turn a bundled asset into a real file in both modes,
+ * so the loader is handed a file:// (or http:// in dev) URI that it can read.
+ */
+async function modelUri(key: string): Promise<string> {
+  const asset = Asset.fromModule(MODEL_REQUIRES[calibration.models[key].tflite_file]);
+  if (!asset.localUri) await asset.downloadAsync();
+  const uri = asset.localUri ?? asset.uri;
+  if (!uri) throw new Error(`model-asset-unresolved:${key}`);
+  return uri;
+}
+
+/** The cascade could not be loaded off the device at all. */
+export class ModelLoadError extends Error {
+  constructor(
+    readonly model: string,
+    readonly cause?: unknown,
+  ) {
+    super(`model-load-failed:${model}`);
+    this.name = 'ModelLoadError';
+  }
+}
 
 export class OnDeviceTFLiteAdapter implements DiagnosisService {
   readonly capabilities: DiagnosisCapabilities = {
@@ -25,7 +59,12 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
   private async model(key: string): Promise<TfliteModel> {
     let m = this.loaded.get(key);
     if (!m) {
-      m = await loadTensorflowModel(MODEL_REQUIRES[calibration.models[key].tflite_file], []);
+      try {
+        m = await loadTensorflowModel({ url: await modelUri(key) }, []);
+      } catch (e) {
+        crash.captureException(e, { where: 'loadModel', model: key });
+        throw new ModelLoadError(key, e);
+      }
       this.loaded.set(key, m);
     }
     return m;
@@ -85,7 +124,11 @@ export class OnDeviceTFLiteAdapter implements DiagnosisService {
       return { status: 'ok', detections: [detection], routerConfidence: r.confidence };
     } catch (e) {
       crash.captureException(e, { where: 'diagnose' });
-      return { status: 'error', detections: [], reason: 'inference-failed' };
+      // The screen tells the farmer to try another photo on 'inference-failed'.
+      // That is the wrong advice when the models never loaded: the photo was
+      // fine and retrying it will fail identically every time.
+      const reason = e instanceof ModelLoadError ? 'models-unavailable' : 'inference-failed';
+      return { status: 'error', detections: [], reason };
     }
   }
 }

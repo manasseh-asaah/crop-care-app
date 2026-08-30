@@ -112,7 +112,8 @@
     "analyzing": "Analyzing leaf…",
     "failed": "Couldn’t analyze that image. Try again.",
     "tooDark": "Too dark — turn on the flashlight or move into daylight.",
-    "tooBlurry": "Too blurry — hold steady and make sure the leaf is in focus."
+    "tooBlurry": "Too blurry — hold steady and make sure the leaf is in focus.",
+    "modelsUnavailable": "The app could not load its disease models. Close it fully and open it again — another photo will not help."
   },
   "insights": {
     "title": "Insights",

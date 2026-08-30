@@ -111,8 +111,10 @@ export default function Scan() {
       ]);
       if (result.status === 'error') {
         setScanning(false);
-        setErrorMsg(tx('scan.failed'));
-        getServices().analytics.track('scan_failed', { reason: 'result_error' });
+        // "Try again" is only honest when another photo could succeed.
+        const models = result.reason === 'models-unavailable';
+        setErrorMsg(tx(models ? 'scan.modelsUnavailable' : 'scan.failed'));
+        getServices().analytics.track('scan_failed', { reason: result.reason ?? 'result_error' });
         return;
       }
       const id = newId();
