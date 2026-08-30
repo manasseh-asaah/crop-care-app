@@ -1,32 +1,48 @@
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronUp, ClipboardCheck, HelpCircle, Share2, Sparkles, Trash2, Volume2, VolumeX, X } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
+  HelpCircle,
+  Share2,
+  Sparkles,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Animated, Easing, Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, Image, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/core/hooks/useReducedMotion';
 import { useAppStore } from '@/core/store/appStore';
+import { severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan, ScanFeedback, TreatmentPlan } from '@/core/types';
-import { CropIcon } from '@/core/ui/CropIcon';
-import { FloraMascot } from '@/core/ui/FloraMascot';
-import { PressableScale } from '@/core/ui/PressableScale';
-import { contentFor } from '@/features/diagnosis/content';
+import {
+  Button,
+  Card,
+  CropIcon,
+  EmptyState,
+  ListGroup,
+  ListRow,
+  Pill,
+  PressableScale,
+  StackHeader,
+  Text,
+} from '@/core/ui';
+import { contentFor, SEVERITY_BADGE } from '@/features/diagnosis/content';
 import { useWeather } from '@/features/enrichment/useWeather';
 import { deleteScan, getScanById } from '@/lib/db';
 import { deleteScanPhoto } from '@/lib/photos';
 import { getServices } from '@/services/registry';
-
-const HERO: Record<string, [string, string]> = {
-  High: ['#7F1D1D', '#DC2626'],
-  Moderate: ['#78350F', '#D97706'],
-  Good: ['#052E16', '#16A34A'],
-};
 
 const FEEDBACK_OPTIONS: { value: ScanFeedback; Icon: typeof Check }[] = [
   { value: 'correct', Icon: Check },
@@ -58,17 +74,12 @@ export default function DiseaseDetail() {
   const diseaseKey = detection?.disease;
   const confidenceRaw = detection?.confidence;
   const content = contentFor(crop, diseaseKey ?? '');
-  const info = {
-    ...content,
-    confidence: Math.round((detection?.confidence ?? 0) * 100),
-  };
-  const heroGradient = HERO[info.severity];
-  const healthy = info.severity === 'Good';
+  const info = { ...content, confidence: Math.round((detection?.confidence ?? 0) * 100) };
+  const severity = SEVERITY_BADGE[info.severity];
+  const sc = severityColors(severity, c);
+  const healthy = severity === 'good';
 
-  const uiOpacity = useRef(new Animated.Value(0)).current;
-  const [showUI, setShowUI] = useState(false);
   const conf = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     let active = true;
@@ -88,30 +99,23 @@ export default function DiseaseDetail() {
 
   useEffect(() => {
     if (scan === undefined) return; // still loading
-
-    Haptics.notificationAsync(healthy ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
-
+    Haptics.notificationAsync(
+      healthy ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning,
+    );
     if (reduced) {
-      setShowUI(true);
-      uiOpacity.setValue(1);
       conf.setValue(info.confidence);
       return;
     }
-
-    const tm = setTimeout(() => {
-      setShowUI(true);
-      Animated.timing(uiOpacity, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-    }, 400);
-
-    Animated.timing(conf, { toValue: info.confidence, duration: 900, delay: 250, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-    Animated.sequence([
-      Animated.delay(250),
-      Animated.spring(pulse, { toValue: 1.08, friction: 4, useNativeDriver: true }),
-      Animated.spring(pulse, { toValue: 1, friction: 5, useNativeDriver: true }),
-    ]).start();
-
-    return () => clearTimeout(tm);
-  }, [scan, conf, healthy, info.confidence, pulse, uiOpacity, reduced]);
+    // The bar fills once, as feedback that the number is a measurement rather
+    // than a label. Nothing else on this screen moves.
+    Animated.timing(conf, {
+      toValue: info.confidence,
+      duration: 700,
+      delay: 150,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [scan, conf, healthy, info.confidence, reduced]);
 
   useEffect(() => {
     if (!diseaseKey || confidenceRaw == null) return;
@@ -134,7 +138,11 @@ export default function DiseaseDetail() {
 
   useEffect(() => {
     if (!scan) return;
-    getServices().analytics.track('diagnosis_viewed', { crop, disease: diseaseKey ?? '', status: scan.result.status });
+    getServices().analytics.track('diagnosis_viewed', {
+      crop,
+      disease: diseaseKey ?? '',
+      status: scan.result.status,
+    });
   }, [scan, crop, diseaseKey]);
 
   const barWidth = conf.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] });
@@ -166,7 +174,10 @@ export default function DiseaseDetail() {
   }
 
   async function onShare() {
-    const lines = [tx('share.header'), `${crop}: ${info.name} (${info.confidence}% ${tx('disease.confidence').toLowerCase()})`];
+    const lines = [
+      tx('share.header'),
+      `${crop}: ${info.name} (${info.confidence}% ${tx('disease.confidence').toLowerCase()})`,
+    ];
     if (treatment) {
       lines.push('', treatment.summary, '', ...treatment.steps.map((s, i) => `${i + 1}. ${s}`));
     }
@@ -202,7 +213,12 @@ export default function DiseaseDetail() {
     Haptics.selectionAsync();
     getServices().analytics.track('feedback_submitted', { value });
     try {
-      await getServices().feedback.submit({ scanId: scan.id, result: scan.result, feedback: value, imageUri: scan.imageUri });
+      await getServices().feedback.submit({
+        scanId: scan.id,
+        result: scan.result,
+        feedback: value,
+        imageUri: scan.imageUri,
+      });
     } catch {
       // keep the local selection; persistence retries on the next tap
     }
@@ -210,263 +226,292 @@ export default function DiseaseDetail() {
 
   if (scan === undefined) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
         <ActivityIndicator color={c.primary} />
       </View>
     );
   }
 
-  // Not found, rejected ("Other"), or too-uncertain-to-name → no detection to show.
+  // Not found, rejected ("Other"), or too uncertain to name. This state gets the
+  // same care as a hit: being told plainly that the app does not know is what
+  // makes the times it does know worth believing.
   if (!scan || scan.result.detections.length === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tx('a11y.goBack')} style={{ position: 'absolute', top: insets.top + 8, left: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
-          <ArrowLeft size={22} color={c.text} />
-        </Pressable>
-        <FloraMascot size={110} expression="sleepy" />
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 22, marginTop: 20, textAlign: 'center' }}>{tx('disease.rejectedTitle')}</Text>
-        <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8, maxWidth: 300 }}>{tx('disease.rejectedBody')}</Text>
+        <StackHeader title={tx('disease.rejectedTitle')} onBack={() => router.back()} backLabel={tx('a11y.goBack')} />
+        <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: t.spacing.gutter }}>
+          <EmptyState body={tx('disease.rejectedBody')} expression="thinking" />
+        </View>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.surface }}>
-      <StatusBar style="light" />
-      <LinearGradient colors={heroGradient} style={{ height: 320, alignItems: 'center', justifyContent: 'center' }}>
-        {scan.imageUri && !imgError ? (
-          <>
-            {/* the farmer's own photo is the hero; scrim keeps the header icons legible */}
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={t.dark ? 'light' : 'dark'} />
+      <StackHeader
+        title={tx(info.nameKey, { defaultValue: info.name })}
+        onBack={() => router.back()}
+        backLabel={tx('a11y.goBack')}
+        trailing={
+          <View style={{ flexDirection: 'row', gap: t.spacing.xs }}>
+            <IconAction label={tx('a11y.readAloud')} onPress={onListen} active={speaking}>
+              {speaking ? <VolumeX size={20} color={c.primary} /> : <Volume2 size={20} color={c.textMuted} />}
+            </IconAction>
+            <IconAction label={tx('a11y.shareDiagnosis')} onPress={onShare}>
+              <Share2 size={20} color={c.textMuted} />
+            </IconAction>
+            <IconAction label={tx('a11y.deleteScan')} onPress={onDelete}>
+              <Trash2 size={20} color={c.textMuted} />
+            </IconAction>
+          </View>
+        }
+      />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: t.spacing.gutter,
+          paddingBottom: insets.bottom + t.spacing.xxl,
+          gap: t.spacing.lg,
+        }}
+      >
+        {/* The farmer's own photo, then the verdict. Nothing between them. */}
+        <View
+          style={{
+            height: 220,
+            borderRadius: t.radius.card,
+            overflow: 'hidden',
+            backgroundColor: c.surfaceAlt,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {scan.imageUri && !imgError ? (
             <Image
               source={{ uri: scan.imageUri }}
               onError={() => setImgError(true)}
               resizeMode="cover"
-              style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              style={{ width: '100%', height: '100%' }}
             />
-            <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-            <View style={{ position: 'absolute', bottom: 34, left: 20, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 18, padding: 7 }}>
-              <CropIcon crop={crop} size={26} tile={false} />
-            </View>
-          </>
-        ) : (
-          <CropIcon crop={crop} size={116} tile={false} />
-        )}
-        {/* Flora reacting, overlapping the sheet edge */}
-        <View style={{ position: 'absolute', bottom: 0, right: 24 }}>
-          <FloraMascot size={92} expression={healthy ? 'happy' : 'thinking'} />
+          ) : (
+            <CropIcon crop={crop} size={96} tile={false} />
+          )}
         </View>
-      </LinearGradient>
 
-      {showUI && (
-        <Animated.View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', opacity: uiOpacity }}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tx('a11y.goBack')} style={iconBtn}>
-            <ArrowLeft size={22} color="#FFFFFF" />
-          </Pressable>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable onPress={onListen} accessibilityRole="button" accessibilityLabel={tx('a11y.readAloud')} style={[iconBtn, speaking && { backgroundColor: 'rgba(255,255,255,0.35)' }]}>
-              {speaking ? <VolumeX size={20} color="#FFFFFF" /> : <Volume2 size={20} color="#FFFFFF" />}
-            </Pressable>
-            <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={tx('a11y.deleteScan')} style={iconBtn}>
-              <Trash2 size={20} color="#FFFFFF" />
-            </Pressable>
-            <Pressable onPress={onShare} accessibilityRole="button" accessibilityLabel={tx('a11y.shareDiagnosis')} style={iconBtn}>
-              <Share2 size={20} color="#FFFFFF" />
-            </Pressable>
+        <View style={{ gap: t.spacing.sm }}>
+          <Text variant="display">{tx(info.nameKey, { defaultValue: info.name })}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm, flexWrap: 'wrap' }}>
+            <Pill label={tx(`crops.${crop.toLowerCase()}`, { defaultValue: crop })} />
+            <Pill label={tx(`severity.${severity}`)} tone={severity} />
+            <Text variant="caption" tone="muted" tabular>
+              {info.confidence}% {tx('disease.confidence').toLowerCase()}
+            </Text>
           </View>
-        </Animated.View>
-      )}
-
-      <ScrollView style={{ flex: 1, marginTop: -24 }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
-        <View style={{ backgroundColor: c.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 22, paddingHorizontal: 20 }}>
-          <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 14 }}>{crop}</Text>
-          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26, marginTop: 2 }}>{tx(info.nameKey, { defaultValue: info.name })}</Text>
           {info.scientific !== '—' && (
-            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 14, fontStyle: 'italic', marginTop: 2 }}>{info.scientific}</Text>
+            <Text variant="caption" tone="faint" italic>
+              {info.scientific}
+            </Text>
           )}
+        </View>
 
-          {scan.result.status === 'uncertain' && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.warningBg, borderColor: c.warning, borderWidth: 1, borderRadius: 12, padding: 10, marginTop: 14 }}>
-              <AlertTriangle size={16} color={c.warning} />
-              <Text style={{ flex: 1, color: c.warningFg, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 17 }}>{tx('disease.uncertain')}</Text>
+        {scan.result.status === 'uncertain' && (
+          <Card tone="warning">
+            <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
+              <AlertTriangle size={18} color={c.warningFg} />
+              <Text variant="caption" color={c.warningFg} style={{ flex: 1 }}>
+                {tx('disease.uncertain')}
+              </Text>
             </View>
-          )}
+          </Card>
+        )}
 
-          {/* animated confidence */}
-          <View style={{ marginTop: 18 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx('disease.confidence')}</Text>
-              <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{info.confidence}%</Text>
-            </View>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
-              <Animated.View style={{ height: 8, borderRadius: 4, width: barWidth, backgroundColor: heroGradient[1] }} />
-            </View>
-            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 16, marginTop: 6 }}>{tx('disease.confidenceHint')}</Text>
+        <View style={{ gap: t.spacing.sm }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text variant="caption" tone="muted">
+              {tx('disease.confidence')}
+            </Text>
+            <Text variant="caption" tabular>
+              {info.confidence}%
+            </Text>
           </View>
-
-          <View style={{ flexDirection: 'row', marginTop: 18, backgroundColor: c.surfaceAlt, borderRadius: 16, paddingVertical: 14 }}>
-            <StatCol label={tx('disease.affected')} value={tx('disease.leaf')} c={c} />
-            <View style={{ width: 1, backgroundColor: c.border }} />
-            <Animated.View style={{ flex: 1, alignItems: 'center', transform: [{ scale: pulse }] }}>
-              <Text style={{ color: heroGradient[1], fontFamily: 'Inter_700Bold', fontSize: 18 }}>{healthy ? tx('disease.healthy') : tx('disease.active')}</Text>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{tx('disease.status')}</Text>
-            </Animated.View>
-            <View style={{ width: 1, backgroundColor: c.border }} />
-            <StatCol label={tx('disease.crop')} value={crop} c={c} />
+          <View style={{ height: 8, borderRadius: t.radius.pill, backgroundColor: c.surfaceAlt, overflow: 'hidden' }}>
+            <Animated.View style={{ height: 8, borderRadius: t.radius.pill, width: barWidth, backgroundColor: sc.accent }} />
           </View>
+          <Text variant="caption" tone="faint">
+            {tx('disease.confidenceHint')}
+          </Text>
+        </View>
 
-          <Section title={tx('disease.overview')} c={c}>
-            <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23 }}>{info.description}</Text>
+        <Section title={tx('disease.overview')}>
+          <Text variant="body">{info.description}</Text>
+        </Section>
+
+        {info.symptoms.length > 0 && (
+          <Section title={tx('disease.symptoms')}>
+            <ListGroup>
+              {info.symptoms.map((s) => (
+                <ListRow key={s} label={s} chevron={false} />
+              ))}
+            </ListGroup>
           </Section>
+        )}
 
-          {info.symptoms.length > 0 && (
-            <Section title={tx('disease.symptoms')} c={c}>
-              <View style={{ gap: 8 }}>
-                {info.symptoms.map((s) => (
-                  <View key={s} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text style={{ color: heroGradient[1], fontFamily: 'Inter_700Bold' }}>–</Text>
-                    <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{s}</Text>
-                  </View>
-                ))}
-              </View>
-            </Section>
-          )}
+        {treatment && (
+          <Section title={tx('disease.actionsToTake')}>
+            <Text variant="body">{treatment.summary}</Text>
+            <ListGroup>
+              {treatment.steps.map((r, i) => (
+                <ListRow key={r} label={`${i + 1}. ${r}`} chevron={false} />
+              ))}
+            </ListGroup>
+            {/* Offered right after the advice, which is when the farmer
+                actually goes and sprays. */}
+            <Button
+              title={tx('treatments.logThis')}
+              icon={ClipboardCheck}
+              variant="secondary"
+              onPress={() =>
+                router.push({ pathname: '/treatments/log', params: { crop: crop.toLowerCase(), scanId: id } })
+              }
+            />
+          </Section>
+        )}
 
-          {treatment && (
-            <Section title={tx('disease.actionsToTake')} c={c}>
-              <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23, marginBottom: 12 }}>{treatment.summary}</Text>
-              <View style={{ backgroundColor: c.successBg, borderColor: c.successBg, borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <CheckCircle2 size={20} color={c.success} />
-                  <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('disease.recommendedPlan')}</Text>
-                </View>
-                {treatment.steps.map((r, i) => (
-                  <View key={r} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text style={{ color: c.successFg, fontFamily: 'Inter_700Bold', fontSize: 14 }}>{i + 1}.</Text>
-                    <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{r}</Text>
-                  </View>
-                ))}
-              </View>
-              {/* Offered right after the advice, which is when the farmer
-                  actually goes and sprays. */}
-              <PressableScale
-                onPress={() => router.push({ pathname: '/treatments/log', params: { crop: crop.toLowerCase(), scanId: id } })}
-                haptic="medium"
-                accessibilityLabel={tx('treatments.logTitle')}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 14, paddingVertical: 13, marginTop: 14 }}
-              >
-                <ClipboardCheck size={18} color={c.primary} />
-                <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('treatments.logThis')}</Text>
-              </PressableScale>
-            </Section>
-          )}
+        {treatment && treatment.prevention.length > 0 && (
+          <Section title={tx('disease.prevention')}>
+            <ListGroup>
+              {treatment.prevention.map((p) => (
+                <ListRow key={p} label={p} chevron={false} />
+              ))}
+            </ListGroup>
+          </Section>
+        )}
 
-          {treatment && treatment.prevention.length > 0 && (
-            <Section title={tx('disease.prevention')} c={c}>
-              <View style={{ gap: 8 }}>
-                {treatment.prevention.map((p) => (
-                  <View key={p} style={{ flexDirection: 'row', gap: 10 }}>
-                    <Text style={{ color: c.successFg, fontFamily: 'Inter_700Bold' }}>–</Text>
-                    <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22 }}>{p}</Text>
-                  </View>
-                ))}
-              </View>
-            </Section>
-          )}
-
-          {info.agronomy && (
-            <CollapsibleSection
-              title={tx('disease.science')}
-              open={sciOpen}
-              onToggle={() => {
+        {info.agronomy && (
+          <View style={{ gap: t.spacing.md }}>
+            <PressableScale
+              onPress={() => {
                 Haptics.selectionAsync();
                 setSciOpen((v) => !v);
               }}
-              c={c}
+              accessibilityLabel={tx('disease.science')}
+              accessibilityState={{ expanded: sciOpen }}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
             >
-              <Text style={{ color: c.text, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 23 }}>{info.agronomy}</Text>
-            </CollapsibleSection>
-          )}
+              <Text variant="heading">{tx('disease.science')}</Text>
+              {sciOpen ? <ChevronUp size={20} color={c.textMuted} /> : <ChevronDown size={20} color={c.textMuted} />}
+            </PressableScale>
+            {sciOpen && <Text variant="body">{info.agronomy}</Text>}
+          </View>
+        )}
 
-          {treatment && (
-            <Text style={{ color: c.textFaint, fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 17, marginTop: 18 }}>{tx('disease.disclaimer')}</Text>
-          )}
+        {treatment && (
+          <Text variant="caption" tone="faint">
+            {tx('disease.disclaimer')}
+          </Text>
+        )}
 
-          {scan && (
-            <Section title={tx('feedback.question')} c={c}>
-              {!contributeData && (
-                <PressableScale
-                  onPress={() => {
-                    Haptics.selectionAsync();
-                    setContributeData(true);
-                    getServices().feedback.capture(scan).catch(() => {});
-                  }}
-                  scaleTo={0.98}
-                  accessibilityLabel={tx('consent.inlineAsk')}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surfaceAlt, borderRadius: 12, padding: 12, marginBottom: 12 }}
-                >
-                  <Sparkles size={18} color={c.primary} />
-                  <Text style={{ flex: 1, color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 18 }}>{tx('consent.inlineAsk')}</Text>
-                  <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('consent.turnOn')}</Text>
-                </PressableScale>
-              )}
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                {FEEDBACK_OPTIONS.map(({ value, Icon }) => {
-                  const active = feedback === value;
-                  return (
-                    <PressableScale
-                      key={value}
-                      onPress={() => onFeedback(value)}
-                      scaleTo={0.97}
-                      accessibilityLabel={tx(`feedback.${value}`)}
-                      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: active ? c.primary : c.border, backgroundColor: active ? c.primary : c.surface }}
-                    >
-                      <Icon size={16} color={active ? c.onPrimary : c.textMuted} />
-                      <Text style={{ color: active ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`feedback.${value}`)}</Text>
-                    </PressableScale>
-                  );
-                })}
+        <Section title={tx('feedback.question')}>
+          {!contributeData && (
+            <Card
+              tone="alt"
+              onPress={() => {
+                Haptics.selectionAsync();
+                setContributeData(true);
+                getServices().feedback.capture(scan).catch(() => {});
+              }}
+              accessibilityLabel={tx('consent.inlineAsk')}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
+                <Sparkles size={18} color={c.primary} />
+                <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+                  {tx('consent.inlineAsk')}
+                </Text>
+                <Text variant="caption" tone="primary">
+                  {tx('consent.turnOn')}
+                </Text>
               </View>
-              {feedback && (
-                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, marginTop: 10 }}>{tx('feedback.thanks')}</Text>
-              )}
-            </Section>
+            </Card>
           )}
-        </View>
+          <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
+            {FEEDBACK_OPTIONS.map(({ value, Icon }) => {
+              const active = feedback === value;
+              return (
+                <PressableScale
+                  key={value}
+                  onPress={() => onFeedback(value)}
+                  scaleTo={0.97}
+                  accessibilityLabel={tx(`feedback.${value}`)}
+                  accessibilityState={{ selected: active }}
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: t.spacing.xs,
+                    minHeight: t.hit.action,
+                    borderRadius: t.radius.control,
+                    borderWidth: 1,
+                    borderColor: active ? c.primary : c.border,
+                    backgroundColor: active ? c.primary : c.surface,
+                  }}
+                >
+                  <Icon size={16} color={active ? c.onPrimary : c.textMuted} />
+                  <Text variant="caption" tone={active ? 'onPrimary' : 'muted'} numberOfLines={1}>
+                    {tx(`feedback.${value}`)}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+          {feedback && (
+            <Text variant="caption" tone="muted">
+              {tx('feedback.thanks')}
+            </Text>
+          )}
+        </Section>
       </ScrollView>
     </View>
   );
-}
 
-function Section({ title, children, c }: { title: string; children: React.ReactNode; c: { text: string } }) {
-  return (
-    <View style={{ marginTop: 22 }}>
-      <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17, marginBottom: 10 }}>{title}</Text>
-      {children}
-    </View>
-  );
-}
+  function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+      <View style={{ gap: t.spacing.md }}>
+        <Text variant="heading">{title}</Text>
+        {children}
+      </View>
+    );
+  }
 
-function CollapsibleSection({ title, open, onToggle, children, c }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode; c: { text: string; textMuted: string } }) {
-  return (
-    <View style={{ marginTop: 22 }}>
-      <Pressable onPress={onToggle} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 17 }}>{title}</Text>
-        {open ? <ChevronUp size={20} color={c.textMuted} /> : <ChevronDown size={20} color={c.textMuted} />}
-      </Pressable>
-      {open && <View style={{ marginTop: 10 }}>{children}</View>}
-    </View>
-  );
+  function IconAction({
+    label,
+    onPress,
+    active,
+    children,
+  }: {
+    label: string;
+    onPress: () => void;
+    active?: boolean;
+    children: React.ReactNode;
+  }) {
+    return (
+      <PressableScale
+        onPress={onPress}
+        accessibilityLabel={label}
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: t.radius.pill,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: active ? c.surfaceAlt : 'transparent',
+        }}
+      >
+        {children}
+      </PressableScale>
+    );
+  }
 }
-
-function StatCol({ label, value, c }: { label: string; value: string; c: { text: string; textMuted: string } }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 18 }}>{value}</Text>
-      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 }}>{label}</Text>
-    </View>
-  );
-}
-
-const iconBtn = { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center', justifyContent: 'center' } as const;

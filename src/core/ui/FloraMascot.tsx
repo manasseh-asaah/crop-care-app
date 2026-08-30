@@ -8,6 +8,11 @@ type Expression = 'happy' | 'excited' | 'thinking' | 'sleepy';
 interface Props {
   size?: number;
   expression?: Expression;
+  /**
+   * Flora holds still by default. Ambient motion on a screen a farmer is
+   * reading is noise, so she only breathes where the moment is hers alone —
+   * the startup screen, an empty state waiting for its first scan.
+   */
   animate?: boolean;
 }
 
@@ -19,7 +24,7 @@ const MOUTH: Record<Expression, { w: number; h: number }> = {
   sleepy: { w: 0.26, h: 0.12 },
 };
 
-export function FloraMascot({ size = 80, expression = 'happy', animate = true }: Props) {
+export function FloraMascot({ size = 80, expression = 'happy', animate = false }: Props) {
   const float = useRef(new Animated.Value(0)).current;
   const leaf = useRef(new Animated.Value(0)).current;
   const blink = useRef(new Animated.Value(1)).current;

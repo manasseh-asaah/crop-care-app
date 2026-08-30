@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Camera, CloudOff, Languages, Mail, ShieldCheck, X } from 'lucide-react-native';
+import { Camera, CloudOff, Languages, Mail, ShieldCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme/useTheme';
-import { PressableScale } from '@/core/ui/PressableScale';
+import { ListGroup, ListRow, StackHeader } from '@/core/ui';
 
 const TOPICS = [
   { key: 'scanning', Icon: Camera },
@@ -19,39 +19,37 @@ export default function Help() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const t = useTheme();
-  const c = t.colors;
   const { t: tx } = useTranslation();
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.bg }}>
       <StatusBar style={t.dark ? 'light' : 'dark'} />
-      <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 24 }}>{tx('help.title')}</Text>
-        <PressableScale onPress={() => router.back()} accessibilityLabel={tx('a11y.goBack')} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
-          <X size={20} color={c.text} />
-        </PressableScale>
-      </View>
+      <StackHeader title={tx('help.title')} onBack={() => router.back()} backLabel={tx('a11y.goBack')} />
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 14 }} showsVerticalScrollIndicator={false}>
-        {TOPICS.map(({ key, Icon }) => (
-          <View key={key} style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 16, flexDirection: 'row', gap: 14 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.successBg, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon size={20} color={c.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(`help.topics.${key}.title`)}</Text>
-              <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 20, marginTop: 4 }}>{tx(`help.topics.${key}.body`)}</Text>
-            </View>
-          </View>
-        ))}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: t.spacing.gutter,
+          paddingTop: t.spacing.sm,
+          paddingBottom: insets.bottom + t.spacing.xl,
+          gap: t.spacing.lg,
+        }}
+      >
+        <ListGroup>
+          {TOPICS.map(({ key, Icon }) => (
+            <ListRow
+              key={key}
+              icon={Icon}
+              label={tx(`help.topics.${key}.title`)}
+              subtitle={tx(`help.topics.${key}.body`)}
+              chevron={false}
+            />
+          ))}
+        </ListGroup>
 
-        <View style={{ backgroundColor: c.surfaceAlt, borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6 }}>
-          <Mail size={20} color={c.textMuted} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 14 }}>{tx('help.contactTitle')}</Text>
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx('help.contactEmail')}</Text>
-          </View>
-        </View>
+        <ListGroup>
+          <ListRow icon={Mail} label={tx('help.contactTitle')} subtitle={tx('help.contactEmail')} chevron={false} />
+        </ListGroup>
       </ScrollView>
     </View>
   );

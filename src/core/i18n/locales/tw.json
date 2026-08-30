@@ -2,8 +2,9 @@
   "tabs": {
     "home": "Fie",
     "scan": "Scan",
-    "insights": "Nhumu ahorow",
-    "history": "Abakɔsɛm"
+    "insights": "Nhumu",
+    "history": "Abakɔsɛm",
+    "sprays": "Aduru"
   },
   "common": {
     "seeAll": "Hwɛ ne nyinaa",
@@ -199,22 +200,6 @@
     "savePassword": "Fa asɛmfua a wɔde hyɛ mu sie",
     "confirmEmailSent": "Ɛkame ayɛ sɛ ɛhɔ na — si wo akontaabu a efi email a yɛde menae no mu so dua, afei kɔ mu."
   },
-  "drawer": {
-    "guest": "Ɔhɔho",
-    "signInPrompt": "Kyerɛw wo din na fa wo scan ahorow no hyia",
-    "synced": "Backed up & synced",
-    "signIn": "Hyɛ aseɛ wɔ mu",
-    "appearance": "Mmaeɛ",
-    "system": "Nhyehyɛeɛ",
-    "light": "Hann",
-    "dark": "Esum",
-    "language": "Kasa",
-    "more": "Pii",
-    "help": "Mmoa & mmoa",
-    "about": "Ɛfa nnɔbae a Wɔhwɛ Ho",
-    "signOut": "Yi wo ho adi",
-    "version": "Nnɔbaeɛ hwɛ v1.0.0"
-  },
   "languages": {
     "en": "Borɔfo kasa",
     "tw": "Twi",
@@ -230,7 +215,6 @@
     "retry": "San bɔ mmɔden bio"
   },
   "a11y": {
-    "openMenu": "Bue menu no",
     "notifications": "Amanneɛbɔ ahorow",
     "closeCamera": "To mfoninitwa afiri mu",
     "chooseFromGallery": "Paw fi gallery mu",
@@ -310,5 +294,21 @@
     "body": "Fa w'ahaban no mfonini ne nhwehwɛmu a wobɛyɛ na aboa ma mfonini no atu mpɔn. Fa to default so; sesa no bere biara.",
     "inlineAsk": "Kyɛ wo nneɛma no ma ɛboa ma nnɔbae hwɛ yiye bere a worehu nyarewa no.",
     "turnOn": "Sɔre"
+  },
+  "settings": {
+    "guest": "Ɔhɔho",
+    "signInPrompt": "Kyerɛw wo din na fa wo scan ahorow no hyia",
+    "synced": "Backed up & synced",
+    "signIn": "Hyɛ aseɛ wɔ mu",
+    "appearance": "Mmaeɛ",
+    "system": "Nhyehyɛeɛ",
+    "light": "Hann",
+    "dark": "Esum",
+    "language": "Kasa",
+    "more": "Pii",
+    "help": "Mmoa",
+    "about": "Ɛfa nnɔbae a Wɔhwɛ Ho",
+    "signOut": "Yi wo ho adi",
+    "version": "Nnɔbaeɛ hwɛ v1.0.0"
   }
 }

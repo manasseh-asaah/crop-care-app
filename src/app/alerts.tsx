@@ -1,15 +1,13 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, TrendingUp, X } from 'lucide-react-native';
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, TrendingUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { severityColors, type Severity } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
-import { FloraMascot } from '@/core/ui/FloraMascot';
-import { PressableScale } from '@/core/ui/PressableScale';
-import { Stagger } from '@/core/ui/Stagger';
+import { Button, Card, EmptyState, Pill, StackHeader, Stagger, Text } from '@/core/ui';
 import { isTreated, RISK_SEVERITY, useFarmAlerts, type FarmAlertItem } from '@/features/alerts/useFarmAlerts';
 
 export default function Alerts() {
@@ -20,7 +18,6 @@ export default function Alerts() {
   const { t: tx } = useTranslation();
   const { data, isPending } = useFarmAlerts();
   const alerts = data ?? [];
-  const loading = isPending;
 
   // Title, body and severity for each kind of alert.
   function present(a: FarmAlertItem): { title: string; body: string; severity: Severity } {
@@ -40,83 +37,72 @@ export default function Alerts() {
     }
     return {
       title: tx('alerts.trendTitle', { name: tx(a.nameKey, { defaultValue: a.name }) }),
-      body: tx('alerts.trendBody', {
-        crop: tx(a.cropKey, { defaultValue: a.crop }),
-        count: a.cases,
-      }),
+      body: tx('alerts.trendBody', { crop: tx(a.cropKey, { defaultValue: a.crop }), count: a.cases }),
       severity: 'moderate',
     };
   }
 
   function iconFor(kind: FarmAlertItem['kind'], color: string) {
-    if (kind === 'humidity') return <Droplets size={21} color={color} />;
-    if (kind === 'trend') return <TrendingUp size={21} color={color} />;
-    return <AlertTriangle size={21} color={color} />;
+    if (kind === 'humidity') return <Droplets size={20} color={color} />;
+    if (kind === 'trend') return <TrendingUp size={20} color={color} />;
+    return <AlertTriangle size={20} color={color} />;
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={t.dark ? 'light' : 'dark'} />
-      <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 24 }}>{tx('alerts.title')}</Text>
-        <PressableScale onPress={() => router.back()} accessibilityLabel={tx('a11y.goBack')} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
-          <X size={20} color={c.text} />
-        </PressableScale>
-      </View>
+      <StackHeader title={tx('alerts.title')} onBack={() => router.back()} backLabel={tx('a11y.goBack')} />
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 14 }} showsVerticalScrollIndicator={false}>
-        {loading ? (
-          <View style={{ paddingVertical: 48, alignItems: 'center' }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: t.spacing.gutter,
+          paddingTop: t.spacing.sm,
+          paddingBottom: insets.bottom + t.spacing.xl,
+          gap: t.spacing.md,
+        }}
+      >
+        {isPending ? (
+          <View style={{ paddingVertical: t.spacing.xxxl, alignItems: 'center' }}>
             <ActivityIndicator size="large" color={c.primary} />
           </View>
         ) : alerts.length === 0 ? (
-          <View style={{ alignItems: 'center', paddingVertical: 48, gap: 14 }}>
-            <FloraMascot size={100} expression="happy" />
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 280 }}>{tx('alerts.empty')}</Text>
-          </View>
+          <EmptyState body={tx('alerts.empty')} expression="happy" />
         ) : (
           alerts.map((alert, i) => {
             const { title, body, severity } = present(alert);
             const done = isTreated(alert);
             const sc = severityColors(severity, c);
-            const bgColor = done ? c.successBg : sc.bg;
-            const iconColor = done ? c.success : sc.fg;
+            const iconColor = done ? c.successFg : sc.fg;
 
             return (
-              <Stagger key={alert.id} delay={i * 70}>
-                <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.border, padding: 16, flexDirection: 'row', gap: 14, opacity: done ? 0.7 : 1 }}>
-                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: bgColor, alignItems: 'center', justifyContent: 'center' }}>
-                    {done ? <CheckCircle2 size={21} color={iconColor} /> : iconFor(alert.kind, iconColor)}
+              <Stagger key={alert.id} delay={Math.min(i, 2) * 80}>
+                <Card style={{ gap: t.spacing.sm, opacity: done ? 0.72 : 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md }}>
+                    {done ? <CheckCircle2 size={20} color={iconColor} /> : iconFor(alert.kind, iconColor)}
+                    <Text variant="label" style={{ flex: 1 }}>
+                      {title}
+                    </Text>
+                    <Pill
+                      label={done ? tx('treatments.treated') : tx(`severity.${severity}`)}
+                      tone={done ? 'good' : severity}
+                    />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <Text style={{ flex: 1, color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{title}</Text>
-                      {!done && (
-                        <View style={{ backgroundColor: sc.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 }}>
-                          <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${severity}`)}</Text>
-                        </View>
-                      )}
-                    </View>
-                    <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 3 }}>{body}</Text>
-                    {done && (
-                      <Text style={{ color: c.successFg, fontFamily: 'Inter_600SemiBold', fontSize: 12, marginTop: 6 }}>{tx('treatments.treated')}</Text>
-                    )}
-                    {/* Acting on this advice means spraying, and that spray has
-                        no scan attached, so the disease screen cannot catch it.
-                        Offered here, with the crop already known. */}
-                    {alert.kind === 'risk' && !done && (
-                      <PressableScale
-                        onPress={() => router.push({ pathname: '/treatments/log', params: { crop: alert.crop } })}
-                        haptic="medium"
-                        accessibilityLabel={tx('treatments.logThis')}
-                        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surfaceAlt }}
-                      >
-                        <ClipboardCheck size={16} color={c.primaryText} />
-                        <Text style={{ color: c.primaryText, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx('treatments.logThis')}</Text>
-                      </PressableScale>
-                    )}
-                  </View>
-                </View>
+                  <Text variant="caption" tone="muted">
+                    {body}
+                  </Text>
+                  {/* Acting on this advice means spraying, and that spray has no
+                      scan attached, so the result screen cannot catch it. It is
+                      offered here, with the crop already known. */}
+                  {alert.kind === 'risk' && !done && (
+                    <Button
+                      title={tx('treatments.logThis')}
+                      icon={ClipboardCheck}
+                      variant="secondary"
+                      onPress={() => router.push({ pathname: '/treatments/log', params: { crop: alert.crop } })}
+                    />
+                  )}
+                </Card>
               </Stagger>
             );
           })

@@ -35,6 +35,13 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="onboarding/index" />
           <Stack.Screen name="(tabs)" />
+          {/* The camera owns the whole screen: it is a place you go and come
+              back from, not a tab you can half-see the bar underneath. */}
+          <Stack.Screen
+            name="scan"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen name="settings" />
           <Stack.Screen
             name="disease/[id]"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
@@ -53,10 +60,6 @@ export default function RootLayout() {
           />
           <Stack.Screen
             name="about"
-            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-          />
-          <Stack.Screen
-            name="treatments/index"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
           <Stack.Screen

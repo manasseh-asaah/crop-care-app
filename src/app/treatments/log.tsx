@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Info, X } from 'lucide-react-native';
+import { Info } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme/useTheme';
 import type { Treatment } from '@/core/types';
-import { PressableScale } from '@/core/ui/PressableScale';
+import { Button, Card, Chip, StackHeader, Text, TextField } from '@/core/ui';
 import { insertTreatment, newId, recentProducts } from '@/lib/db';
 
 const CROPS = ['cocoa', 'maize', 'cassava', 'tomato', 'cashew'];
@@ -78,145 +78,117 @@ export default function LogTreatment() {
     }
   }
 
-  const field = {
-    backgroundColor: c.surface,
-    borderWidth: 1,
-    borderColor: c.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    height: 50,
-    color: c.text,
-    fontFamily: 'Inter_500Medium',
-    fontSize: 15,
-  } as const;
-
-  const label = { color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 14, marginBottom: 8 } as const;
   const canSave = product.trim().length > 0 && !busy;
 
+  function dayLabel(d: number) {
+    if (d === 0) return tx('treatments.today');
+    if (d === 1) return tx('treatments.yesterday');
+    return tx('treatments.daysAgo', { count: d });
+  }
+
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={{ flex: 1, backgroundColor: c.bg }}
+    >
       <StatusBar style={t.dark ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 28 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 24 }}>{tx('treatments.logTitle')}</Text>
-          <PressableScale onPress={() => router.back()} accessibilityLabel={tx('a11y.goBack')} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
-            <X size={20} color={c.text} />
-          </PressableScale>
+      <StackHeader title={tx('treatments.logTitle')} onBack={() => router.back()} backLabel={tx('a11y.goBack')} />
+
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingHorizontal: t.spacing.gutter,
+          paddingTop: t.spacing.sm,
+          paddingBottom: insets.bottom + t.spacing.xl,
+          gap: t.spacing.xl,
+        }}
+      >
+        <View style={{ gap: t.spacing.sm }}>
+          <Text variant="label" tone="muted">
+            {tx('treatments.crop')}
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.spacing.sm }}>
+            {CROPS.map((cr) => (
+              <Chip key={cr} label={tx(`crops.${cr}`)} selected={crop === cr} onPress={() => setCrop(cr)} />
+            ))}
+          </ScrollView>
         </View>
 
-        <View style={{ gap: 22 }}>
-          <View>
-            <Text style={label}>{tx('treatments.crop')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {CROPS.map((cr) => (
-                <Pressable key={cr} onPress={() => setCrop(cr)} accessibilityRole="button" accessibilityState={{ selected: crop === cr }}>
-                  <View style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: crop === cr ? c.primary : c.surface, borderWidth: 1, borderColor: crop === cr ? c.primary : c.border }}>
-                    <Text style={{ color: crop === cr ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>{tx(`crops.${cr}`)}</Text>
-                  </View>
-                </Pressable>
+        <View style={{ gap: t.spacing.md }}>
+          <TextField
+            label={tx('treatments.product')}
+            placeholder={tx('treatments.productPlaceholder')}
+            value={product}
+            onChangeText={setProduct}
+            autoCapitalize="words"
+            editable={!busy}
+          />
+          {recent.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.spacing.sm }}>
+              {recent.map((r) => (
+                <Chip key={r.id} label={r.product} onPress={() => reuse(r)} />
               ))}
             </ScrollView>
-          </View>
+          )}
+        </View>
 
-          <View>
-            <Text style={label}>{tx('treatments.product')}</Text>
-            <TextInput
-              style={field}
-              placeholder={tx('treatments.productPlaceholder')}
-              placeholderTextColor={c.textFaint}
-              value={product}
-              onChangeText={setProduct}
-              autoCapitalize="words"
-              editable={!busy}
-            />
-            {recent.length > 0 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 10 }}>
-                {recent.map((r) => (
-                  <Pressable key={r.id} onPress={() => reuse(r)} accessibilityRole="button">
-                    <View style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: c.surfaceAlt, borderWidth: 1, borderColor: c.border }}>
-                      <Text style={{ color: c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 12 }}>{r.product}</Text>
-                    </View>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            )}
-          </View>
+        <View style={{ gap: t.spacing.sm }}>
+          <Text variant="label" tone="muted">
+            {tx('treatments.whenApplied')}
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.spacing.sm }}>
+            {Array.from({ length: MAX_DAYS_AGO + 1 }, (_, i) => i).map((d) => (
+              <Chip key={d} label={dayLabel(d)} selected={daysAgo === d} onPress={() => setDaysAgo(d)} />
+            ))}
+          </ScrollView>
+        </View>
 
-          <View>
-            <Text style={label}>{tx('treatments.whenApplied')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {Array.from({ length: MAX_DAYS_AGO + 1 }, (_, i) => i).map((d) => (
-                <Pressable key={d} onPress={() => setDaysAgo(d)} accessibilityRole="button" accessibilityState={{ selected: daysAgo === d }}>
-                  <View style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: daysAgo === d ? c.primary : c.surface, borderWidth: 1, borderColor: daysAgo === d ? c.primary : c.border }}>
-                    <Text style={{ color: daysAgo === d ? c.onPrimary : c.textMuted, fontFamily: 'Inter_500Medium', fontSize: 13 }}>
-                      {d === 0 ? tx('treatments.today') : d === 1 ? tx('treatments.yesterday') : tx('treatments.daysAgo', { count: d })}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-
-          {/* The app never supplies these numbers. They come off the label. */}
-          <View style={{ backgroundColor: c.infoBg, borderRadius: 12, padding: 12, flexDirection: 'row', gap: 10 }}>
-            <Info size={18} color={c.info} />
-            <Text style={{ flex: 1, color: c.infoFg, fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 18 }}>
+        {/* The app never supplies these numbers. They come off the label. */}
+        <Card tone="info">
+          <View style={{ flexDirection: 'row', gap: t.spacing.md }}>
+            <Info size={18} color={c.infoFg} />
+            <Text variant="caption" color={c.infoFg} style={{ flex: 1 }}>
               {tx('treatments.labelHint')}
             </Text>
           </View>
+        </Card>
 
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={label}>{tx('treatments.preHarvest')}</Text>
-              <TextInput
-                style={field}
-                placeholder={tx('treatments.days')}
-                placeholderTextColor={c.textFaint}
-                value={phi}
-                onChangeText={(v) => setPhi(digitsOnly(v))}
-                keyboardType="number-pad"
-                maxLength={3}
-                editable={!busy}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={label}>{tx('treatments.reEntry')}</Text>
-              <TextInput
-                style={field}
-                placeholder={tx('treatments.hours')}
-                placeholderTextColor={c.textFaint}
-                value={rei}
-                onChangeText={(v) => setRei(digitsOnly(v))}
-                keyboardType="number-pad"
-                maxLength={3}
-                editable={!busy}
-              />
-            </View>
-          </View>
-
-          <View>
-            <Text style={label}>{tx('treatments.note')}</Text>
-            <TextInput
-              style={{ ...field, height: 80, paddingTop: 14, textAlignVertical: 'top' }}
-              placeholder={tx('treatments.notePlaceholder')}
-              placeholderTextColor={c.textFaint}
-              value={note}
-              onChangeText={setNote}
-              multiline
+        <View style={{ flexDirection: 'row', gap: t.spacing.md }}>
+          <View style={{ flex: 1 }}>
+            <TextField
+              label={tx('treatments.preHarvest')}
+              placeholder={tx('treatments.days')}
+              value={phi}
+              onChangeText={(v) => setPhi(digitsOnly(v))}
+              keyboardType="number-pad"
+              maxLength={3}
               editable={!busy}
             />
           </View>
-
-          <PressableScale
-            onPress={save}
-            disabled={!canSave}
-            haptic="medium"
-            accessibilityLabel={tx('treatments.save')}
-            style={{ backgroundColor: canSave ? c.primary : c.border, borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}
-          >
-            <Text style={{ color: canSave ? c.onPrimary : c.textFaint, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx('treatments.save')}</Text>
-          </PressableScale>
+          <View style={{ flex: 1 }}>
+            <TextField
+              label={tx('treatments.reEntry')}
+              placeholder={tx('treatments.hours')}
+              value={rei}
+              onChangeText={(v) => setRei(digitsOnly(v))}
+              keyboardType="number-pad"
+              maxLength={3}
+              editable={!busy}
+            />
+          </View>
         </View>
+
+        <TextField
+          label={tx('treatments.note')}
+          placeholder={tx('treatments.notePlaceholder')}
+          value={note}
+          onChangeText={setNote}
+          multiline
+          editable={!busy}
+        />
+
+        <Button title={tx('treatments.save')} size="lg" onPress={save} disabled={!canSave} loading={busy} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

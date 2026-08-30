@@ -1,7 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
-import { Animated, Pressable, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Animated,
+  Pressable,
+  type AccessibilityRole,
+  type AccessibilityState,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -16,6 +23,7 @@ interface Props {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityRole?: AccessibilityRole;
+  accessibilityState?: AccessibilityState;
 }
 
 export function PressableScale({
@@ -29,6 +37,7 @@ export function PressableScale({
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = 'button',
+  accessibilityState,
 }: Props) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -42,6 +51,7 @@ export function PressableScale({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityRole={accessibilityLabel ? accessibilityRole : undefined}
+      accessibilityState={accessibilityState}
       onPressIn={() => to(scaleTo)}
       onPressOut={() => to(1)}
       onPress={() => {

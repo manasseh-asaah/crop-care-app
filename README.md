@@ -35,6 +35,8 @@ Every model is temperature-calibrated so the confidence number actually means so
 
 Everything external (the model, the database, auth, weather) sits behind an interface in `src/services` and is wired up in `src/services/registry.ts`. Screens never touch a provider directly, so any piece can be swapped without rewriting the app.
 
+The interface is built from one design system in `src/core/ui`, on tokens in `src/core/theme/tokens.ts`: six type sizes, a 4-point spacing grid, three corner radii, and one accent. Screens compose those components and never style type themselves, and that is enforced rather than agreed: `fontSize` and `fontFamily` outside `src/core/ui` and `src/core/theme` are a lint error, and a test fails the build if the ramp itself drifts. Chrome is flat and near-monochrome, so the only loud things on a screen are the leaf photo, the scan button, and a status that needs acting on. Nothing animates on its own; motion answers a touch or a state change.
+
 ## running it
 
 You need a dev build, not Expo Go, because the on-device model is a native module.
@@ -70,9 +72,10 @@ Still to do, and none of it is small:
 - **An agronomist has to sign off on the treatment doses.** The knowledge base is cited but nobody qualified has checked it.
 - **No farmer has used this yet.** Every design decision in here is an assumption until one does.
 - **iOS has never been run.** Same codebase, but that's not the same as working.
-- **Google sign-in isn't implemented**, it's a stub that throws.
+- **Google sign-in isn't implemented**, it's an adapter method that throws. Nothing in the UI calls it, so nobody can hit it, but the seam is still empty.
+- **The redesign has only been read, not run.** The new interface passes every static check on this machine; it has not been on a phone.
 
-The 87 tests, the typecheck and the contrast check all pass, but that only means the code is internally consistent. Three real bugs shipped past a green suite while it was being built, including one that made forecasting silently return nothing and one that crashed the database on a cold start. Static checks don't catch those. Running it on a real phone does.
+The 108 tests, the typecheck and the lint rules all pass, but that only means the code is internally consistent. Three real bugs shipped past a green suite while it was being built, including one that made forecasting silently return nothing and one that crashed the database on a cold start. Static checks don't catch those. Running it on a real phone does.
 
 ## who
 

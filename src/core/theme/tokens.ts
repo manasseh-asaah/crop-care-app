@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // One brand green family (#16A34A) used across the whole app.
 export const palette = {
@@ -11,41 +11,56 @@ export const palette = {
   green800: '#166534',
   green900: '#14532D',
   green950: '#052E16',
-  gold: '#F4B400',
 } as const;
 
-// Brand gradients (dark-on-brand in both light + dark themes).
+// The single brand gradient, and the only gradient in the app. It is reserved
+// for the startup screen, where the whole screen is the brand for a moment.
+// Everything after it — onboarding included — is flat.
 export const gradients = {
-  hero: ['#052E16', '#14532D', '#166534', '#16A34A'] as const,
-  header: ['#052E16', '#166534'] as const,
+  brand: ['#052E16', '#14532D', '#166534', '#16A34A'] as const,
 };
 
+// 4-point grid. `gutter` is the screen edge inset every screen shares.
 export const spacing = {
   xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
+  gutter: 20,
   xl: 24,
   xxl: 32,
   xxxl: 48,
 } as const;
 
+// Controls, cards, sheets, pills. Nothing else.
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 18,
-  xl: 28,
+  control: 12,
+  card: 16,
+  sheet: 24,
   pill: 999,
 } as const;
 
+// Six steps. 12px is the floor: this is read outdoors at arm's length.
 export const typography = {
-  display: { fontFamily: 'Inter_700Bold', fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-  title: { fontFamily: 'Inter_700Bold', fontSize: 26, lineHeight: 32, letterSpacing: -0.3 },
-  heading: { fontFamily: 'Inter_700Bold', fontSize: 19, lineHeight: 26 },
+  display: { fontFamily: 'Inter_700Bold', fontSize: 32, lineHeight: 38, letterSpacing: -0.5 },
+  title: { fontFamily: 'Inter_700Bold', fontSize: 24, lineHeight: 30, letterSpacing: -0.3 },
+  heading: { fontFamily: 'Inter_600SemiBold', fontSize: 18, lineHeight: 24 },
   body: { fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 24 },
-  label: { fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 20 },
-  caption: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: 'Inter_500Medium', fontSize: 12, lineHeight: 16 },
 } satisfies Record<string, TextStyle>;
+
+// Minimum touch target, and the taller one primary actions get.
+export const hit = { min: 44, action: 48, primary: 56 } as const;
+
+// The one shadow in the app: the raised scan button, sheets, and modals.
+export const elevation: ViewStyle = {
+  shadowColor: '#000000',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.14,
+  shadowRadius: 12,
+  elevation: 6,
+};
 
 export type Severity = 'high' | 'moderate' | 'good';
 
@@ -61,7 +76,6 @@ export interface ThemeColors {
   primary: string;
   primaryDark: string;
   onPrimary: string;
-  accent: string;
 
   // status accent (icons, fills) + tinted background (badges, banners)
   success: string;
@@ -84,23 +98,24 @@ export interface ThemeColors {
   primaryText: string;
 }
 
+// Neutrals carry a slight green cast rather than the usual blue-grey slate:
+// beside the brand green a cool grey reads as a different app's chrome.
 export const lightColors: ThemeColors = {
-  bg: '#F8FAFC',
+  bg: '#F5F7F3',
   surface: '#FFFFFF',
-  surfaceAlt: '#F1F5F9',
-  text: '#111827',
-  // Both tiers clear 4.5:1 on surface and on bg. The old faint grey sat at
-  // 2.5:1, which is unreadable on a cheap screen in daylight.
-  textMuted: '#4B5563',
-  textFaint: '#6B7280',
-  border: '#E5E7EB',
+  surfaceAlt: '#F0F3ED',
+  text: '#171B16',
+  // Both tiers clear 4.5:1 on surface and on bg. A faint grey that only
+  // clears 2.5:1 is unreadable on a cheap screen in daylight.
+  textMuted: '#4A5450',
+  textFaint: '#616B65',
+  border: '#E0E5DB',
 
   // green600 left white button text at 3.3:1. Primary carries the app's main
   // actions, so it steps down one shade to clear AA.
   primary: palette.green700,
   primaryDark: palette.green800,
   onPrimary: '#FFFFFF',
-  accent: palette.gold,
 
   success: palette.green600,
   successBg: palette.green100,
@@ -115,22 +130,24 @@ export const lightColors: ThemeColors = {
   warningFg: '#92400E',
   dangerFg: '#991B1B',
   infoFg: '#1E40AF',
-  primaryText: palette.green700,
+  // A shade darker than `primary`: small green text has to clear 4.5:1 on the
+  // tinted surfaceAlt that chips and segmented tracks use, and green700 there
+  // lands at 4.48:1.
+  primaryText: palette.green800,
 };
 
 export const darkColors: ThemeColors = {
-  bg: '#0B0F0D',
-  surface: '#15201A',
-  surfaceAlt: '#1C2A22',
-  text: '#ECF2E9',
-  textMuted: '#9DB0A4',
-  textFaint: '#8A9D92',
-  border: '#243029',
+  bg: '#0F120F',
+  surface: '#171C16',
+  surfaceAlt: '#212820',
+  text: '#E9EDE7',
+  textMuted: '#9EA89A',
+  textFaint: '#8B9587',
+  border: '#272E25',
 
   primary: palette.green400,
   primaryDark: palette.green500,
   onPrimary: '#052E16',
-  accent: palette.gold,
 
   success: palette.green400,
   successBg: 'rgba(74,222,128,0.16)',

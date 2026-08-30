@@ -1,17 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Calendar, Search, SearchX, X } from 'lucide-react-native';
+import { Search, SearchX, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, SectionList, Text, TextInput, View } from 'react-native';
+import { ScrollView, SectionList, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { severityColors } from '@/core/theme/tokens';
-import { useCard, useTheme } from '@/core/theme/useTheme';
+import { typography } from '@/core/theme/tokens';
+import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
-import { FloraMascot } from '@/core/ui/FloraMascot';
-import { PressableScale } from '@/core/ui/PressableScale';
-import { ScanThumb } from '@/core/ui/ScanThumb';
+import { Chip, EmptyState, ListRow, Pill, PressableScale, ScanThumb, Text } from '@/core/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { type ScanSummary, summarize } from '@/features/diagnosis/content';
 import { listScans } from '@/lib/db';
@@ -69,8 +67,6 @@ export default function History() {
     }, [owner]),
   );
 
-  const card = { ...useCard(), borderRadius: 16, padding: 12 };
-
   const sections = useMemo(() => {
     const filtered: Row[] = scans
       .map((scan) => ({ scan, sum: summarize(scan) }))
@@ -82,10 +78,20 @@ export default function History() {
   }, [scans, query, crop]);
 
   const header = (
-    <View style={{ gap: 16, paddingBottom: 16 }}>
-      <Text style={{ color: c.text, fontFamily: 'Inter_700Bold', fontSize: 26 }}>{tx('history.title')}</Text>
+    <View style={{ gap: t.spacing.lg, paddingBottom: t.spacing.lg }}>
+      <Text variant="title">{tx('history.title')}</Text>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.border, paddingHorizontal: 12, height: 46 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: t.spacing.sm,
+          backgroundColor: c.surface,
+          borderRadius: t.radius.control,
+          paddingHorizontal: t.spacing.md,
+          height: t.hit.action,
+        }}
+      >
         <Search size={18} color={c.textFaint} />
         <TextInput
           value={query}
@@ -95,41 +101,45 @@ export default function History() {
           autoCorrect={false}
           returnKeyType="search"
           accessibilityLabel={tx('history.searchPlaceholder')}
-          style={{ flex: 1, color: c.text, fontFamily: 'Inter_400Regular', fontSize: 14, paddingVertical: 0 }}
+          style={{ flex: 1, color: c.text, ...typography.label, paddingVertical: 0 }}
         />
         {query.length > 0 && (
-          <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={tx('common.cancel')} hitSlop={8}>
+          <PressableScale onPress={() => setQuery('')} accessibilityLabel={tx('common.cancel')} hitSlop={8}>
             <X size={16} color={c.textFaint} />
-          </Pressable>
+          </PressableScale>
         )}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {CROPS.map((k) => {
-          const active = crop === k;
-          return (
-            <Pressable key={k} onPress={() => setCrop(k)} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, backgroundColor: active ? c.primary : c.surface, borderWidth: 1, borderColor: active ? c.primary : c.border }}>
-              <Text style={{ color: active ? c.onPrimary : c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`crops.${k}`)}</Text>
-            </Pressable>
-          );
-        })}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.spacing.sm }}>
+        {CROPS.map((k) => (
+          <Chip key={k} label={tx(`crops.${k}`)} selected={crop === k} onPress={() => setCrop(k)} />
+        ))}
       </ScrollView>
     </View>
   );
 
-  const empty = scans.length === 0 ? (
-    <View style={{ alignItems: 'center', paddingTop: 56, gap: 14 }}>
-      <FloraMascot size={100} expression="sleepy" />
-      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 260 }}>{tx('history.empty')}</Text>
-    </View>
-  ) : (
-    <View style={{ alignItems: 'center', paddingTop: 48, gap: 12 }}>
-      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-        <SearchX size={30} color={c.textFaint} />
+  const empty =
+    scans.length === 0 ? (
+      <EmptyState body={tx('history.empty')} expression="sleepy" />
+    ) : (
+      <View style={{ alignItems: 'center', paddingTop: t.spacing.xxl, gap: t.spacing.md }}>
+        <View
+          style={{
+            width: 72,
+            height: 72,
+            borderRadius: t.radius.pill,
+            backgroundColor: c.surfaceAlt,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <SearchX size={30} color={c.textFaint} />
+        </View>
+        <Text variant="body" tone="muted" center style={{ maxWidth: 260 }}>
+          {tx('history.noResults')}
+        </Text>
       </View>
-      <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, textAlign: 'center', maxWidth: 260 }}>{tx('history.noResults')}</Text>
-    </View>
-  );
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -140,28 +150,43 @@ export default function History() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 24 }}
+        contentContainerStyle={{
+          paddingTop: insets.top + t.spacing.md,
+          paddingHorizontal: t.spacing.gutter,
+          paddingBottom: t.spacing.xl,
+        }}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         renderSectionHeader={({ section }) => (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 6, paddingBottom: 10 }}>
-            <Calendar size={14} color={c.textMuted} />
-            <Text style={{ color: c.textMuted, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(`history.${section.bucket}`)}</Text>
-          </View>
+          <Text variant="caption" tone="muted" style={{ paddingTop: t.spacing.md, paddingBottom: t.spacing.sm }}>
+            {tx(`history.${section.bucket}`)}
+          </Text>
         )}
-        renderItem={({ item }) => {
-          const sc = severityColors(item.sum.severity, c);
+        renderItem={({ item, index, section }) => {
+          // A section is one grouped list, so only its first and last rows are
+          // rounded and every row after the first carries the separator.
+          const first = index === 0;
+          const last = index === section.data.length - 1;
           return (
-            <PressableScale onPress={() => router.push(`/disease/${item.scan.id}`)} style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-              <ScanThumb uri={item.scan.imageUri} crop={item.sum.crop} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: c.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{tx(item.sum.nameKey, { defaultValue: item.sum.name })}</Text>
-                <Text style={{ color: c.textMuted, fontFamily: 'Inter_400Regular', fontSize: 13 }}>{tx(item.sum.cropKey, { defaultValue: item.sum.crop })} · {timeLabel(item.scan.createdAt)}</Text>
-              </View>
-              <View style={{ backgroundColor: sc.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }}>
-                <Text style={{ color: sc.fg, fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{tx(`severity.${item.sum.severity}`)}</Text>
-              </View>
-            </PressableScale>
+            <View
+              style={{
+                backgroundColor: c.surface,
+                borderTopLeftRadius: first ? t.radius.card : 0,
+                borderTopRightRadius: first ? t.radius.card : 0,
+                borderBottomLeftRadius: last ? t.radius.card : 0,
+                borderBottomRightRadius: last ? t.radius.card : 0,
+                overflow: 'hidden',
+              }}
+            >
+              {!first && <View style={{ height: 1, backgroundColor: c.border, marginLeft: t.spacing.lg }} />}
+              <ListRow
+                leading={<ScanThumb uri={item.scan.imageUri} crop={item.sum.crop} size={44} />}
+                label={tx(item.sum.nameKey, { defaultValue: item.sum.name })}
+                subtitle={`${tx(item.sum.cropKey, { defaultValue: item.sum.crop })} · ${timeLabel(item.scan.createdAt)}`}
+                trailing={<Pill label={tx(`severity.${item.sum.severity}`)} tone={item.sum.severity} />}
+                onPress={() => router.push(`/disease/${item.scan.id}`)}
+              />
+            </View>
           );
         }}
       />

@@ -3,11 +3,13 @@
     "home": "Home",
     "scan": "Scan",
     "insights": "Insights",
-    "history": "History"
+    "history": "History",
+    "sprays": "Sprays"
   },
   "common": {
     "seeAll": "See all",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pressBackAgain": "Press back again to exit"
   },
   "share": {
     "header": "🌱 Crop Care diagnosis",
@@ -199,22 +201,6 @@
     "savePassword": "Save password",
     "confirmEmailSent": "Almost there — confirm your account from the email we sent, then sign in."
   },
-  "drawer": {
-    "guest": "Guest",
-    "signInPrompt": "Sign in to sync your scans",
-    "synced": "Backed up & synced",
-    "signIn": "Sign in",
-    "appearance": "Appearance",
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark",
-    "language": "Language",
-    "more": "More",
-    "help": "Help & support",
-    "about": "About Crop Care",
-    "signOut": "Sign out",
-    "version": "Crop Care v1.0.0"
-  },
   "languages": {
     "en": "English",
     "tw": "Twi",
@@ -230,7 +216,6 @@
     "retry": "Try again"
   },
   "a11y": {
-    "openMenu": "Open menu",
     "notifications": "Notifications",
     "closeCamera": "Close camera",
     "chooseFromGallery": "Choose from gallery",
@@ -240,7 +225,8 @@
     "filterScans": "Filter scans",
     "toggleTorch": "Toggle flashlight",
     "deleteScan": "Delete scan",
-    "readAloud": "Read the result aloud"
+    "readAloud": "Read the result aloud",
+    "openSettings": "Open settings"
   },
   "feedback": {
     "question": "Was this correct?",
@@ -392,5 +378,23 @@
     "phiShort": "{{count}} day wait",
     "reEntryWait": "Stay out of this field for another {{count}} hours",
     "treated": "Already treated"
+  },
+  "settings": {
+    "title": "Settings",
+    "preferences": "Preferences",
+    "guest": "Guest",
+    "signInPrompt": "Sign in to sync your scans",
+    "synced": "Backed up & synced",
+    "signIn": "Sign in",
+    "appearance": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "more": "More",
+    "help": "Help & support",
+    "about": "About Crop Care",
+    "signOut": "Sign out",
+    "version": "Crop Care v1.0.0"
   }
 }

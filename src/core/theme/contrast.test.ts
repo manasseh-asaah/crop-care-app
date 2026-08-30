@@ -40,10 +40,13 @@ function pairsFor(c: ThemeColors): [string, string, string][] {
   return [
     ['text on surface', c.text, c.surface],
     ['text on bg', c.text, c.bg],
+    ['text on surfaceAlt', c.text, c.surfaceAlt],
     ['textMuted on surface', c.textMuted, c.surface],
     ['textMuted on bg', c.textMuted, c.bg],
+    ['textMuted on surfaceAlt', c.textMuted, c.surfaceAlt],
     ['textFaint on surface', c.textFaint, c.surface],
     ['textFaint on bg', c.textFaint, c.bg],
+    ['textFaint on surfaceAlt', c.textFaint, c.surfaceAlt],
     ['successFg on successBg', c.successFg, c.successBg],
     ['warningFg on warningBg', c.warningFg, c.warningBg],
     ['dangerFg on dangerBg', c.dangerFg, c.dangerBg],
@@ -53,6 +56,10 @@ function pairsFor(c: ThemeColors): [string, string, string][] {
     ['dangerFg on surface', c.dangerFg, c.surface],
     ['infoFg on surface', c.infoFg, c.surface],
     ['primaryText on surface', c.primaryText, c.surface],
+    // Links and section actions now sit on the page ground as often as on a
+    // card, and the tab bar puts the active label on the bar surface.
+    ['primaryText on bg', c.primaryText, c.bg],
+    ['primaryText on surfaceAlt', c.primaryText, c.surfaceAlt],
     ['onPrimary on primary', c.onPrimary, c.primary],
   ];
 }

@@ -66,7 +66,7 @@ export function contentFor(crop: string, disease: string): DiseaseContent {
   };
 }
 
-const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
+export const SEVERITY_BADGE: Record<DiseaseContent['severity'], Severity> = {
   High: 'high',
   Moderate: 'moderate',
   Good: 'good',

@@ -1,23 +1,30 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { crash } from '../../lib/crash';
 import { useTheme } from '../theme/useTheme';
-import { Button } from './Button';
-import { FloraMascot } from './FloraMascot';
+import { EmptyState } from './EmptyState';
 
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.bg, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
-      <FloraMascot size={96} expression="sleepy" />
-      <Text style={{ color: t.colors.text, fontFamily: 'Inter_700Bold', fontSize: 20, textAlign: 'center' }}>{tr('errors.title')}</Text>
-      <Text style={{ color: t.colors.textMuted, fontFamily: 'Inter_400Regular', fontSize: 15, textAlign: 'center', lineHeight: 22, maxWidth: 300 }}>
-        {tr('errors.body')}
-      </Text>
-      <Button title={tr('errors.retry')} onPress={onRetry} />
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: t.colors.bg,
+        justifyContent: 'center',
+        paddingHorizontal: t.spacing.xxl,
+      }}
+    >
+      <EmptyState
+        title={tr('errors.title')}
+        body={tr('errors.body')}
+        expression="sleepy"
+        actionLabel={tr('errors.retry')}
+        onAction={onRetry}
+      />
     </View>
   );
 }
