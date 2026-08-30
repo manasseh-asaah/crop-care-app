@@ -6,10 +6,26 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/core/theme/useTheme';
+import { isAuthError, type AuthErrorCode } from '@/services/auth/AuthError';
 import { Button, FloraMascot, PressableScale, StackHeader, Text, TextField } from '@/core/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// What each failure actually means, so the farmer is told what to do about it
+// rather than that "something went wrong".
+const ERROR_KEY: Record<AuthErrorCode, string> = {
+  'email-taken': 'auth.emailTaken',
+  'invalid-credentials': 'auth.invalidCredentials',
+  'weak-password': 'auth.weakPassword',
+  'invalid-email': 'auth.invalidEmail',
+  'signups-disabled': 'auth.signupsDisabled',
+  'too-many': 'auth.tooMany',
+  offline: 'auth.offline',
+  'not-configured': 'auth.notConfigured',
+  'confirm-email': 'auth.confirmEmailSent',
+  unknown: 'auth.error',
+};
 
 type Mode = 'signIn' | 'signUp' | 'resetRequest' | 'resetVerify' | 'resetNew';
 
@@ -36,6 +52,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [takenEmail, setTakenEmail] = useState(false);
 
   const isSignIn = mode === 'signIn';
   const isSignUp = mode === 'signUp';
@@ -44,6 +61,7 @@ export default function SignIn() {
     setMode(next);
     setError(null);
     setNotice(null);
+    setTakenEmail(false);
     if (next !== 'resetVerify') setCode('');
   }
 
@@ -51,11 +69,15 @@ export default function SignIn() {
     if (busy) return;
     setBusy(true);
     setError(null);
+    setTakenEmail(false);
     try {
       await action();
     } catch (e) {
-      if (e instanceof Error && e.message === 'confirm-email') {
+      if (isAuthError(e) && e.code === 'confirm-email') {
         setNotice(tx('auth.confirmEmailSent'));
+      } else if (isAuthError(e)) {
+        setError(tx(ERROR_KEY[e.code]));
+        setTakenEmail(e.code === 'email-taken' && mode === 'signUp');
       } else {
         setError(tx(mode === 'resetVerify' ? 'auth.invalidCode' : 'auth.error'));
       }
@@ -200,6 +222,9 @@ export default function SignIn() {
           <Text variant="label" color={c.dangerFg} accessibilityLiveRegion="polite" accessibilityRole="alert">
             {error}
           </Text>
+        )}
+        {takenEmail && (
+          <Button title={tx('auth.signIn')} variant="secondary" onPress={() => switchMode('signIn')} />
         )}
         {notice && (
           <Text variant="label" tone="primary" accessibilityLiveRegion="polite">

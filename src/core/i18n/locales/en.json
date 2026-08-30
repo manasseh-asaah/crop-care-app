@@ -210,7 +210,13 @@
     "newPasswordSubtitle": "You're signed in. Set a new password you'll remember.",
     "newPassword": "New password",
     "savePassword": "Save password",
-    "confirmEmailSent": "Almost there — confirm your account from the email we sent, then sign in."
+    "confirmEmailSent": "Almost there — confirm your account from the email we sent, then sign in.",
+    "emailTaken": "That email already has an account. Sign in instead.",
+    "invalidCredentials": "That email and password do not match an account.",
+    "signupsDisabled": "New accounts are turned off right now. You can keep using the app as a guest.",
+    "tooMany": "Too many tries. Wait a few minutes and try again.",
+    "offline": "No connection. Your scans are safe on this phone — sign up when you are back online.",
+    "notConfigured": "Accounts are not set up in this build. You can keep using the app as a guest."
   },
   "languages": {
     "en": "English",
