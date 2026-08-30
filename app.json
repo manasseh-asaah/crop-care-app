@@ -1,15 +1,15 @@
 {
   "expo": {
     "name": "Crop Care",
-    "slug": "crop-care-next",
+    "slug": "crop-care",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cropcarenext",
+    "scheme": "cropcare",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.asaah.cropcare.next"
+      "bundleIdentifier": "com.asaah.cropcare"
     },
     "android": {
       "adaptiveIcon": {
@@ -25,7 +25,7 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
-      "package": "com.asaah.cropcare.next"
+      "package": "com.asaah.cropcare"
     },
     "web": {
       "output": "static",

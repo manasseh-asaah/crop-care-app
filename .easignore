@@ -1,0 +1,65 @@
+# What EAS uploads when it builds this project.
+#
+# EAS uses this file INSTEAD of .gitignore when it is present, which is the
+# whole point of it existing here: the eight .tflite files are deliberately kept
+# out of git because they are 67MB of binary, but they are the app. Without them
+# a cloud build succeeds and produces something that cannot diagnose a leaf.
+#
+# So this is .gitignore, minus the line that excludes the models. Keep the two
+# in step: anything added to .gitignore that should also stay out of a build
+# belongs here too.
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files — EAS injects its own secrets, never these
+.env
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders: EAS runs prebuild itself
+/ios
+/android
+
+# NOTE: assets/models/*.tflite is intentionally NOT ignored here.
+
+# editor
+.vscode/
+
+# supabase cli local state
+supabase/.temp/
+supabase/.branches/
+
+# repo docs that do not belong in a build
+DESIGN_BRIEF.md

@@ -59,6 +59,44 @@ Two things you'll need that aren't in the repo:
 - **The model files.** The `.tflite` bundle is gitignored (too big for git). Drop the 8 `.tflite` files into `assets/models/`. Without them the app builds but can't actually diagnose.
 - **Supabase, only if you want sync.** Copy `.env.example` to `.env` and fill in your project URL and anon key. Skip it and the app still runs fully as a guest.
 
+## building a standalone app
+
+The dev build above needs Metro running. A standalone build has the JavaScript
+baked in and runs on its own.
+
+Two things to know before you start. The app carries **67MB of `.tflite` models**,
+so expect an APK around 80MB — that is the price of diagnosing offline, and
+on-demand model download is the fix when it is worth building. And the models are
+gitignored, so a cloud build would silently ship an app that cannot diagnose;
+`.easignore` exists to force them into the upload, and the two ignore files have
+to be kept in step.
+
+**In the cloud (EAS).** Needs a free Expo account; the release keystore is
+generated and kept for you.
+
+```
+npx eas login
+npm run build:apk      # installable APK, for a phone or a field tester
+npm run build:store    # AAB, for the Play Store
+```
+
+**Locally.** No account and no upload, but the release keystore is yours to
+create and to keep — lose it and the app can never be updated on Play again.
+
+```
+npx expo prebuild --clean -p android   # after any change to app.json
+npm run build:local
+```
+
+The APK lands in `android/app/build/outputs/apk/release/`.
+
+Before either: `npx expo-doctor` should report 18/18, and `npm run check` should
+be green. `EXPO_PUBLIC_*` values are read from `.env` at build time and end up
+inside the app, so only put public keys there — the Gemini and Khaya keys are
+used by the edge function and by a script, and never ship. `EXPO_PUBLIC_SENTRY_DSN`
+is still empty, so a release build reports crashes to the console and nowhere
+else; fill it in if you want to hear about crashes on someone else's phone.
+
 ## where it's at
 
 Works end to end on Android: take a photo, get a real on-device diagnosis offline, and see the symptoms, treatment, and prevention. Accounts, sync, weather, forecasting, and spray records all work. Everything is free, there's no paywall.
