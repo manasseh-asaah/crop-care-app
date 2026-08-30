@@ -55,7 +55,7 @@ if (missing.length) {
       'The app will build and be unable to diagnose anything.',
   );
 } else {
-  notes.push(`8 models present, ${(modelBytes / 1e6).toFixed(0)}MB — expect an APK roughly ${(modelBytes / 1e6 + 15).toFixed(0)}MB.`);
+  notes.push(`8 models present, ${(modelBytes / 1e6).toFixed(0)}MB.`);
 }
 
 // --- what actually gets uploaded to a cloud build --------------------------
@@ -73,6 +73,24 @@ if (!easignore) {
   }
   if (!lines.some((l) => l === '.env')) {
     warnings.push('.easignore does not exclude .env — secrets would be uploaded to the build service.');
+  }
+}
+
+// --- what the APK will weigh ----------------------------------------------
+
+// x86 and x86_64 are emulator architectures; shipping them to phones was 76MB
+// of a 222MB APK. This is set by expo-build-properties in app.json, so it has
+// to survive every prebuild.
+const gradleProps = read('android/gradle.properties');
+if (gradleProps) {
+  const archs = gradleProps.match(/^reactNativeArchitectures=(.*)$/m)?.[1] ?? '';
+  if (archs.includes('x86')) {
+    warnings.push(
+      `Building for ${archs} — the x86 architectures are emulator-only and add roughly 76MB ` +
+        'that no phone can use. Check the expo-build-properties buildArchs in app.json.',
+    );
+  } else if (archs) {
+    notes.push(`Building for ${archs} — emulator architectures excluded.`);
   }
 }
 
