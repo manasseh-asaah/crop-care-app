@@ -404,6 +404,7 @@
     "help": "Help & support",
     "about": "About Crop Care",
     "signOut": "Sign out",
-    "version": "Crop Care v1.0.0"
+    "version": "Crop Care v1.0.0",
+    "close": "Close settings"
   }
 }

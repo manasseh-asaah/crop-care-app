@@ -18,6 +18,7 @@ export { ScreenHeader, StackHeader } from './ScreenHeader';
 export { Segmented } from './Segmented';
 export { Sheet } from './Sheet';
 export { Skeleton } from './Skeleton';
+export { SlideOverPanel } from './SlideOverPanel';
 export { Stagger } from './Stagger';
 export { Text } from './Text';
 export { TextField } from './TextField';

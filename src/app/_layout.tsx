@@ -41,7 +41,10 @@ export default function RootLayout() {
             name="scan"
             options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
           />
-          <Stack.Screen name="settings" />
+          <Stack.Screen
+            name="settings"
+            options={{ presentation: 'transparentModal', animation: 'none' }}
+          />
           <Stack.Screen
             name="disease/[id]"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
