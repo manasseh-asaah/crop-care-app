@@ -54,7 +54,14 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         accessibilityState={{ selected: focused }}
         accessibilityLabel={label}
         onPress={() => {
-          if (!focused) navigation.navigate(state.routes[index].name);
+          // react-navigation's own event, so a screen already on top can use
+          // useScrollToTop and send its list back to the beginning.
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: state.routes[index].key,
+            canPreventDefault: true,
+          });
+          if (!focused && !event.defaultPrevented) navigation.navigate(state.routes[index].name);
         }}
         style={{
           flex: 1,

@@ -154,7 +154,8 @@
     "yesterday": "Yesterday",
     "earlier": "Earlier",
     "empty": "No scans yet — scan a leaf to get started.",
-    "noResults": "Nothing matches that search."
+    "noResults": "Nothing matches that search.",
+    "deleteAction": "Delete"
   },
   "disease": {
     "confidence": "Confidence",
@@ -177,7 +178,8 @@
     "rejectedTitle": "Not recognized",
     "rejectedBody": "We couldn’t confidently recognize a supported crop leaf. Try a clearer close-up of a single leaf in good light.",
     "uncertain": "Low confidence — treat this as a guess. Rescan with a clearer, closer photo for a better result.",
-    "disclaimer": "Guidance only — always follow product labels and consult your local agricultural extension officer."
+    "disclaimer": "Guidance only — always follow product labels and consult your local agricultural extension officer.",
+    "retake": "Take another photo"
   },
   "auth": {
     "signInTitle": "Welcome back",

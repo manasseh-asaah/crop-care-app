@@ -1,11 +1,13 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { CheckCircle2, HelpCircle, Plus, ShieldAlert } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useRefresh } from '@/core/hooks/useRefresh';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Treatment } from '@/core/types';
 import { Button, EmptyState, ListGroup, ListRow, Pill, Stagger, Text } from '@/core/ui';
@@ -28,17 +30,16 @@ export default function Sprays() {
   const owner = session.userId ?? 'guest';
   const [treatments, setTreatments] = useState<Treatment[]>([]);
 
+  const load = useCallback(async () => setTreatments(await listTreatments(owner)), [owner]);
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      listTreatments(owner).then((r) => {
-        if (active) setTreatments(r);
-      });
-      return () => {
-        active = false;
-      };
-    }, [owner]),
+      load();
+    }, [load]),
   );
+
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
+  const { refreshing, onRefresh } = useRefresh(load);
 
   const safety = cropSafety(treatments);
 
@@ -72,6 +73,7 @@ export default function Sprays() {
       <TabScreenHeader title={tx('treatments.title')} />
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: t.spacing.gutter,
@@ -79,9 +81,10 @@ export default function Sprays() {
           paddingBottom: insets.bottom + t.spacing.xl,
           gap: t.spacing.xl,
         }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} colors={[c.primary]} />
+        }
       >
-        <Button title={tx('treatments.logTitle')} icon={Plus} onPress={() => router.push('/treatments/log')} />
-
         {safety.length > 0 && (
           <Stagger delay={0}>
             <View style={{ gap: t.spacing.md }}>
@@ -103,6 +106,8 @@ export default function Sprays() {
             </View>
           </Stagger>
         )}
+
+        <Button title={tx('treatments.logTitle')} icon={Plus} onPress={() => router.push('/treatments/log')} />
 
         <View style={{ gap: t.spacing.md }}>
           <Text variant="heading">{tx('treatments.history')}</Text>

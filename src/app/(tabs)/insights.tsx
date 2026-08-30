@@ -1,11 +1,13 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, Droplets, TrendingDown, TrendingUp } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useRefresh } from '@/core/hooks/useRefresh';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan } from '@/core/types';
 import { Card, CropIcon, EmptyState, ListGroup, ListRow, Pill, Segmented, Stagger, Text } from '@/core/ui';
@@ -32,16 +34,19 @@ export default function Insights() {
   const { session } = useAuth();
   const owner = session.userId ?? 'guest';
 
+  const load = useCallback(async () => setScans(await listScans(owner)), [owner]);
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      listScans(owner).then((s) => {
-        if (active) setScans(s);
-      });
-      return () => {
-        active = false;
-      };
-    }, [owner]),
+      load();
+    }, [load]),
+  );
+
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
+  const { refreshing, onRefresh } = useRefresh(
+    useCallback(async () => {
+      await Promise.all([weather.refetch(), load()]);
+    }, [weather, load]),
   );
 
   const data = useMemo(() => computeInsights(scans, PERIOD_DAYS[period]), [scans, period]);
@@ -70,6 +75,7 @@ export default function Insights() {
       <TabScreenHeader title={tx('insights.title')} />
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: t.spacing.gutter,
@@ -77,6 +83,9 @@ export default function Insights() {
           paddingBottom: insets.bottom + t.spacing.xl,
           gap: t.spacing.lg,
         }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} colors={[c.primary]} />
+        }
       >
         <Segmented
           value={period}

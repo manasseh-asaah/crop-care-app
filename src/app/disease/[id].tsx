@@ -4,6 +4,7 @@ import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
 import {
   AlertTriangle,
+  Camera,
   Check,
   ChevronDown,
   ChevronUp,
@@ -39,9 +40,9 @@ import {
   Text,
 } from '@/core/ui';
 import { contentFor, SEVERITY_BADGE } from '@/features/diagnosis/content';
+import { deleteScanEverywhere } from '@/features/diagnosis/deleteScanEverywhere';
 import { useWeather } from '@/features/enrichment/useWeather';
-import { deleteScan, getScanById } from '@/lib/db';
-import { deleteScanPhoto } from '@/lib/photos';
+import { getScanById } from '@/lib/db';
 import { getServices } from '@/services/registry';
 
 const FEEDBACK_OPTIONS: { value: ScanFeedback; Icon: typeof Check }[] = [
@@ -198,9 +199,7 @@ export default function DiseaseDetail() {
         style: 'destructive',
         onPress: async () => {
           if (!scan) return;
-          await deleteScan(scan.id);
-          deleteScanPhoto(scan.imageUri).catch(() => {});
-          getServices().sync.removeScan(scan.id).catch(() => {});
+          await deleteScanEverywhere(scan.id, scan.imageUri);
           router.back();
         },
       },
@@ -242,7 +241,12 @@ export default function DiseaseDetail() {
         <StatusBar style={t.dark ? 'light' : 'dark'} />
         <StackHeader title={tx('disease.rejectedTitle')} onBack={() => router.back()} backLabel={tx('a11y.goBack')} />
         <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: t.spacing.gutter }}>
-          <EmptyState body={tx('disease.rejectedBody')} expression="thinking" />
+          <EmptyState
+            body={tx('disease.rejectedBody')}
+            expression="thinking"
+            actionLabel={tx('disease.retake')}
+            onAction={() => router.replace('/scan')}
+          />
         </View>
       </View>
     );
@@ -318,13 +322,19 @@ export default function DiseaseDetail() {
         </View>
 
         {scan.result.status === 'uncertain' && (
-          <Card tone="warning">
+          <Card tone="warning" style={{ gap: t.spacing.md }}>
             <View style={{ flexDirection: 'row', gap: t.spacing.sm }}>
               <AlertTriangle size={18} color={c.warningFg} />
               <Text variant="caption" color={c.warningFg} style={{ flex: 1 }}>
                 {tx('disease.uncertain')}
               </Text>
             </View>
+            <Button
+              title={tx('disease.retake')}
+              icon={Camera}
+              variant="secondary"
+              onPress={() => router.replace('/scan')}
+            />
           </Card>
         )}
 

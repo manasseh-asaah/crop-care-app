@@ -1,10 +1,12 @@
+import { useScrollToTop } from '@react-navigation/native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AlertTriangle, Cloud, Droplets, ShieldAlert, Wind } from 'lucide-react-native';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { useRefresh } from '@/core/hooks/useRefresh';
 import { severityColors } from '@/core/theme/tokens';
 import { useTheme } from '@/core/theme/useTheme';
 import type { Scan, Treatment } from '@/core/types';
@@ -59,23 +61,30 @@ export default function Home() {
   const { session } = useAuth();
   const owner = session.userId ?? 'guest';
 
+  const load = useCallback(async () => {
+    const [s, r] = await Promise.all([listScans(owner), listTreatments(owner)]);
+    setScans(s);
+    setTreatments(r);
+  }, [owner]);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      listScans(owner).then((s) => {
-        if (active) setScans(s);
-      });
-      listTreatments(owner).then((r) => {
-        if (active) setTreatments(r);
-      });
+      load();
       // The tip moves when the farmer comes back to this screen, not on a
       // timer: text that rewrites itself while it is being read is unreadable,
       // and doubly so in a second language.
       setTip((p) => (p + 1) % Math.max(1, tips.length));
-      return () => {
-        active = false;
-      };
-    }, [owner, tips.length]),
+    }, [load, tips.length]),
+  );
+
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
+  const { refreshing, onRefresh } = useRefresh(
+    useCallback(async () => {
+      // Weather and the risk alerts derived from it are the only things here
+      // that go out of date on their own.
+      await Promise.all([weather.refetch(), alerts.refetch(), load()]);
+    }, [weather, alerts, load]),
   );
 
   const w = weather.data;
@@ -101,7 +110,14 @@ export default function Home() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={t.dark ? 'light' : 'dark'} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: t.spacing.xl }}>
+      <ScrollView
+        ref={scrollRef}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: t.spacing.xl }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} colors={[c.primary]} />
+        }
+      >
         <TabScreenHeader eyebrow={name ? greetingText : undefined} title={name ?? greetingText} />
 
         <View style={{ paddingHorizontal: t.spacing.gutter, paddingTop: t.spacing.lg, gap: t.spacing.lg }}>
