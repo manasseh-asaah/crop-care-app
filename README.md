@@ -64,38 +64,59 @@ Two things you'll need that aren't in the repo:
 The dev build above needs Metro running. A standalone build has the JavaScript
 baked in and runs on its own.
 
-Two things to know before you start. The app carries **67MB of `.tflite` models**,
-so expect an APK around 80MB — that is the price of diagnosing offline, and
-on-demand model download is the fix when it is worth building. And the models are
-gitignored, so a cloud build would silently ship an app that cannot diagnose;
-`.easignore` exists to force them into the upload, and the two ignore files have
-to be kept in step.
-
-**In the cloud (EAS).** Needs a free Expo account; the release keystore is
-generated and kept for you.
+Run the preflight first — it checks the things that let a build succeed and the
+app still be broken:
 
 ```
-npx eas login
-npm run build:apk      # installable APK, for a phone or a field tester
-npm run build:store    # AAB, for the Play Store
+npm run preflight
+npm run check
 ```
 
-**Locally.** No account and no upload, but the release keystore is yours to
-create and to keep — lose it and the app can never be updated on Play again.
+It is wired into every build script, so it runs whether you remember it or not.
+Both real near-misses on this project were of that shape: the `.tflite` models
+are gitignored, so a cloud build would have shipped an app that could not
+diagnose a leaf, and `.env` is not uploaded either, so the same build would have
+had no accounts. Neither is a build error.
+
+**Sideloading — local build.** No account, no upload. This is the right path for
+putting the app on a phone to test, or handing it to a farmer directly.
 
 ```
 npx expo prebuild --clean -p android   # after any change to app.json
 npm run build:local
 ```
 
-The APK lands in `android/app/build/outputs/apk/release/`.
+The APK lands in `android/app/build/outputs/apk/release/`. Note that it is
+**signed with the debug keystore**: it installs and runs perfectly, and it
+cannot be uploaded to Play. That is a property of the generated Android project,
+and `android/` is regenerated output, so a signing config edited in there does
+not survive the next prebuild.
 
-Before either: `npx expo-doctor` should report 18/18, and `npm run check` should
-be green. `EXPO_PUBLIC_*` values are read from `.env` at build time and end up
-inside the app, so only put public keys there — the Gemini and Khaya keys are
-used by the edge function and by a script, and never ship. `EXPO_PUBLIC_SENTRY_DSN`
-is still empty, so a release build reports crashes to the console and nowhere
-else; fill it in if you want to hear about crashes on someone else's phone.
+**A real release — EAS.** A free Expo account; the release keystore is generated
+and kept for you, which also means it cannot be lost with a laptop.
+
+```
+npx eas login
+npx eas init                 # once: links the project, writes extra.eas.projectId
+npm run build:apk            # installable APK
+npm run build:store          # AAB for the Play Store
+```
+
+`.env` is never uploaded, so set the two public values on EAS once, or the build
+ships with accounts off — the app says so plainly rather than failing quietly:
+
+```
+npx eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value "<url>" --visibility plaintext
+npx eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext
+```
+
+Only `EXPO_PUBLIC_*` values belong there — they are compiled into the app and
+readable by anyone who installs it, which is why the Supabase anon key is safe
+there and is protected by row level security instead. The Gemini and Khaya keys
+are used by the edge function and by a script, and never ship.
+
+The models make the app about 85MB. That is the price of diagnosing offline;
+downloading models per crop is the fix when it is worth building.
 
 ## where it's at
 

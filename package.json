@@ -59,6 +59,7 @@
     "@expo/ngrok": "^4.1.3",
     "@types/aes-js": "^3.1.4",
     "@types/react": "~19.1.10",
+    "eas-cli": "^23.0.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~10.0.0",
     "typescript": "~5.9.2",
@@ -75,9 +76,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "build:apk": "eas build --platform android --profile preview",
-    "build:store": "eas build --platform android --profile production",
-    "build:local": "expo run:android --variant release"
+    "build:apk": "node scripts/preflight.mjs && eas build --platform android --profile preview",
+    "build:store": "node scripts/preflight.mjs && eas build --platform android --profile production",
+    "build:local": "node scripts/preflight.mjs && expo run:android --variant release",
+    "preflight": "node scripts/preflight.mjs"
   },
   "private": true,
   "expo": {
