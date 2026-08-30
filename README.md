@@ -106,8 +106,8 @@ npm run build:store          # AAB for the Play Store
 ships with accounts off — the app says so plainly rather than failing quietly:
 
 ```
-npx eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value "<url>" --visibility plaintext
-npx eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext
+npx eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value "<url>" --visibility plaintext
+npx eas env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext
 ```
 
 Only `EXPO_PUBLIC_*` values belong there — they are compiled into the app and

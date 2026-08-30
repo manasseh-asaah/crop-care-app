@@ -104,8 +104,8 @@ if (hasSupabase) {
   warnings.push(
     'A CLOUD build will not: .env is never uploaded. Set them on EAS first, or the app ships ' +
       'with accounts off (it says so plainly rather than failing silently):\n' +
-      '      npx eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value "<url>" --visibility plaintext\n' +
-      '      npx eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext',
+      '      npx eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value "<url>" --visibility plaintext\n' +
+      '      npx eas env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext',
   );
 } else {
   warnings.push('No Supabase keys in .env — this build will have no accounts and no sync. Guest mode still works.');
