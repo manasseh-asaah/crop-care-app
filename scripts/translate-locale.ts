@@ -45,9 +45,9 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
 
     if (!response.ok) {
       if (response.status === 403) {
-        console.warn(`⚠ Quota exhausted (403)`);
+        console.warn(`Quota exhausted (403)`);
       } else {
-        console.warn(`⚠ API error: ${response.status}`);
+        console.warn(`API error: ${response.status}`);
       }
       return text;
     }
@@ -61,7 +61,7 @@ async function translateText(text: string, sourceLang: string, targetLang: strin
 
     return cleaned || text;
   } catch (error) {
-    console.warn(`⚠ Error: ${error instanceof Error ? error.message : 'unknown'}`);
+    console.warn(`Error: ${error instanceof Error ? error.message : 'unknown'}`);
     return text;
   }
 }
@@ -147,23 +147,23 @@ async function translateLocale(
   // Load existing translations if they exist
   if (fs.existsSync(targetFile)) {
     result = JSON.parse(fs.readFileSync(targetFile, 'utf-8'));
-    console.log(`\n📖 Updating ${sourceLang} → ${targetLang} (merging with existing)\n`);
+    console.log(`\nUpdating ${sourceLang} → ${targetLang} (merging with existing)\n`);
   } else {
     result = JSON.parse(JSON.stringify(sourceLocale));
-    console.log(`\n📖 Translating ${sourceLang} → ${targetLang}\n`);
+    console.log(`\nTranslating ${sourceLang} → ${targetLang}\n`);
   }
 
   // Collect only untranslated strings (checking against existing target)
   const strings = collectStrings(sourceLocale, result);
 
   if (strings.length === 0) {
-    console.log('✅ All strings already translated!');
+    console.log('All strings already translated!');
     return result;
   }
 
-  console.log(`📊 API quota: ${maxCalls} calls`);
-  console.log(`📋 Untranslated strings: ${strings.length}`);
-  console.log(`⭐ Will translate: ${Math.min(strings.length, maxCalls)}\n`);
+  console.log(`API quota: ${maxCalls} calls`);
+  console.log(`Untranslated strings: ${strings.length}`);
+  console.log(`Will translate: ${Math.min(strings.length, maxCalls)}\n`);
 
   const toTranslate = strings.slice(0, maxCalls);
   const skipped = strings.slice(maxCalls);
@@ -173,7 +173,7 @@ async function translateLocale(
     const item = toTranslate[i];
 
     if (i % 10 === 0) {
-      console.log(`🔄 Translating ${i + 1}/${toTranslate.length}...`);
+      console.log(`Translating ${i + 1}/${toTranslate.length}...`);
     }
 
     const debug = i < 3 || i >= toTranslate.length - 3;
@@ -186,8 +186,8 @@ async function translateLocale(
     }
   }
 
-  console.log(`\n✅ Translation complete!`);
-  console.log(`📊 Summary:`);
+  console.log(`\nTranslation complete!`);
+  console.log(`Summary:`);
   console.log(`   ✓ Translated: ${toTranslate.length}`);
   if (skipped.length > 0) {
     console.log(`   ⏭ Remaining: ${skipped.length}`);
@@ -210,9 +210,9 @@ async function main() {
   try {
     const translatedLocale = await translateLocale(sourceLang, targetLang, 100);
     fs.writeFileSync(targetFile, JSON.stringify(translatedLocale, null, 2));
-    console.log(`📝 Saved to: ${targetFile}\n`);
+    console.log(`Saved to: ${targetFile}\n`);
   } catch (error) {
-    console.error('❌ Translation failed:', error);
+    console.error('Translation failed:', error);
     process.exit(1);
   }
 }

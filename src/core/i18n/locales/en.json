@@ -12,7 +12,7 @@
     "pressBackAgain": "Press back again to exit"
   },
   "share": {
-    "header": "🌱 Crop Care diagnosis",
+    "header": "Crop Care diagnosis",
     "footer": "Diagnosed with Crop Care — the offline crop disease scanner."
   },
   "severity": {
@@ -59,7 +59,7 @@
       {
         "title": "Made for your farm",
         "body": "Clear advice in plain English, with more Ghanaian languages on the way.",
-        "cta": "Start growing 🌱",
+        "cta": "Start growing",
         "pills": [
           "Simple words",
           "Read aloud",
@@ -129,7 +129,7 @@
     "cases": "{{count}} cases",
     "recommendedActions": "Recommended actions",
     "empty": "No scans in this period yet. Scan a few leaves and your farm insights will build up here.",
-    "noDisease": "No disease detected in this period 🎉",
+    "noDisease": "No disease detected in this period",
     "actions": {
       "trendUpTitle": "Check your {{crop}}",
       "trendUpBody": "{{name}} is rising: {{count}} cases in this period.",

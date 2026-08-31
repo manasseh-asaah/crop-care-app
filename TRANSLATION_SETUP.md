@@ -174,11 +174,11 @@ The script batches requests and adds delays to avoid rate limiting. This is norm
 
 ## Next Steps
 
-1. ✅ Get API key from Khaya AI
-2. ✅ Set `KHAYA_API_KEY` in `.env`
-3. ✅ Run the translation script for your target language
-4. ✅ Review translations and hand-edit if needed
-5. ✅ Test the app with the new language
+1. Get API key from Khaya AI
+2. Set `KHAYA_API_KEY` in `.env`
+3. Run the translation script for your target language
+4. Review translations and hand-edit if needed
+5. Test the app with the new language
 
 ## Notes
 

@@ -62,4 +62,3 @@ supabase/.temp/
 supabase/.branches/
 
 # repo docs that do not belong in a build
-DESIGN_BRIEF.md
